@@ -19,14 +19,6 @@ import HeroAndNavigation from "./sections/hero-and-navigation/App.jsx";
 import "./sections/hero-and-navigation/style.css";
 import YouVeoutgrownGoodEnough from "./sections/you-veoutgrown-good-enough/App.jsx";
 import "./sections/you-veoutgrown-good-enough/style.css";
-import AccountsWithClear from "./sections/accounts-with-clear/App.jsx";
-import "./sections/accounts-with-clear/style.css";
-import Savings from "./sections/savings/App.jsx";
-import "./sections/savings/style.css";
-import CardsAndSpendingControls from "./sections/cards-and-spending-controls/App.jsx";
-import "./sections/cards-and-spending-controls/style.css";
-import ExpenseManagement from "./sections/expense-management/App.jsx";
-import "./sections/expense-management/style.css";
 import MasterYourMoney from "./sections/master-your-money/App.jsx";
 import "./sections/master-your-money/style.css";
 import PayablesThatStayOnTrack from "./sections/payables-that-stay-on-track/App.jsx";
@@ -35,8 +27,6 @@ import PressRecognition from "./sections/press-recognition/App.jsx";
 import "./sections/press-recognition/style.css";
 import WhyOwnersChooseRelay from "./sections/why-owners-choose-relay/App.jsx";
 import "./sections/why-owners-choose-relay/style.css";
-import CustomerTestimonials from "./sections/customer-testimonials/App.jsx";
-import "./sections/customer-testimonials/style.css";
 import FooterAndDisclosures from "./sections/footer-and-disclosures/App.jsx";
 import "./sections/footer-and-disclosures/style.css";
 
@@ -483,15 +473,10 @@ export default function App() {
         />
       </div>
       <div className="you-veoutgrown-good-enough-root"><YouVeoutgrownGoodEnough /></div>
-      <div className="accounts-with-clear-root"><AccountsWithClear /></div>
-      <div className="savings-root"><Savings /></div>
-      <div className="cards-and-spending-controls-root"><CardsAndSpendingControls /></div>
-      <div className="expense-management-root"><ExpenseManagement /></div>
       <div className="master-your-money-root"><MasterYourMoney /></div>
       <div className="payables-that-stay-on-track-root"><PayablesThatStayOnTrack /></div>
       <div className="press-recognition-root"><PressRecognition /></div>
       <div className="why-owners-choose-relay-root"><WhyOwnersChooseRelay /></div>
-      <div className="customer-testimonials-root"><CustomerTestimonials /></div>
       <div className="footer-and-disclosures-root"><FooterAndDisclosures /></div>
     </div>
   );

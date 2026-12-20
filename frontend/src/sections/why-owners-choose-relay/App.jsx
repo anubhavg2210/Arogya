@@ -1,19 +1,19 @@
 const values = [
   {
     title: 'Zero fabricated prices',
-    image: 'https://assets.21st.dev/42nd/studio/6d993ebd991c21fb387f75441b61eea791bfa492e78c0f637de6f1bf6b64df42/assets/card-purpose-built.png',
+    image: '/trail-reception.jpg',
     alt: 'Transparent healthcare planning',
     description: 'Unknown prices and attributes stay null—never guessed or multiplied from PM-JAY or CGHS package rates.',
   },
   {
     title: 'Deterministic safety guards',
-    image: 'https://assets.21st.dev/42nd/studio/6d993ebd991c21fb387f75441b61eea791bfa492e78c0f637de6f1bf6b64df42/assets/card-profit-centric.png',
+    image: '/trail-emergency.jpg',
     alt: 'Safety-first healthcare routing',
     description: 'ABHA is always flagged as a health ID (not insurance), red-flag symptoms escalate to 108/112, and blank fasting flags show "Confirm with lab".',
   },
   {
     title: 'Local-first AI & OCR',
-    image: 'https://assets.21st.dev/42nd/studio/6d993ebd991c21fb387f75441b61eea791bfa492e78c0f637de6f1bf6b64df42/assets/card-proven-to-work.png',
+    image: '/trail-pathology.jpg',
     alt: 'Local RapidOCR and ML cost prediction',
     description: 'RapidOCR and our Multi-Target ExtraTrees cost model run locally on your FastAPI backend with transparent disclaimers.',
   },
