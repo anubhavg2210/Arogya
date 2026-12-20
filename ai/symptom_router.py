@@ -36,7 +36,7 @@ _HINGLISH_CUES = {
     "khansi", "khasi", "bukhar", "bhukhar", "ghutne", "pet", "sir", "sar", "gala",
     "kaan", "kamar", "chakkar", "ulti", "dast", "seene", "chhati", "saans", "sans",
     "peshab", "jalan", "daant", "moch", "ghabrahat", "thakan", "sujan", "khujli",
-    "dawai", "dawa", "ilaj", "kya", "karu", "karein", "mera", "batao", "chahiye",
+    "dawai", "dawa", "ilaj", "kya", "karu", "karein", "batao", "chahiye",
     "mein", "me", "se", "ko", "ki", "ka", "bhi", "aur", "nahi",
 }
 
@@ -245,7 +245,6 @@ def route_symptom(
         "ghutna": "knee_pain",
         "haddee": "bone_joint_pain",
         "jodo": "bone_joint_pain",
-        "dard": None,
         "sirdard": "headache",
         "sardard": "headache",
         "acidity": "acidity",

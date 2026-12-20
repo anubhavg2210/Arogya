@@ -446,13 +446,18 @@ def rank_hospitals(
             reasons_en.append("General Medicine fallback (exact specialty unavailable in demo seed)")
             reasons_hi.append("सामान्य चिकित्सा विकल्प (डेमो डेटा में सटीक विभाग उपलब्ध नहीं)")
         if not reasons_en:
-            reasons_en.append(f"Best match for selected preferences ({e['category']} category)")
-            reasons_hi.append(f"चयनित प्राथमिकता के लिए उपयुक्त विकल्प ({e['category']})")
+            reasons_en.append(f"Matches selected specialty preferences ({e['category']} category)")
+            reasons_hi.append(f"चयनित विभाग प्राथमिकता के अनुरूप ({e['category']})")
 
         e["why_recommended_en"] = reasons_en[:3]
         e["why_recommended_hi"] = reasons_hi[:3]
 
-    enriched.sort(key=lambda x: (-x["match_score"], x["expected_cost_inr"] or 1e9))
+    enriched.sort(
+        key=lambda x: (
+            -x["match_score"],
+            x["expected_cost_inr"] if x["expected_cost_inr"] is not None else 1e9,
+        )
+    )
     for i, e in enumerate(enriched[:limit]):
         e["match_label"] = "best match for selected preferences" if i == 0 else "alternative option"
     return enriched[:limit]

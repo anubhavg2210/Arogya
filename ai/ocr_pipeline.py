@@ -314,27 +314,34 @@ def analyze_document(
     if ocr_engine is not None:
         result, _ = ocr_engine(img_array)
         if result:
-            # Cluster OCR boxes on the same horizontal row (multi-column bills/lab reports)
-            boxes: list[tuple[float, float, str, float]] = []
+            # Cluster OCR boxes on the same horizontal row using adaptive bbox-height threshold
+            boxes: list[tuple[float, float, float, str, float]] = []
+            heights: list[float] = []
             for item in result:
                 if isinstance(item, (list, tuple)) and len(item) >= 2 and item[1]:
                     txt = str(item[1]).strip()
                     bbox = item[0]
-                    y_c = sum(pt[1] for pt in bbox) / len(bbox) if bbox else 0.0
+                    ys = [pt[1] for pt in bbox] if bbox else [0.0]
+                    y_c = sum(ys) / len(ys)
+                    box_h = (max(ys) - min(ys)) if len(ys) >= 2 else 20.0
                     x_c = min(pt[0] for pt in bbox) if bbox else 0.0
                     sc = float(item[2]) if len(item) >= 3 and isinstance(item[2], (int, float)) else 0.0
-                    boxes.append((y_c, x_c, txt, sc))
+                    boxes.append((y_c, x_c, box_h, txt, sc))
+                    heights.append(box_h)
                     scores.append(sc)
+            heights.sort()
+            median_h = heights[len(heights) // 2] if heights else 24.0
+            row_tol = max(8.0, median_h * 0.65)
             boxes.sort(key=lambda b: (b[0], b[1]))
-            rows: list[list[tuple[float, float, str, float]]] = []
+            rows: list[list[tuple[float, float, float, str, float]]] = []
             for b in boxes:
-                if rows and abs(b[0] - rows[-1][0][0]) <= 18.0:
+                if rows and abs(b[0] - rows[-1][0][0]) <= row_tol:
                     rows[-1].append(b)
                 else:
                     rows.append([b])
             for row in rows:
                 row.sort(key=lambda b: b[1])
-                lines.append("  ".join(b[2] for b in row))
+                lines.append("  ".join(b[3] for b in row))
     else:
         warnings.append(f"Local RapidOCR unavailable: {_OCR_LOAD_ERROR}")
 

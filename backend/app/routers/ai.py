@@ -17,13 +17,15 @@ import sys
 from pathlib import Path
 from typing import Any, Literal
 
-from fastapi import APIRouter, Depends, File, Form, HTTPException, UploadFile
+from fastapi import APIRouter, Depends, File, Form, UploadFile
 from fastapi.responses import JSONResponse
 from pydantic import BaseModel, Field
 
 from app.config import Settings, get_settings
+from app.exceptions import AppError, InvalidParametersError
 from app.routers.responses import envelope_json_response
 from app.schemas.common import ApiResponse, ResponseMeta
+from app.services.geo import validate_location_params
 
 # Ensure repo root is importable when uvicorn starts from backend/
 _REPO_ROOT = Path(__file__).resolve().parents[3]
@@ -155,9 +157,27 @@ async def ai_records_analyze(
 ) -> JSONResponse:
     content = await file.read()
     if not content:
-        raise HTTPException(status_code=422, detail="Uploaded file is empty.")
+        raise InvalidParametersError(
+            code="empty_upload",
+            message="Uploaded file is empty.",
+        )
     if len(content) > settings.max_upload_bytes:
-        raise HTTPException(status_code=413, detail="Uploaded file exceeds MAX_UPLOAD_BYTES.")
+        raise AppError(
+            status_code=413,
+            code="payload_too_large",
+            message="Uploaded file exceeds MAX_UPLOAD_BYTES.",
+            details={"max_upload_bytes": settings.max_upload_bytes},
+        )
+    coords = validate_location_params(lat=lat, lng=lng, max_distance_km=None)
+    if coords is not None:
+        c_lat, c_lng = coords
+        if not (-90.0 <= c_lat <= 90.0 and -180.0 <= c_lng <= 180.0):
+            raise InvalidParametersError(
+                code="invalid_location_params",
+                message="Coordinates out of bounds (lat must be -90..90, lng must be -180..180).",
+                details={"lat": c_lat, "lng": c_lng},
+            )
+    has_location = coords is not None
 
     llm = _build_llm_client(settings) if allow_cloud_vision or record_type == "lab_report" else None
     try:
@@ -168,15 +188,20 @@ async def ai_records_analyze(
             member_id=member_id,
             abha_address=abha_address,
             lang=lang,
-            lat=lat,
-            lng=lng,
+            lat=lat if has_location else None,
+            lng=lng if has_location else None,
             allow_cloud_vision=allow_cloud_vision,
             llm_client=llm,
         )
     except Exception as exc:
-        raise HTTPException(status_code=415, detail=f"Could not decode uploaded document: {type(exc).__name__}") from exc
+        raise AppError(
+            status_code=415,
+            code="unsupported_media_type",
+            message="Could not decode uploaded document.",
+            details={"error_type": type(exc).__name__},
+        ) from exc
 
-    dist_method = "haversine_straight_line" if (lat is not None and lng is not None) else None
+    dist_method = "haversine_straight_line" if has_location else None
     return envelope_json_response(
         ApiResponse(
             data=result,

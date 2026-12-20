@@ -18,7 +18,7 @@ from datetime import datetime, timedelta, timezone
 from typing import Any
 
 from ai.cost_predictor import predict_cost
-from ai.data_loader import load_ambulances, load_hospitals, load_insurance_rules, rank_hospitals
+from ai.data_loader import haversine_km, load_ambulances, load_hospitals, load_insurance_rules, rank_hospitals
 from ai.llm_client import LLMClient
 from ai.report_guard import detect_health_myths
 from ai.symptom_router import (
@@ -39,7 +39,7 @@ ABHA_CLARIFICATION_HI = (
 )
 
 _POLICY_TRIGGER_RE = re.compile(
-    r"\b(abha|ayushman|pm-?jay|pmjay|cghs|lic|policybazaar|policy|insurance|cover|coverage|cashless|bima|बीमा|आयुष्मान|कवर|पॉलिसी)\b",
+    r"\b(abha|ayushman|pm-?jay|pmjay|cghs|lic|bhel|policybazaar|policy|insurance|cover|coverage|cashless|bima|बीमा|आयुष्मान|कवर|पॉलिसी)\b",
     re.IGNORECASE,
 )
 _PLAN_TRIGGER_RE = re.compile(
@@ -66,6 +66,8 @@ def _check_policy_coverage(
             active_ids.add("pmjay_demo")
         if "cghs" in msg_low:
             active_ids.add("cghs_demo")
+        if "bhel" in msg_low:
+            active_ids.add("bhel_demo")
         if "lic" in msg_low:
             active_ids.add("lic_health_demo")
         if "policybazaar" in msg_low or "private" in msg_low:
@@ -187,13 +189,34 @@ def handle_chat(
     # 2. Health myth / unsafe remedy detection
     myth = detect_health_myths(message, lang=detected_lang)
 
-    # 3. Emergency short-circuit
+    # 3. Emergency short-circuit (sort nearest-first when GPS supplied & attach maps_url)
     if sym["is_emergency_red_flag"]:
-        er_hospitals = [h for h in load_hospitals() if h.get("emergency_available")][:3]
+        er_candidates = [h for h in load_hospitals() if h.get("emergency_available")]
+        er_hospitals: list[dict[str, Any]] = []
+        for h in er_candidates:
+            dist = (
+                haversine_km(lat, lng, h["latitude"], h["longitude"])
+                if (lat is not None and lng is not None and h["latitude"] is not None and h["longitude"] is not None)
+                else None
+            )
+            maps_url = (
+                f"https://www.google.com/maps/search/?api=1&query={h['latitude']},{h['longitude']}"
+                if (h["latitude"] is not None and h["longitude"] is not None)
+                else None
+            )
+            er_hospitals.append(
+                {
+                    **h,
+                    "distance_km": dist,
+                    "distance_method": "haversine_straight_line" if dist is not None else None,
+                    "maps_url": maps_url,
+                    "app_link": f"/hospitals/{h['hospital_id']}",
+                }
+            )
+        if lat is not None and lng is not None:
+            er_hospitals.sort(key=lambda x: x["distance_km"] if x["distance_km"] is not None else 9999.0)
+        er_hospitals = er_hospitals[:3]
         ambulances = load_ambulances()[:3]
-        for h in er_hospitals:
-            if h["latitude"] is not None and h["longitude"] is not None:
-                h = {**h, "maps_url": f"https://www.google.com/maps/search/?api=1&query={h['latitude']},{h['longitude']}"}
         reply = sym["red_flag_warning"] or sym["safe_home_remedy"]
         return {
             "reply_text": f"🚨 {reply}",
@@ -228,15 +251,14 @@ def handle_chat(
 
     # 5. Policy / ABHA coverage check
     coverage_summary = None
-    if _POLICY_TRIGGER_RE.search(message) or member_policies:
-        if _POLICY_TRIGGER_RE.search(message):
-            coverage_summary = _check_policy_coverage(
-                message=message,
-                member_policies=member_policies,
-                specialty=specialty,
-                treatment_type="opd",
-                lang=detected_lang,
-            )
+    if _POLICY_TRIGGER_RE.search(message):
+        coverage_summary = _check_policy_coverage(
+            message=message,
+            member_policies=member_policies,
+            specialty=specialty,
+            treatment_type="opd",
+            lang=detected_lang,
+        )
 
     # 6. Personalized 5-step journey
     top_hosp = suggested_hospitals[0] if suggested_hospitals else None

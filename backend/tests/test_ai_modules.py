@@ -292,3 +292,58 @@ def test_blurry_stress_doc_triggers_low_quality_warning(client) -> None:
     assert d["ocr_engine_used"] == "rapidocr_local"
     assert d["low_quality_warning"] is True
     assert d["privacy_mode"] == "local_on_device"
+
+
+def test_audit_bug_regressions(client) -> None:
+    # 1. Emergency /api/chat attaches maps_url and sorts nearest-first with GPS
+    em = client.post(
+        "/api/chat",
+        json={"message": "chest pain", "lat": 23.2067, "lng": 77.4596},
+    )
+    assert em.status_code == 200
+    em_d = em.json()["data"]
+    assert em_d["is_emergency"] is True
+    assert len(em_d["suggested_hospitals"]) >= 2
+    assert all("google.com/maps" in (h.get("maps_url") or "") for h in em_d["suggested_hospitals"])
+    dists = [h["distance_km"] for h in em_d["suggested_hospitals"]]
+    assert dists == sorted(dists)
+    assert em_d["suggested_hospitals"][0]["hospital_id"] == "HOSP_001"  # AIIMS Bhopal at exact coords
+
+    # 2. BHEL policy inference triggers bhel_demo
+    bhel = client.post("/api/chat", json={"message": "Does my BHEL medical card cover knee surgery?"})
+    assert bhel.status_code == 200
+    ids = {c["plan_id"] for c in bhel.json()["data"]["coverage_summary"]["checks"]}
+    assert "bhel_demo" in ids
+
+    # 3. Bill audit skips "PA View" false match & prevents Paracetamol 650mg -> 500mg mismatch
+    bill = client.post(
+        "/api/ai/guard/check",
+        json={
+            "line_items": [
+                {"item_name": "PA View Consultation", "billed_inr": 900},
+                {"item_name": "Paracetamol 650mg Strip", "billed_inr": 35},
+            ]
+        },
+    )
+    assert bill.status_code == 200
+    items = bill.json()["data"]["bill_audit"]["all_items"]
+    assert items[0].get("status") == "no_benchmark"
+    assert "650" in items[1].get("matched_benchmark", "")
+
+    # 4. /api/ai/records/analyze returns unified error envelope on empty upload & partial lat
+    empty_r = client.post(
+        "/api/ai/records/analyze",
+        files={"file": ("empty.png", b"", "image/png")},
+    )
+    assert empty_r.status_code == 422
+    assert empty_r.json()["data"] is None
+    assert empty_r.json()["error"]["code"] == "empty_upload"
+
+    partial_r = client.post(
+        "/api/ai/records/analyze",
+        data={"lat": "23.23"},
+        files={"file": ("tiny.png", b"\x89PNG\r\n\x1a\n", "image/png")},
+    )
+    assert partial_r.status_code == 422
+    assert partial_r.json()["data"] is None
+    assert partial_r.json()["error"]["code"] == "invalid_location_params"

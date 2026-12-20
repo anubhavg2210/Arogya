@@ -309,11 +309,17 @@ def _best_benchmark_for_item(item_name: str) -> dict[str, Any] | None:
 
     best_score, best_match = 0.0, None
     for t_name, t in seen_tests.items():
-        # Match full name or acronym in parentheses e.g. "(CBC)"
+        # Match full name or clinically meaningful acronym in parentheses (skip view labels like "PA View")
         acronym_m = re.search(r"\(([^)]+)\)", t_name)
-        candidates = [t_name.lower()]
+        t_low = t_name.lower()
+        candidates = [t_low]
         if acronym_m:
-            candidates.append(acronym_m.group(1).strip().lower())
+            ac = acronym_m.group(1).strip().lower()
+            if ac not in {"pa view", "ap view", "plain", "contrast", "fasting", "random", "whole abdomen"} and len(ac) >= 3:
+                candidates.append(ac)
+        base_name = re.sub(r"\([^)]*\)", "", t_low).strip()
+        if len(base_name) >= 5:
+            candidates.append(base_name)
         for cand in candidates:
             sc = 100.0 if (len(cand) >= 3 and re.search(rf"\b{re.escape(cand)}\b", low)) else (
                 float(_rf_fuzz.partial_ratio(cand, low)) if _rf_fuzz else 0.0
@@ -329,16 +335,23 @@ def _best_benchmark_for_item(item_name: str) -> dict[str, Any] | None:
                     "score": sc,
                 }
 
-    # 2. Check medicines (brand names + generic salt)
+    # 2. Check medicines (brand names + generic salt, with numeric mg/mcg/g/ml strength guard)
+    item_strengths = set(re.findall(r"\b(\d+(?:\.\d+)?)\s*(?:mg|mcg|g|ml)\b", low))
     for m in load_medicines():
         cands = [b.lower() for b in m["common_brands"]] + [m["generic_salt"].lower()]
         for cand in cands:
             base = cand.split()[0]
             if len(base) < 3:
                 continue
+            cand_strengths = set(re.findall(r"\b(\d+(?:\.\d+)?)\s*(?:mg|mcg|g|ml)\b", cand))
+            if item_strengths and cand_strengths and not item_strengths.intersection(cand_strengths):
+                continue
             sc = 100.0 if re.search(rf"\b{re.escape(base)}\b", low) else (
                 float(_rf_fuzz.partial_ratio(cand, low)) if _rf_fuzz else 0.0
             )
+            # Slight bonus when numeric strength matches verbatim (e.g., 650 vs 500)
+            if sc >= 85.0 and item_strengths and cand_strengths and item_strengths == cand_strengths:
+                sc = min(100.5, sc + 0.5)
             if sc >= 85.0 and sc > best_score:
                 best_score = sc
                 best_match = {
