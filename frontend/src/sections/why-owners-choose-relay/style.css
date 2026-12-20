@@ -10,7 +10,7 @@
 @scope (.why-owners-choose-relay-root) {
 *{box-sizing:border-box}:scope{margin:0;color:#000;background:#fffef7}h2,h3,p{margin:0}img{display:block;max-width:100%;height:auto}
 .company-values{position:relative;width:100%;overflow:hidden;background:#fffef7}
-.values-hero{position:relative;width:100%;height:50vw;padding:80px 80px 160px;background-image:url('https://assets.21st.dev/42nd/studio/6d993ebd991c21fb387f75441b61eea791bfa492e78c0f637de6f1bf6b64df42/assets/ladder-photo.png');background-size:cover;background-position:center}
+.values-hero{position:relative;width:100%;height:50vw;padding:80px 80px 160px;background-image:url('/values-hero.jpg');background-size:cover;background-position:center}
 .headline-wrap{width:100%;height:100%;display:flex;flex-direction:column;align-items:flex-start;justify-content:flex-end}
 h2{font-family:RadionB,sans-serif;font-weight:700;text-transform:uppercase;color:#f8f5ed;font-size:6vw;line-height:.8;letter-spacing:-.01em}
 .owner-count{font-family:Tobias,serif;font-weight:400;color:#d5e27b}

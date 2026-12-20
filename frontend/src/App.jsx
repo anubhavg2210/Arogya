@@ -27,8 +27,6 @@ import PressRecognition from "./sections/press-recognition/App.jsx";
 import "./sections/press-recognition/style.css";
 import WhyOwnersChooseRelay from "./sections/why-owners-choose-relay/App.jsx";
 import "./sections/why-owners-choose-relay/style.css";
-import CustomerTestimonials from "./sections/customer-testimonials/App.jsx";
-import "./sections/customer-testimonials/style.css";
 import FooterAndDisclosures from "./sections/footer-and-disclosures/App.jsx";
 import "./sections/footer-and-disclosures/style.css";
 
@@ -479,7 +477,6 @@ export default function App() {
       <div className="payables-that-stay-on-track-root"><PayablesThatStayOnTrack /></div>
       <div className="press-recognition-root"><PressRecognition /></div>
       <div className="why-owners-choose-relay-root"><WhyOwnersChooseRelay /></div>
-      <div className="customer-testimonials-root"><CustomerTestimonials /></div>
       <div className="footer-and-disclosures-root"><FooterAndDisclosures /></div>
     </div>
   );
