@@ -5,6 +5,7 @@ from __future__ import annotations
 from functools import lru_cache
 
 from app.config import get_settings
+from app.repositories.data_repositories import DataMedicineStoreRepository
 from app.repositories.medicine_base import MedicineStoreRepository
 from app.repositories.medicine_demo_repository import DemoMedicineStoreRepository
 
@@ -15,9 +16,11 @@ def _build_default_medicine_store_repository(
 ) -> MedicineStoreRepository:
     if backend_name == "demo":
         return DemoMedicineStoreRepository()
+    if backend_name == "data":
+        return DataMedicineStoreRepository()
     raise ValueError(
         f"Unsupported REPOSITORY_BACKEND '{backend_name}'. "
-        "Only 'demo' is configured in Backend Modules 1-3."
+        "Supported values: 'demo', 'data'."
     )
 
 
