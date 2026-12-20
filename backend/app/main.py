@@ -7,7 +7,7 @@ import os
 from contextlib import asynccontextmanager
 from pathlib import Path
 
-from fastapi import FastAPI
+from fastapi import FastAPI, Response
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.staticfiles import StaticFiles
 
@@ -144,9 +144,14 @@ def create_app(settings: Settings | None = None) -> FastAPI:
     application.include_router(symptoms.router)
     application.include_router(ai.router)
 
+    @application.get("/favicon.ico", include_in_schema=False)
+    def favicon() -> Response:
+        return Response(status_code=204)
+
     repo_root = Path(__file__).resolve().parents[2]
     data_dir = repo_root / "data"
-    frontend_dir = repo_root / "frontend"
+    frontend_dist = repo_root / "frontend" / "dist"
+    frontend_dir = frontend_dist if frontend_dist.is_dir() else (repo_root / "frontend")
     if data_dir.is_dir():
         application.mount("/data", StaticFiles(directory=str(data_dir)), name="data")
     if frontend_dir.is_dir():

@@ -178,11 +178,16 @@ def test_data_backend_api_smoke_and_frontend_stores_route() -> None:
         assert cov_res.status_code == 200
         assert cov_res.json()["data"]["coverage_status"] == "likely_not_covered"
 
-    app_js = (Path(__file__).resolve().parents[2] / "frontend" / "app.js").read_text(
+    frontend_dir = Path(__file__).resolve().parents[2] / "frontend"
+    meds_page = (frontend_dir / "src" / "components" / "MedicinesOcrPage.jsx").read_text(
         encoding="utf-8"
     )
-    assert "/api/stores/nearby" not in app_js
-    assert "/api/medicines/jan-aushadhi/stores" in app_js
+    assert "/api/stores/nearby" not in meds_page
+    assert "/api/medicines/jan-aushadhi/stores" in meds_page
+
+    vite_cfg = (frontend_dir / "vite.config.js").read_text(encoding="utf-8")
+    assert "127.0.0.1:8000" in vite_cfg
+    assert "127.0.0.1:8001" not in vite_cfg
 
 
 def test_create_app_data_backend_without_repo_overrides() -> None:

@@ -1,0 +1,66 @@
+[
+  {
+    "title": "Core Modules",
+    "links": [
+      { "label": "AI Health Navigator", "href": "#app" },
+      { "label": "Cost Estimator", "href": "#app" },
+      { "label": "Coverage Checker", "href": "#app" },
+      { "label": "Hospitals & Labs", "href": "#app" },
+      { "label": "Jan Aushadhi Search", "href": "#app" },
+      { "label": "OCR Analyzer", "href": "#app" }
+    ]
+  },
+  {
+    "title": "AI & ML",
+    "links": [
+      { "label": "ML Cost Predictor", "href": "#app" },
+      { "label": "Symptom Router (EN/HI)", "href": "#app" },
+      { "label": "Local RapidOCR", "href": "#app" },
+      { "label": "Report Summarizer", "href": "#app" },
+      { "label": "AI Health Check", "href": "/api/ai/health" }
+    ]
+  },
+  {
+    "title": "Schemes Covered",
+    "links": [
+      { "label": "PM-JAY (Demo)", "href": "#app" },
+      { "label": "CGHS (Demo)", "href": "#app" },
+      { "label": "BHEL Employee Scheme", "href": "#app" },
+      { "label": "LIC Health Plan (Demo)", "href": "#app" },
+      { "label": "Private Floater (Demo)", "href": "#app" },
+      { "label": "ABHA ID Guard", "href": "#app" }
+    ]
+  },
+  {
+    "title": "Emergency",
+    "links": [
+      { "label": "108 / 112 Helplines", "href": "#app" },
+      { "label": "Ambulance Directory", "href": "#app" },
+      { "label": "Emergency Hospitals", "href": "#app" },
+      { "label": "Blood Bank Snapshots", "href": "#app" }
+    ]
+  },
+  {
+    "title": "Datasets",
+    "links": [
+      { "label": "hospitals.csv", "href": "/data/hospitals.csv" },
+      { "label": "diagnostic_labs.csv", "href": "/data/diagnostic_labs.csv" },
+      { "label": "lab_test_prices.csv", "href": "/data/lab_test_prices.csv" }
+    ]
+  },
+  {
+    "title": "Rules & Costs",
+    "links": [
+      { "label": "treatment_costs.csv", "href": "/data/treatment_costs.csv" },
+      { "label": "insurance_rules.json", "href": "/data/insurance_rules.json" }
+    ]
+  },
+  {
+    "title": "Developer API",
+    "links": [
+      { "label": "Swagger UI (/docs)", "href": "/docs" },
+      { "label": "ReDoc (/redoc)", "href": "/redoc" },
+      { "label": "Service Health (/health)", "href": "/health" }
+    ]
+  }
+]

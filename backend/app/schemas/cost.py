@@ -16,7 +16,6 @@ COST_DISCLAIMER = (
 )
 
 ConfidenceLevel = Literal["low", "medium", "high"]
-TreatmentType = Literal["opd", "ipd", "day_care", "diagnostic", "surgery", "consultation"]
 
 
 class TreatmentCostRecord(ProvenanceMixin):

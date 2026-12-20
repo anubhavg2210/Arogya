@@ -249,14 +249,19 @@ def handle_chat(
             cost_estimator=predict_cost,
         )
 
-    # 5. Policy / ABHA coverage check
+    # 5. Policy / ABHA coverage check (infer surgery/ipd vs opd from user phrasing)
     coverage_summary = None
+    inferred_tx_type = "opd"
+    if re.search(r"\b(surgery|operation|operate|knee replacement|cataract|angioplasty|सर्जरी|ऑपरेशन)\b", message, re.I):
+        inferred_tx_type = "surgery"
+    elif re.search(r"\b(ipd|inpatient|hospitali[sz]ation|admit|admission|ward|भर्ती)\b", message, re.I):
+        inferred_tx_type = "ipd"
     if _POLICY_TRIGGER_RE.search(message):
         coverage_summary = _check_policy_coverage(
             message=message,
             member_policies=member_policies,
             specialty=specialty,
-            treatment_type="opd",
+            treatment_type=inferred_tx_type,
             lang=detected_lang,
         )
 
@@ -287,7 +292,7 @@ def handle_chat(
     parts: list[str] = []
     if myth["flagged"]:
         parts.append(f"⚠️ {myth['flags'][0]['warning']}")
-    if sym.get("safe_home_remedy"):
+    if sym.get("safe_home_remedy") and (sym["routing_status"] == "matched" or not coverage_summary):
         parts.append(sym["safe_home_remedy"])
     if top_hosp:
         dist_txt = (
