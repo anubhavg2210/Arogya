@@ -1,0 +1,8 @@
+ambulance_id,service_name,driver_or_desk_name,phone,vehicle_type,service_area,latitude,longitude,available_24x7,est_charge_per_km_inr
+AMB_001,"108 Govt Ambulance (GVK EMRI)","Govt Dispatch Desk","108","Govt_108","All Bhopal",23.2599,77.4126,true,0
+AMB_002,"GVK EMRI Bhopal Control Room","Kamala Nehru Sansthan, Idgah Hills","07552738106","BLS","Idgah Hills & Bhopal",23.2667,77.3860,true,0
+AMB_003,"New Danish Ambulance Service","Hamidia Road Desk","9165828503","BLS","Hamidia Road / Old Bhopal",23.2571,77.3910,true,15
+AMB_004,"Mayo Ambulance Services","Sultania Road Desk","07556455541","ALS","Sultania Road / GMC",23.2580,77.3925,true,20
+AMB_005,"Gupta Ambulance Services","Hamidia Hospital Gate","9755102191","BLS","Old Bhopal / Station",23.2576,77.3920,true,15
+AMB_006,"Shriram Ambulance Services","Bhopal GPO Desk","9907385336","ALS","GPO / Central Bhopal",23.2536,77.4025,true,18
+AMB_007,"Sai Ambulance Services","Lady Hospital Campus","9826350558","BLS","Bharat Talkies / Jahangirabad",23.2530,77.4080,true,15
