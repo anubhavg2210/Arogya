@@ -1,0 +1,9 @@
+lab_id,name,lab_type,address,latitude,longitude,phone,home_collection,nabl_accredited,report_turnaround_hrs,operating_hours
+LAB_001,"Dr. Lal PathLabs - MP Nagar",pathology,"No 131/10, Golden Tower, Zone 2, MP Nagar, Near Sargam Talkies, Bhopal 462016",23.2323,77.4344,"+918071371991",true,true,12,"07:00 AM - 08:00 PM (Sun till 01:00 PM)"
+LAB_002,"Dr. Lal PathLabs - Lalghati Square",pathology,"LG 6, Alark Shopping Complex, Airport Road, Lalghati Square, Bhopal 462030",23.2747,77.3672,"+918071371993",true,true,12,"07:30 AM - 05:00 PM (Sun till 01:00 PM)"
+LAB_003,"Dr. Lal PathLabs - Mangalwara",pathology,"Shop No 02, House No 18, Jain Mandir Road, Mangalwara, Bhopal 462001",23.2591,77.4063,"+918037839478",true,true,12,"07:30 AM - 07:30 PM"
+LAB_004,"Dr. Lal PathLabs - Hamidia Road",pathology,"House No 21, Shop No 3, Hamidia Road, Barkhedi, Near HRRJ Health Care Centre, Bhopal 462001",23.2575,77.4008,"+918037837506",true,true,12,"07:30 AM - 07:30 PM"
+LAB_005,"Dr. Lal PathLabs - Moti Bazar",pathology,"Shop No 11, Sultania Road, Moti Bazar, Opp Motia Park, Huzur, Bhopal 462001",23.2597,77.3948,"+918071888803",true,true,12,"07:30 AM - 07:30 PM"
+LAB_006,"Dr. Lal PathLabs - Tal Ul Masjid Road",pathology,"Shop No 77, Tal Ul Masjid Road, Infront of Motia Talab, Bhopal 462001",23.2617,77.3924,"+918071371994",true,true,12,"07:30 AM - 07:30 PM"
+LAB_007,"Dr. Lal PathLabs - Tella Jamalpura",pathology,"No P/16, Krishna Complex Shopping Center, BDA Colony, Sector A, Tella Jamalpura, Bhopal 462001",23.2712,77.3912,"+918071370773",true,true,12,"07:30 AM - 07:30 PM"
+LAB_008,"Dr. Lal PathLabs - Bittan Market",pathology,"Shop 2, Bittan Market, Near Board Colony, Bhopal 462001",23.2175,77.4310,"+918071372093",true,true,12,"07:00 AM - 08:00 PM"

@@ -1,0 +1,8 @@
+blood_bank_id,name,address,latitude,longitude,phone,is_govt,open_24x7,stock_a_pos,stock_a_neg,stock_b_pos,stock_b_neg,stock_ab_pos,stock_ab_neg,stock_o_pos,stock_o_neg
+BB_001,"Indian Red Cross Society Blood Bank Bhopal","Red Cross Bhavan, Shivaji Nagar, Link Road No.1, Bhopal 462016",23.2338,77.4195,"",false,true,available,low,available,out_of_stock,available,low,available,low
+BB_002,"Hamidia Hospital / GMC Blood Bank","Block 1, 1st Floor, Hamidia Hospital, Sultania Road, Royal Market, Bhopal 462001",23.2571,77.3910,"+91-755-4050450",true,true,available,low,available,low,available,out_of_stock,available,low
+BB_003,"District Hospital (JP Hospital) Blood Centre","DH - JP Hospital, 1250 Tulsi Nagar, Shivaji Nagar, Bhopal 462001",23.2355,77.4148,"0755-2556812",true,true,available,out_of_stock,available,low,low,out_of_stock,available,low
+BB_004,"AIIMS Bhopal Blood Centre","Saket Nagar, Bhopal, MP 462020",23.2067,77.4596,"+91-0755-298260",true,true,available,available,available,low,available,low,available,available
+BB_005,"BMHRC Blood Bank","Raisen Bypass Road, Karond, Bhopal 462038",23.3075,77.4126,"+91-755-2742212",true,true,available,low,available,out_of_stock,available,low,available,low
+BB_006,"Arpan Blood Bank","Kiran Complex, Zone 2, MP Nagar, Near Pragati Petrol Pump, Bhopal 462011",23.2328,77.4348,"",false,true,available,low,available,low,available,low,available,out_of_stock
+BB_007,"Bansal Hospital Blood Centre","C-Sector, Shahpura, Bhopal 462016",23.2041,77.4244,"+91-0755-4086000",false,true,available,low,available,low,available,low,available,low
