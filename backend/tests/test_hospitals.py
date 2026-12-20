@@ -34,7 +34,7 @@ def test_list_hospitals_without_location_omits_distance(client: TestClient) -> N
 def test_list_hospitals_with_location_computes_haversine_distance(
     client: TestClient,
 ) -> None:
-    response = client.get("/api/hospitals", params={"lat": 22.7244, "lng": 75.8839})
+    response = client.get("/api/hospitals", params={"lat": 23.2338, "lng": 77.4195})
     assert response.status_code == 200
     body = response.json()
 
@@ -81,7 +81,7 @@ def test_list_hospitals_filters_and_pagination(client: TestClient) -> None:
 def test_list_hospitals_max_distance_filter(client: TestClient) -> None:
     resp = client.get(
         "/api/hospitals",
-        params={"lat": 22.7244, "lng": 75.8839, "max_distance_km": 4.0},
+        params={"lat": 23.2338, "lng": 77.4195, "max_distance_km": 4.0},
     )
     assert resp.status_code == 200
     body = resp.json()
@@ -122,8 +122,8 @@ def test_compare_hospitals_transparent_explanation(client: TestClient) -> None:
         "hospital_ids": ["hosp_demo_001", "hosp_demo_002", "hosp_demo_003"],
         "preferences": {
             "specialty": "Cardiology",
-            "lat": 22.7244,
-            "lng": 75.8839,
+            "lat": 23.2338,
+            "lng": 77.4195,
             "max_distance_km": 10,
             "required_facilities": ["ICU", "Pharmacy"],
             "budget_priority": "high",

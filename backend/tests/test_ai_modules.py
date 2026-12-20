@@ -175,6 +175,9 @@ def test_ocr_pipeline_on_demo_docs(client) -> None:
     med_terms = {m["med_id"] for m in d["jan_aushadhi"]["matches"]}
     assert "MED_008" in med_terms  # Zerodol-P
     assert "MED_005" in med_terms  # Pan 40
+    assert "MED_001" in med_terms  # Calpol 500
+    # Strength-safety guard: Paracetamol 500mg must NEVER falsely match Paracetamol 650mg
+    assert "MED_002" not in med_terms
     assert d["jan_aushadhi"]["total_savings_inr"] > 0
     assert len(d["lab_savings"]["matches"]) >= 1
     assert d["fhir_like_bundle"]["resourceType"] == "DocumentReference"
@@ -220,3 +223,72 @@ def test_ocr_pipeline_on_demo_docs(client) -> None:
     assert "MED_002" in med2  # Dolo 650
     assert "MED_004" in med2  # Azee 500
     assert len(r2d["lab_savings"]["matches"]) >= 2
+
+
+def test_golden_edge_cases_and_offline_fallback(client) -> None:
+    # 1. Critical mental-crisis & unconscious triggers route immediately to Emergency
+    mc = client.post("/api/ai/symptoms/route", json={"message": "I want to kill myself"}).json()["data"]
+    assert mc["is_emergency_red_flag"] is True
+    assert "14416" in mc["emergency_helpline"]
+
+    uc = client.post("/api/ai/symptoms/route", json={"message": "mera dost behosh ho gaya"}).json()["data"]
+    assert uc["is_emergency_red_flag"] is True
+    assert uc["action_hint"] == "open_emergency_tab"
+
+    # 2. All 4 myth/unsafe-remedy rule families trigger warnings
+    for phrase, expected_rule in [
+        ("garlic cure dengue in 24 hours", "miracle_cure"),
+        ("should I stop insulin and try herbs", "stop_prescribed_meds"),
+        ("can I take leftover antibiotic for cold", "self_antibiotics"),
+        ("should I put toothpaste on burn", "unsafe_home_remedy"),
+    ]:
+        res = client.post("/api/ai/guard/check", json={"text": phrase, "lang": "en"}).json()["data"]["myth_check"]
+        assert res["flagged"] is True, f"Expected myth flag for: {phrase}"
+        assert expected_rule in {f["rule_id"] for f in res["flags"]}
+
+    # 3. Hindi chat multi-intent turn returns Devanagari reply, hospital, and 5-step journey
+    hi_chat = client.post(
+        "/api/chat",
+        json={"message": "मेरे घुटने में दर्द है, क्या मेरा ABHA कार्ड इसे कवर करता है?", "lat": 23.2338, "lng": 77.4195},
+    )
+    assert hi_chat.status_code == 200
+    hd = hi_chat.json()["data"]
+    assert hd["lang"] == "hi"
+    assert hd["coverage_summary"]["mentioned_abha"] is True
+    assert len(hd["journey_steps"]) == 5
+
+    # 4. Offline invalid-key fallback never crashes LLMClient or chatbot
+    import sys
+
+    repo_root = str(Path(__file__).resolve().parents[2])
+    if repo_root not in sys.path:
+        sys.path.insert(0, repo_root)
+    from ai.chatbot import handle_chat
+    from ai.llm_client import LLMClient
+
+    bad_llm = LLMClient(
+        groq_api_key="invalid-test-key",
+        openrouter_api_key="invalid-test-key",
+        gemini_api_key="invalid-test-key",
+        timeout_sec=1.5,
+    )
+    out = handle_chat("I have cough", llm_client=bad_llm)
+    assert out["llm_engine"] == "deterministic_offline"
+    assert out["symptom_routing"]["recommended_specialty"] == "Pulmonology"
+    assert bad_llm.extract_document_vision(b"\x89PNG\r\n\x1a\n", mime_type="image/png") is None
+
+
+def test_blurry_stress_doc_triggers_low_quality_warning(client) -> None:
+    stress_path = DEMO_DOCS / "rx_handwritten_stress.png"
+    assert stress_path.exists(), "Stress test PNG missing"
+    with stress_path.open("rb") as f:
+        resp = client.post(
+            "/api/ai/records/analyze",
+            data={"record_type": "prescription", "allow_cloud_vision": "false"},
+            files={"file": ("rx_handwritten_stress.png", f, "image/png")},
+        )
+    assert resp.status_code == 200
+    d = resp.json()["data"]
+    assert d["ocr_engine_used"] == "rapidocr_local"
+    assert d["low_quality_warning"] is True
+    assert d["privacy_mode"] == "local_on_device"

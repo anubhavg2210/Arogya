@@ -5,6 +5,14 @@ from __future__ import annotations
 import os
 from dataclasses import dataclass, field
 from functools import lru_cache
+from pathlib import Path
+
+try:
+    from dotenv import load_dotenv
+
+    load_dotenv(Path(__file__).resolve().parents[1] / ".env", override=False)
+except ImportError:  # pragma: no cover
+    pass
 
 
 def _parse_bool(value: str | None, default: bool = False) -> bool:
@@ -71,14 +79,14 @@ class Settings:
         default_factory=lambda: (os.getenv("GROQ_API_KEY") or "").strip() or None
     )
     groq_model: str = field(
-        default_factory=lambda: os.getenv("GROQ_MODEL", "llama-3.3-70b-versatile").strip()
+        default_factory=lambda: os.getenv("GROQ_MODEL", "openai/gpt-oss-120b").strip()
     )
     openrouter_api_key: str | None = field(
         default_factory=lambda: (os.getenv("OPENROUTER_API_KEY") or "").strip() or None
     )
     openrouter_model: str = field(
         default_factory=lambda: os.getenv(
-            "OPENROUTER_MODEL", "meta-llama/llama-3.3-70b-instruct:free"
+            "OPENROUTER_MODEL", "google/gemma-4-31b-it:free"
         ).strip()
     )
     openrouter_vision_model: str = field(
@@ -101,6 +109,9 @@ class Settings:
         default_factory=lambda: tuple(
             p.lower() for p in _parse_origins(os.getenv("VISION_PROVIDER_ORDER", "gemini,openrouter"))
         )
+    )
+    prewarm_ai: bool = field(
+        default_factory=lambda: _parse_bool(os.getenv("PREWARM_AI"), default=False)
     )
 
     def __post_init__(self) -> None:
