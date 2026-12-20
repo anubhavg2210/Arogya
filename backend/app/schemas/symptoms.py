@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+from datetime import date
 from typing import Literal
 
 from pydantic import BaseModel, ConfigDict, Field, field_validator
@@ -60,5 +61,5 @@ class SymptomRouteResponseData(BaseModel):
     lang: LanguageCode
     source: DataSource
     data_status: DataStatus
-    last_verified: str | None = None
+    last_verified: date | None = None
     disclaimer: str

@@ -22,7 +22,7 @@ DEMO_HOSPITALS: tuple[Hospital, ...] = (
     Hospital(
         hospital_id="hosp_demo_001",
         name="Demo Central Multispecialty Hospital (Synthetic)",
-        category="multispecialty",
+        category="corporate",
         address="100 Demo Ring Road, Sector A (Synthetic Address)",
         latitude=22.7244,
         longitude=75.8839,
@@ -62,7 +62,7 @@ DEMO_HOSPITALS: tuple[Hospital, ...] = (
     Hospital(
         hospital_id="hosp_demo_003",
         name="Demo Westside Care Clinic (Synthetic)",
-        category="clinic",
+        category="private",
         address="88 Demo West Park Avenue, Sector C (Synthetic Address)",
         latitude=22.7533,
         longitude=75.8937,
@@ -82,7 +82,7 @@ DEMO_HOSPITALS: tuple[Hospital, ...] = (
     Hospital(
         hospital_id="hosp_demo_004",
         name="Demo District General Hospital (Synthetic)",
-        category="government",
+        category="govt",
         address="12 Demo Civic Square, Sector D (Synthetic Address)",
         latitude=22.6815,
         longitude=75.8577,

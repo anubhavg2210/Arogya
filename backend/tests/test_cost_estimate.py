@@ -137,7 +137,7 @@ def test_invalid_source_cost_range_returns_controlled_error() -> None:
     bad_record = TreatmentCostRecord(
         cost_id="cost_corrupt_range",
         hospital_id=None,
-        hospital_category="multispecialty",
+        hospital_category="corporate",
         city_tier="tier_2",
         specialty="Cardiology",
         treatment_name="Echo Test",
@@ -178,7 +178,7 @@ def test_negative_source_cost_amount_returns_controlled_error() -> None:
     bad_record = TreatmentCostRecord(
         cost_id="cost_corrupt_negative",
         hospital_id=None,
-        hospital_category="clinic",
+        hospital_category="private",
         city_tier="tier_2",
         specialty="General Medicine",
         treatment_name="Basic Checkup",

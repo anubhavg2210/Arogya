@@ -3,7 +3,7 @@
 from __future__ import annotations
 
 from app.config import Settings
-from app.exceptions import ConflictError, NotFoundError
+from app.exceptions import ConflictError, NotFoundError, ServiceUnavailableError
 from app.repositories.base import FacilityRepository
 from app.repositories.cost_coverage_base import CostCoverageRepository
 from app.repositories.emergency_symptoms_base import EmergencySymptomRepository
@@ -69,7 +69,14 @@ def create_hospital(
         data_status=data_status,
         last_verified=last_verified,
     )
-    created = facility_repo.create_hospital(hospital)
+    try:
+        created = facility_repo.create_hospital(hospital)
+    except NotImplementedError as exc:
+        raise ServiceUnavailableError(
+            code="repository_read_only",
+            message="The configured facility repository does not support admin writes.",
+            details={},
+        ) from exc
     if created is None:
         raise ConflictError(
             code="hospital_already_exists",
@@ -99,7 +106,14 @@ def update_hospital(
         data_status=data_status,
         last_verified=last_verified,
     )
-    updated = facility_repo.update_hospital(hospital_id, hospital)
+    try:
+        updated = facility_repo.update_hospital(hospital_id, hospital)
+    except NotImplementedError as exc:
+        raise ServiceUnavailableError(
+            code="repository_read_only",
+            message="The configured facility repository does not support admin writes.",
+            details={},
+        ) from exc
     if updated is None:
         raise NotFoundError(
             code="hospital_not_found",
@@ -129,7 +143,14 @@ def update_cost_record(
         data_status=data_status,
         last_verified=last_verified,
     )
-    updated = cost_repo.update_cost_record(cost_id, record)
+    try:
+        updated = cost_repo.update_cost_record(cost_id, record)
+    except NotImplementedError as exc:
+        raise ServiceUnavailableError(
+            code="repository_read_only",
+            message="The configured cost repository does not support admin writes.",
+            details={},
+        ) from exc
     if updated is None:
         raise NotFoundError(
             code="cost_record_not_found",

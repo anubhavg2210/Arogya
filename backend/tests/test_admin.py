@@ -89,7 +89,7 @@ def test_admin_forbidden_for_non_allowlisted_user() -> None:
         json={
             "hospital_id": "hosp_spoof",
             "name": "Spoof",
-            "category": "clinic",
+            "category": "private",
             "is_admin": True,
         },
     )
@@ -105,7 +105,7 @@ def test_admin_create_and_update_hospital_with_demo_provenance() -> None:
         json={
             "hospital_id": "hosp_admin_demo_099",
             "name": "Demo Admin Created Hospital (Synthetic)",
-            "category": "multispecialty",
+            "category": "corporate",
             "phone": "+91-0000-999999",
             "latitude": 22.73,
             "longitude": 75.87,
@@ -130,7 +130,7 @@ def test_admin_create_and_update_hospital_with_demo_provenance() -> None:
         json={
             "hospital_id": "hosp_admin_demo_099",
             "name": "Duplicate",
-            "category": "clinic",
+            "category": "private",
         },
     )
     assert dup.status_code == 409
@@ -154,7 +154,7 @@ def test_admin_create_and_update_hospital_with_demo_provenance() -> None:
     missing = local_client.put(
         "/api/admin/hospitals/does_not_exist",
         headers=_auth("admin-sub-token"),
-        json={"name": "X", "category": "clinic"},
+        json={"name": "X", "category": "private"},
     )
     assert missing.status_code == 404
 

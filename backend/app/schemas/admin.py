@@ -10,6 +10,7 @@ from pydantic import BaseModel, ConfigDict, Field, field_validator, model_valida
 
 from app.schemas.common import DataSource, DataStatus
 from app.schemas.cost import ConfidenceLevel
+from app.schemas.facility import HospitalCategory
 
 _PHONE_RE = re.compile(r"^[+0-9\- ()]{6,25}$")
 _SAFE_ID_RE = re.compile(r"^[A-Za-z0-9_\-:.]{1,100}$")
@@ -36,7 +37,10 @@ class AdminHospitalCreateRequest(BaseModel):
 
     hospital_id: str = Field(..., min_length=1, max_length=100)
     name: str = Field(..., min_length=1, max_length=200)
-    category: str = Field(..., min_length=1, max_length=50)
+    category: HospitalCategory = Field(
+        ...,
+        description="Hospital ownership category: govt, trust, private, or corporate.",
+    )
     address: str | None = Field(default=None, max_length=300)
     latitude: float | None = Field(default=None, ge=-90, le=90)
     longitude: float | None = Field(default=None, ge=-180, le=180)
@@ -61,7 +65,7 @@ class AdminHospitalCreateRequest(BaseModel):
             raise ValueError("Invalid hospital_id format.")
         return cleaned
 
-    @field_validator("name", "category")
+    @field_validator("name")
     @classmethod
     def strip_required(cls, value: str) -> str:
         cleaned = value.strip()
@@ -87,7 +91,10 @@ class AdminHospitalUpdateRequest(BaseModel):
     model_config = ConfigDict(extra="forbid")
 
     name: str = Field(..., min_length=1, max_length=200)
-    category: str = Field(..., min_length=1, max_length=50)
+    category: HospitalCategory = Field(
+        ...,
+        description="Hospital ownership category: govt, trust, private, or corporate.",
+    )
     address: str | None = Field(default=None, max_length=300)
     latitude: float | None = Field(default=None, ge=-90, le=90)
     longitude: float | None = Field(default=None, ge=-180, le=180)
@@ -104,7 +111,7 @@ class AdminHospitalUpdateRequest(BaseModel):
     data_status: DataStatus | None = None
     last_verified: date | None = None
 
-    @field_validator("name", "category")
+    @field_validator("name")
     @classmethod
     def strip_required(cls, value: str) -> str:
         cleaned = value.strip()
@@ -130,7 +137,10 @@ class AdminCostUpdateRequest(BaseModel):
     model_config = ConfigDict(extra="forbid")
 
     hospital_id: str | None = Field(default=None, max_length=100)
-    hospital_category: str | None = Field(default=None, max_length=50)
+    hospital_category: HospitalCategory | None = Field(
+        default=None,
+        description="Hospital ownership category: govt, trust, private, or corporate.",
+    )
     city_tier: str | None = Field(default=None, max_length=30)
     specialty: str | None = Field(default=None, max_length=100)
     treatment_name: str = Field(..., min_length=1, max_length=150)

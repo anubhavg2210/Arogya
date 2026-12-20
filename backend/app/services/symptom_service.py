@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import re
+from datetime import date
 
 from app.repositories.emergency_symptoms_base import EmergencySymptomRepository
 from app.schemas.common import ApiResponse, DataSource, DataStatus, ResponseMeta
@@ -41,7 +42,12 @@ def route_symptoms(
     ds_meta = dataset.get("metadata", {})
     source: DataSource = ds_meta.get("source", "curated_public")
     data_status: DataStatus = ds_meta.get("data_status", "unverified")
-    last_verified: str | None = ds_meta.get("last_verified")
+    raw_last_verified = ds_meta.get("last_verified")
+    last_verified: date | None = (
+        date.fromisoformat(raw_last_verified)
+        if isinstance(raw_last_verified, str) and raw_last_verified.strip()
+        else None
+    )
 
     lang = payload.lang
     disclaimer = SYMPTOM_DISCLAIMER_HI if lang == "hi" else SYMPTOM_DISCLAIMER
@@ -70,7 +76,7 @@ def route_symptoms(
             meta = ResponseMeta(
                 source=source,
                 data_status=data_status,
-                last_verified=None,
+                last_verified=last_verified,
                 notes=[disclaimer],
             )
             return ApiResponse(data=data, meta=meta, error=None)
@@ -98,7 +104,7 @@ def route_symptoms(
             meta = ResponseMeta(
                 source=source,
                 data_status=data_status,
-                last_verified=None,
+                last_verified=last_verified,
                 notes=[disclaimer],
             )
             return ApiResponse(data=data, meta=meta, error=None)
@@ -126,7 +132,7 @@ def route_symptoms(
     meta = ResponseMeta(
         source=source,
         data_status=data_status,
-        last_verified=None,
+        last_verified=last_verified,
         notes=[disclaimer],
     )
     return ApiResponse(data=data, meta=meta, error=None)
