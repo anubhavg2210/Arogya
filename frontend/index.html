@@ -12,14 +12,18 @@
       <h1>ArogyaNav — Data &amp; API Checker</h1>
       <p class="subtitle">Verify updated <code>data/</code> datasets and live FastAPI endpoints</p>
     </div>
-    <div id="api-status" class="status-pill">Checking backend…</div>
+    <div style="display:flex; gap:8px; flex-wrap:wrap;">
+      <div id="api-status" class="status-pill">Checking backend…</div>
+      <div id="ai-status" class="status-pill">Checking AI…</div>
+    </div>
   </header>
 
   <nav class="tabs" role="tablist">
     <button class="active" data-tab="coverage">1. Insurance &amp; Coverage</button>
     <button data-tab="labs">2. Labs &amp; Imaging Savings</button>
-    <button data-tab="costs">3. Treatment Costs &amp; Aliases</button>
+    <button data-tab="costs">3. Treatment Costs &amp; ML</button>
     <button data-tab="validator">4. Data Validation &amp; Symptoms</button>
+    <button data-tab="ai">5. AI Chat, OCR, Meds &amp; Emergency</button>
   </nav>
 
   <main>
@@ -215,14 +219,15 @@
               </label>
             </div>
             <div class="actions">
-              <button type="submit" class="primary">Estimate Cost</button>
+              <button type="submit" class="primary">Estimate Cost (Rule/CSV)</button>
+              <button id="ml-cost-btn" type="button" class="secondary">Predict with ML (<code>/api/ai/cost/predict</code>)</button>
             </div>
           </form>
         </div>
 
         <div class="card">
-          <h2>Cost API Response</h2>
-          <div id="cost-summary" class="muted">Submit the form to test <code>/api/cost/estimate</code> and aliases (<code>opd ↔ consultation</code>, <code>surgery ↔ ipd</code>).</div>
+          <h2>Cost &amp; ML Response</h2>
+          <div id="cost-summary" class="muted">Submit to test <code>/api/cost/estimate</code> or <code>/api/ai/cost/predict</code>.</div>
           <pre id="cost-json" class="result-box">{}</pre>
         </div>
       </div>
@@ -288,6 +293,85 @@
               <tbody></tbody>
             </table>
           </div>
+        </div>
+      </div>
+    </section>
+    <!-- TAB 5: AI CHAT, OCR, MEDICINES & EMERGENCY -->
+    <section id="tab-ai" class="tab-panel">
+      <div class="grid-2">
+        <div class="card">
+          <h2>AI Health Navigator Chat (<code>POST /api/chat</code>)</h2>
+          <form id="chat-form">
+            <div class="form-grid">
+              <label>Message (EN / HI / Hinglish)
+                <input id="chat-msg" type="text" value="I have knee pain, which hospital in Bhopal and what will surgery cost?" />
+              </label>
+              <label>Latitude
+                <input id="chat-lat" type="number" step="0.0001" value="23.2338" />
+              </label>
+              <label>Longitude
+                <input id="chat-lng" type="number" step="0.0001" value="77.4195" />
+              </label>
+            </div>
+            <div class="actions">
+              <button type="submit" class="primary">Send Chat</button>
+            </div>
+          </form>
+          <pre id="chat-json" class="result-box">{}</pre>
+        </div>
+
+        <div class="card">
+          <h2>OCR &amp; Bill/Rx Analyzer (<code>POST /api/ai/records/analyze</code>)</h2>
+          <form id="ocr-form">
+            <div class="form-grid">
+              <label>Record Type
+                <select id="ocr-type">
+                  <option value="prescription">prescription</option>
+                  <option value="lab_report">lab_report</option>
+                  <option value="bill">bill</option>
+                </select>
+              </label>
+              <label>Upload Image (PNG/JPG)
+                <input id="ocr-file" type="file" accept="image/*" />
+              </label>
+            </div>
+            <div class="actions">
+              <button type="submit" class="primary">Analyze Document</button>
+            </div>
+          </form>
+          <pre id="ocr-json" class="result-box">{}</pre>
+        </div>
+      </div>
+
+      <div class="grid-2">
+        <div class="card">
+          <h2>Jan Aushadhi Medicine Search (<code>GET /api/medicines/search</code>)</h2>
+          <form id="med-form">
+            <div class="form-grid">
+              <label>Medicine / Salt / Brand
+                <input id="med-query" type="text" value="Crocin" placeholder="e.g. Crocin, Paracetamol, Zerodol" />
+              </label>
+            </div>
+            <div class="actions">
+              <button type="submit" class="primary">Search Medicines</button>
+              <button id="stores-btn" type="button" class="secondary">Nearby Jan Aushadhi Stores</button>
+            </div>
+          </form>
+          <pre id="med-json" class="result-box">{}</pre>
+        </div>
+
+        <div class="card">
+          <h2>Hospitals &amp; Emergency (<code>/api/hospitals</code> &amp; <code>/api/emergency/*</code>)</h2>
+          <div class="form-grid">
+            <label>Specialty Filter
+              <input id="hosp-spec" type="text" value="Cardiology" placeholder="e.g. Cardiology, Orthopedics" />
+            </label>
+          </div>
+          <div class="actions">
+            <button id="hosp-btn" type="button" class="primary">Query Hospitals</button>
+            <button id="emerg-btn" type="button" class="secondary">Query Emergency &amp; Blood Banks</button>
+          </div>
+          <pre id="hosp-json" class="result-box">{}</pre>
         </div>
       </div>
     </section>

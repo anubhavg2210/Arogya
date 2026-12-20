@@ -12,6 +12,7 @@ from functools import lru_cache
 from app.config import get_settings
 from app.repositories.cost_coverage_base import CostCoverageRepository
 from app.repositories.cost_coverage_demo_repository import DemoCostCoverageRepository
+from app.repositories.data_repositories import DataCostCoverageRepository
 
 
 @lru_cache(maxsize=1)
@@ -20,9 +21,11 @@ def _build_default_cost_coverage_repository(
 ) -> CostCoverageRepository:
     if backend_name == "demo":
         return DemoCostCoverageRepository()
+    if backend_name == "data":
+        return DataCostCoverageRepository()
     raise ValueError(
         f"Unsupported REPOSITORY_BACKEND '{backend_name}'. "
-        "Only 'demo' is configured in Backend Modules 1 & 2."
+        "Supported values: 'demo', 'data'."
     )
 
 

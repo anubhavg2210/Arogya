@@ -10,6 +10,7 @@ from functools import lru_cache
 
 from app.config import get_settings
 from app.repositories.base import FacilityRepository
+from app.repositories.data_repositories import DataFacilityRepository
 from app.repositories.demo_repository import DemoFacilityRepository
 
 
@@ -17,9 +18,11 @@ from app.repositories.demo_repository import DemoFacilityRepository
 def _build_default_repository(backend_name: str) -> FacilityRepository:
     if backend_name == "demo":
         return DemoFacilityRepository()
+    if backend_name == "data":
+        return DataFacilityRepository()
     raise ValueError(
         f"Unsupported REPOSITORY_BACKEND '{backend_name}'. "
-        "Only 'demo' is configured in Backend Module 1."
+        "Supported values: 'demo', 'data'."
     )
 
 

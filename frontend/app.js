@@ -81,6 +81,20 @@ async function checkHealth() {
   } catch (err) {
     el.textContent = "API Offline";
   }
+
+  const aiEl = document.getElementById("ai-status");
+  try {
+    const res = await fetch("/api/ai/health");
+    if (!res.ok) throw new Error(`HTTP ${res.status}`);
+    const body = await res.json();
+    const r2 = body.data?.cost_model_metrics?.selected_metrics?.total_r2;
+    aiEl.textContent = body.data?.cost_model_loaded
+      ? `AI Ready (ML R²=${r2 ?? "ok"})`
+      : "AI Degraded";
+    if (body.data?.cost_model_loaded) aiEl.classList.add("ok");
+  } catch (err) {
+    aiEl.textContent = "AI Offline";
+  }
 }
 
 async function loadDatasets() {
@@ -379,6 +393,98 @@ document.getElementById("symptom-form").addEventListener("submit", async (e) => 
     body: JSON.stringify({ message }),
   });
   document.getElementById("sym-json").textContent = JSON.stringify(await res.json(), null, 2);
+});
+
+document.getElementById("ml-cost-btn").addEventListener("click", async () => {
+  const payload = {
+    city_tier: "tier_2",
+    hospital_category: document.getElementById("cost-hcat").value || "private",
+    specialty: document.getElementById("cost-specialty").value.trim() || "General Medicine",
+    treatment_type: document.getElementById("cost-type").value || "consultation",
+    room_category: document.getElementById("cost-room").value || "opd",
+    include_addons: document.getElementById("cost-addons").checked,
+  };
+  const res = await fetch("/api/ai/cost/predict", {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify(payload),
+  });
+  const body = await res.json();
+  const sum = document.getElementById("cost-summary");
+  if (body.data) {
+    sum.innerHTML = "";
+    sum.appendChild(badge("ML Predicted", "ok"));
+    sum.append(` ₹${body.data.low_inr} – ₹${body.data.expected_inr} – ₹${body.data.high_inr}`);
+  } else {
+    sum.textContent = body.error?.message || "ML prediction error";
+  }
+  document.getElementById("cost-json").textContent = JSON.stringify(body, null, 2);
+});
+
+document.getElementById("chat-form").addEventListener("submit", async (e) => {
+  e.preventDefault();
+  const payload = {
+    message: document.getElementById("chat-msg").value.trim(),
+    lat: Number(document.getElementById("chat-lat").value) || null,
+    lng: Number(document.getElementById("chat-lng").value) || null,
+  };
+  const pre = document.getElementById("chat-json");
+  pre.textContent = "Thinking…";
+  const res = await fetch("/api/chat", {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify(payload),
+  });
+  pre.textContent = JSON.stringify(await res.json(), null, 2);
+});
+
+document.getElementById("ocr-form").addEventListener("submit", async (e) => {
+  e.preventDefault();
+  const fileInput = document.getElementById("ocr-file");
+  const pre = document.getElementById("ocr-json");
+  if (!fileInput.files.length) {
+    pre.textContent = "Please choose an image file first (e.g. from data/demo_docs/).";
+    return;
+  }
+  const fd = new FormData();
+  fd.append("record_type", document.getElementById("ocr-type").value);
+  fd.append("lat", "23.2338");
+  fd.append("lng", "77.4195");
+  fd.append("file", fileInput.files[0]);
+  pre.textContent = "Running OCR & analysis…";
+  const res = await fetch("/api/ai/records/analyze", { method: "POST", body: fd });
+  pre.textContent = JSON.stringify(await res.json(), null, 2);
+});
+
+document.getElementById("med-form").addEventListener("submit", async (e) => {
+  e.preventDefault();
+  const q = encodeURIComponent(document.getElementById("med-query").value.trim());
+  const res = await fetch(`/api/medicines/search?q=${q}`);
+  document.getElementById("med-json").textContent = JSON.stringify(await res.json(), null, 2);
+});
+
+document.getElementById("stores-btn").addEventListener("click", async () => {
+  const res = await fetch("/api/stores/nearby?lat=23.2338&lng=77.4195");
+  document.getElementById("med-json").textContent = JSON.stringify(await res.json(), null, 2);
+});
+
+document.getElementById("hosp-btn").addEventListener("click", async () => {
+  const spec = encodeURIComponent(document.getElementById("hosp-spec").value.trim());
+  const url = spec ? `/api/hospitals?specialty=${spec}&lat=23.2338&lng=77.4195` : "/api/hospitals?lat=23.2338&lng=77.4195";
+  const res = await fetch(url);
+  document.getElementById("hosp-json").textContent = JSON.stringify(await res.json(), null, 2);
+});
+
+document.getElementById("emerg-btn").addEventListener("click", async () => {
+  const [ambRes, bbRes] = await Promise.all([
+    fetch("/api/emergency/ambulances?lat=23.2338&lng=77.4195"),
+    fetch("/api/emergency/blood-banks?lat=23.2338&lng=77.4195"),
+  ]);
+  const payload = {
+    ambulances: await ambRes.json(),
+    blood_banks: await bbRes.json(),
+  };
+  document.getElementById("hosp-json").textContent = JSON.stringify(payload, null, 2);
 });
 
 checkHealth();
