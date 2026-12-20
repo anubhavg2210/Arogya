@@ -2,6 +2,8 @@
 
 from __future__ import annotations
 
+import threading
+
 from app.repositories.base import FacilityRepository
 from app.repositories.demo_data import (
     DEMO_DOCTORS,
@@ -16,6 +18,7 @@ class DemoFacilityRepository(FacilityRepository):
     """Read-only adapter backed by clearly labeled synthetic demo records."""
 
     def __init__(self) -> None:
+        self._lock = threading.RLock()
         self._hospitals: list[Hospital] = list(DEMO_HOSPITALS)
         self._hospitals_by_id: dict[str, Hospital] = {
             h.hospital_id: h for h in self._hospitals
@@ -67,3 +70,29 @@ class DemoFacilityRepository(FacilityRepository):
                 for t in self._test_prices_by_lab.get(lab_id, [])
             ]
         return [t.model_copy(deep=True) for t in self._test_prices]
+
+    def create_hospital(self, hospital: Hospital) -> Hospital | None:
+        with self._lock:
+            if hospital.hospital_id in self._hospitals_by_id:
+                return None
+            copy = hospital.model_copy(deep=True)
+            self._hospitals.append(copy)
+            self._hospitals_by_id[copy.hospital_id] = copy
+            return copy.model_copy(deep=True)
+
+    def update_hospital(
+        self, hospital_id: str, hospital: Hospital
+    ) -> Hospital | None:
+        with self._lock:
+            if hospital_id not in self._hospitals_by_id:
+                return None
+            copy = hospital.model_copy(deep=True)
+            self._hospitals_by_id[hospital_id] = copy
+            self._hospitals = [
+                copy if h.hospital_id == hospital_id else h for h in self._hospitals
+            ]
+            return copy.model_copy(deep=True)
+
+    def count_doctors(self) -> int:
+        with self._lock:
+            return sum(len(docs) for docs in self._doctors_by_hospital.values())

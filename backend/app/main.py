@@ -7,7 +7,21 @@ from fastapi.middleware.cors import CORSMiddleware
 
 from app.config import Settings, get_settings
 from app.exceptions import register_exception_handlers
-from app.routers import cost, coverage, health, hospitals, labs, medicines, records
+from app.routers import (
+    admin,
+    cost,
+    coverage,
+    emergency,
+    family,
+    health,
+    hospitals,
+    labs,
+    medicines,
+    plans,
+    records,
+    reminders,
+    symptoms,
+)
 
 
 def create_app(settings: Settings | None = None) -> FastAPI:
@@ -18,13 +32,13 @@ def create_app(settings: Settings | None = None) -> FastAPI:
         title=cfg.app_name,
         version=cfg.app_version,
         description=(
-            "Backend Modules 1-3 for ArogyaNav: Facility Discovery APIs, Cost Estimation "
-            "and Deterministic Coverage Rule Lookup, and OCR Scanning / Medicine Matching "
-            "/ Jan Aushadhi Store Discovery.\n\n"
+            "Backend Modules 1-4 for ArogyaNav: Facility Discovery, Cost Estimation "
+            "& Coverage Rules, OCR Scanning / Medicine Matching / Jan Aushadhi Stores, "
+            "and Google-authenticated Family Profiles, Healthcare Plans, and Reminders.\n\n"
             "**Important notices:**\n"
-            "- Currently backed by clearly labeled **synthetic demo** repositories "
-            "(`source='synthetic_demo'`, `data_status='synthetic'`). No external "
-            "database, live provider feed, live stock check, or live insurer API is connected.\n"
+            "- Currently backed by clearly labeled **synthetic demo** / local in-memory "
+            "repositories (`source='synthetic_demo'`, `data_status='synthetic'`). No external "
+            "database, live provider feed, live stock check, ABDM API, or insurer API is connected.\n"
             "- Distances are approximate **straight-line Haversine** distances, "
             "not driving distances, and are included only when valid `lat` and `lng` "
             "are supplied.\n"
@@ -33,9 +47,11 @@ def create_app(settings: Settings | None = None) -> FastAPI:
             "- `abdm_enabled` is only a stored facility field unless externally "
             "verified; it does not prove live record-sharing integration.\n"
             "- ABHA is a health identity/record-sharing ID, NOT health insurance.\n"
-            "- OCR output and medicine matches are unconfirmed candidates only, not "
-            "medical advice or substitution recommendations. Confirm any medicine change "
-            "with the prescribing doctor or pharmacist."
+            "- OCR output and medicine matches are unconfirmed candidates only. Confirm "
+            "any medicine change with the prescribing doctor or pharmacist.\n"
+            "- Module 4 endpoints require `Authorization: Bearer <Google ID token>` and "
+            "return HTTP 503 if `GOOGLE_CLIENT_ID` is not configured. In-memory user data "
+            "is local demo-only and blocked when `APP_ENV=production`."
         ),
         docs_url="/docs",
         redoc_url="/redoc",
@@ -47,8 +63,8 @@ def create_app(settings: Settings | None = None) -> FastAPI:
             CORSMiddleware,
             allow_origins=list(cfg.cors_origins),
             allow_credentials=cfg.cors_allow_credentials,
-            allow_methods=["GET", "POST", "OPTIONS"],
-            allow_headers=["Content-Type", "Accept"],
+            allow_methods=["GET", "POST", "PUT", "PATCH", "DELETE", "OPTIONS"],
+            allow_headers=["Content-Type", "Accept", "Authorization"],
         )
 
     if settings is not None:
@@ -63,6 +79,12 @@ def create_app(settings: Settings | None = None) -> FastAPI:
     application.include_router(coverage.router)
     application.include_router(records.router)
     application.include_router(medicines.router)
+    application.include_router(family.router)
+    application.include_router(plans.router)
+    application.include_router(reminders.router)
+    application.include_router(admin.router)
+    application.include_router(emergency.router)
+    application.include_router(symptoms.router)
 
     return application
 

@@ -1,0 +1,136 @@
+{
+  "metadata": {
+    "source": "curated_public",
+    "data_status": "unverified",
+    "last_verified": null,
+    "description": "Curated deterministic symptom-to-specialty routing rules and emergency red-flag messages. Contains NO diagnoses, disease inference, or home remedies."
+  },
+  "red_flag_rules": [
+    {
+      "category": "chest_pain_cardiac",
+      "keywords": [
+        "chest pain",
+        "chest tightness",
+        "chest pressure",
+        "left arm pain",
+        "सीने में दर्द",
+        "छाती में दर्द"
+      ],
+      "recommended_specialty": "Emergency Medicine",
+      "message": {
+        "en": "Potential emergency warning sign reported. Seek immediate emergency medical care or call the locally applicable official emergency number right away. Do not wait at home.",
+        "hi": "आपातकालीन चेतावनी संकेत हो सकता है। तुरंत निकटतम आपातकालीन चिकित्सा सहायता लें या अपने क्षेत्र के आधिकारिक आपातकालीन नंबर पर कॉल करें। घर पर प्रतीक्षा न करें।"
+      }
+    },
+    {
+      "category": "breathing_difficulty",
+      "keywords": [
+        "shortness of breath",
+        "trouble breathing",
+        "difficulty breathing",
+        "cannot breathe",
+        "gasping",
+        "सांस लेने में तकलीफ",
+        "सांस फूलना"
+      ],
+      "recommended_specialty": "Emergency Medicine",
+      "message": {
+        "en": "Potential emergency breathing warning sign reported. Seek immediate emergency medical care or call the locally applicable official emergency number right away. Do not wait at home.",
+        "hi": "सांस से जुड़ा गंभीर चेतावनी संकेत हो सकता है। तुरंत आपातकालीन चिकित्सा सहायता लें या अपने क्षेत्र के आधिकारिक आपातकालीन नंबर पर कॉल करें। घर पर प्रतीक्षा न करें।"
+      }
+    },
+    {
+      "category": "stroke_signs",
+      "keywords": [
+        "face drooping",
+        "slurred speech",
+        "arm weakness",
+        "sudden numbness",
+        "unconscious",
+        "fainted",
+        "seizure",
+        "बेहोश",
+        "दौरा",
+        "बोलने में दिक्कत"
+      ],
+      "recommended_specialty": "Emergency Medicine",
+      "message": {
+        "en": "Potential neurological emergency warning sign reported. Seek immediate emergency medical care or call the locally applicable official emergency number right away. Do not wait at home.",
+        "hi": "गंभीर आपातकालीन चेतावनी संकेत हो सकता है। तुरंत आपातकालीन चिकित्सा सहायता लें या अपने क्षेत्र के आधिकारिक आपातकालीन नंबर पर कॉल करें। घर पर प्रतीक्षा न करें।"
+      }
+    },
+    {
+      "category": "severe_bleeding",
+      "keywords": [
+        "severe bleeding",
+        "heavy bleeding",
+        "uncontrolled bleeding",
+        "coughing blood",
+        "vomiting blood",
+        "तेज खून बहना",
+        "खून की उल्टी"
+      ],
+      "recommended_specialty": "Emergency Medicine",
+      "message": {
+        "en": "Severe bleeding warning sign reported. Seek immediate emergency medical care or call the locally applicable official emergency number right away. Do not wait at home.",
+        "hi": "गंभीर रक्तस्राव का चेतावनी संकेत हो सकता है। तुरंत आपातकालीन चिकित्सा सहायता लें या अपने क्षेत्र के आधिकारिक आपातकालीन नंबर पर कॉल करें। घर पर प्रतीक्षा न करें।"
+      }
+    }
+  ],
+  "specialty_rules": [
+    {
+      "category": "skin_concern",
+      "keywords": ["skin rash", "itching", "eczema", "hives", "त्वचा", "खुजली", "दाने"],
+      "recommended_specialty": "Dermatology",
+      "general_guidance": {
+        "en": "Consider scheduling an evaluation with a qualified dermatologist. Seek urgent care if accompanied by swelling of the face or throat or breathing difficulty.",
+        "hi": "योग्य त्वचा रोग विशेषज्ञ (डर्मेटोलॉजिस्ट) से जांच कराने पर विचार करें। यदि चेहरे या गले में सूजन या सांस लेने में तकलीफ हो, तो तुरंत आपातकालीन सहायता लें।"
+      }
+    },
+    {
+      "category": "eye_concern",
+      "keywords": ["blurry vision", "eye pain", "red eye", "vision loss", "आंख", "धुंधला दिखना"],
+      "recommended_specialty": "Ophthalmology",
+      "general_guidance": {
+        "en": "Consider consulting a qualified ophthalmologist. Sudden vision loss or severe eye injury requires urgent medical attention.",
+        "hi": "योग्य नेत्र रोग विशेषज्ञ (ऑप्थैल्मोलॉजिस्ट) से परामर्श करें। अचानक दिखना बंद होना या गंभीर चोट होने पर तुरंत चिकित्सा सहायता लें।"
+      }
+    },
+    {
+      "category": "bone_joint_concern",
+      "keywords": ["joint pain", "knee pain", "back pain", "fracture", "sprain", "जोड़ों का दर्द", "कमर दर्द", "घुटने का दर्द"],
+      "recommended_specialty": "Orthopedics",
+      "general_guidance": {
+        "en": "Consider consulting a qualified orthopedist. Seek urgent medical care if there is severe deformity, inability to move the limb, or injury after a fall.",
+        "hi": "योग्य हड्डी रोग विशेषज्ञ (ऑर्थोपेडिस्ट) से परामर्श करें। गंभीर चोट, अंग हिलाने में असमर्थता या गिरने के बाद तेज दर्द होने पर तुरंत चिकित्सा सहायता लें।"
+      }
+    },
+    {
+      "category": "general_fever_malaise",
+      "keywords": ["fever", "cough", "cold", "sore throat", "body ache", "बुखार", "खांसी", "जुकाम", "गले में खराश"],
+      "recommended_specialty": "General Medicine",
+      "general_guidance": {
+        "en": "Consider consulting a qualified general physician for proper evaluation. Seek urgent medical care if high fever persists or warning signs develop.",
+        "hi": "उचित जांच के लिए योग्य सामान्य चिकित्सक (जनरल फिजिशियन) से परामर्श करें। तेज बुखार बना रहने या गंभीर संकेत होने पर तुरंत चिकित्सा सहायता लें।"
+      }
+    },
+    {
+      "category": "child_health_concern",
+      "keywords": ["child fever", "baby", "infant", "pediatric", "बच्चे", "शिशु"],
+      "recommended_specialty": "Pediatrics",
+      "general_guidance": {
+        "en": "Consider consulting a qualified pediatrician for age-appropriate evaluation. Seek urgent care immediately for severe drowsiness, poor feeding, or breathing difficulty.",
+        "hi": "बच्चों की जांच के लिए योग्य बाल रोग विशेषज्ञ (पीडियाट्रिशियन) से परामर्श करें। अत्यधिक सुस्ती या सांस लेने में दिक्कत होने पर तुरंत आपातकालीन सहायता लें।"
+      }
+    },
+    {
+      "category": "dental_concern",
+      "keywords": ["toothache", "tooth pain", "gum bleeding", "dental", "दांत दर्द", "मसूड़ों से खून"],
+      "recommended_specialty": "Dentistry",
+      "general_guidance": {
+        "en": "Consider consulting a qualified dentist. Seek urgent medical attention for spreading facial swelling or fever.",
+        "hi": "योग्य दंत चिकित्सक (डेंटिस्ट) से परामर्श करें। चेहरे पर सूजन फैलने या बुखार होने पर तुरंत चिकित्सा सहायता लें।"
+      }
+    }
+  ]
+}
