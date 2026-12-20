@@ -1,0 +1,121 @@
+{
+  "selected_model": "RandomForestRegressor",
+  "selected_metrics": {
+    "total_mae_inr": 6186.22,
+    "total_rmse_inr": 19833.31,
+    "total_r2": 0.908,
+    "total_mape_percent": 19.4,
+    "component_mae_inr": {
+      "base_treatment_cost_inr": 5049.66,
+      "diagnostics_cost_inr": 787.98,
+      "medicines_cost_inr": 578.23,
+      "followup_cost_inr": 76.51
+    }
+  },
+  "all_models_comparison": {
+    "RandomForestRegressor": {
+      "total_mae_inr": 6186.22,
+      "total_rmse_inr": 19833.31,
+      "total_r2": 0.908,
+      "total_mape_percent": 19.4,
+      "component_mae_inr": {
+        "base_treatment_cost_inr": 5049.66,
+        "diagnostics_cost_inr": 787.98,
+        "medicines_cost_inr": 578.23,
+        "followup_cost_inr": 76.51
+      }
+    },
+    "ExtraTreesRegressor": {
+      "total_mae_inr": 4908.49,
+      "total_rmse_inr": 13569.47,
+      "total_r2": 0.9569,
+      "total_mape_percent": 19.81,
+      "component_mae_inr": {
+        "base_treatment_cost_inr": 3888.83,
+        "diagnostics_cost_inr": 905.97,
+        "medicines_cost_inr": 541.13,
+        "followup_cost_inr": 75.55
+      }
+    },
+    "HistGradientBoosting": {
+      "total_mae_inr": 6243.78,
+      "total_rmse_inr": 16315.55,
+      "total_r2": 0.9377,
+      "total_mape_percent": 38.05,
+      "component_mae_inr": {
+        "base_treatment_cost_inr": 5874.65,
+        "diagnostics_cost_inr": 396.91,
+        "medicines_cost_inr": 429.09,
+        "followup_cost_inr": 35.54
+      }
+    }
+  },
+  "top_feature_importances": [
+    {
+      "feature": "treatment_type_surgery",
+      "importance": 0.377
+    },
+    {
+      "feature": "hospital_category_corporate",
+      "importance": 0.196
+    },
+    {
+      "feature": "stay_days",
+      "importance": 0.157
+    },
+    {
+      "feature": "hospital_category_private",
+      "importance": 0.0867
+    },
+    {
+      "feature": "num_tests",
+      "importance": 0.0437
+    },
+    {
+      "feature": "room_category_icu",
+      "importance": 0.0239
+    },
+    {
+      "feature": "specialty_Cardiology",
+      "importance": 0.0205
+    },
+    {
+      "feature": "specialty_Oncology",
+      "importance": 0.0177
+    },
+    {
+      "feature": "city_tier_tier_1",
+      "importance": 0.0157
+    },
+    {
+      "feature": "treatment_type_day_care",
+      "importance": 0.0072
+    }
+  ],
+  "train_rows": 1440,
+  "test_rows": 360,
+  "total_rows": 1800,
+  "known_specialties_count": 18,
+  "known_specialties": [
+    "Cardiology",
+    "Dentistry",
+    "Dermatology",
+    "ENT",
+    "Emergency Medicine",
+    "Gastroenterology",
+    "General Medicine",
+    "General Surgery",
+    "Gynecology",
+    "Nephrology",
+    "Neurology",
+    "Oncology",
+    "Ophthalmology",
+    "Orthopedics",
+    "Pediatrics",
+    "Psychiatry",
+    "Pulmonology",
+    "Urology"
+  ],
+  "data_source": "synthetic_ml_cost_training_v2",
+  "trained_at": "2026-12-20T13:41:39.067893+00:00"
+}

@@ -9,6 +9,7 @@ from app.config import Settings, get_settings
 from app.exceptions import register_exception_handlers
 from app.routers import (
     admin,
+    ai,
     cost,
     coverage,
     emergency,
@@ -85,6 +86,7 @@ def create_app(settings: Settings | None = None) -> FastAPI:
     application.include_router(admin.router)
     application.include_router(emergency.router)
     application.include_router(symptoms.router)
+    application.include_router(ai.router)
 
     return application
 

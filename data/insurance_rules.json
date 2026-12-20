@@ -1,0 +1,198 @@
+[
+  {
+    "plan_id": "abha_id",
+    "provider_type": "health_identity",
+    "plan_name": "ABHA (Ayushman Bharat Health Account)",
+    "is_insurance": false,
+    "annual_limit_inr": null,
+    "covers_opd": false,
+    "covers_hospitalization": false,
+    "pre_existing_waiting_days": null,
+    "copay_percent": null,
+    "room_rent_limit": null,
+    "covered_categories": [],
+    "excluded_items": [
+      "All medical expenses (not an insurance product)"
+    ],
+    "notes": "ABHA (Ayushman Bharat Health Account) is a digital health identity and record-sharing ID, NOT health insurance. It does not pay for or cover medical treatments, OPD visits, or hospitalization expenses.",
+    "scheme_aliases": [
+      "ABHA"
+    ],
+    "source": "synthetic_demo",
+    "data_status": "synthetic",
+    "last_verified": null
+  },
+  {
+    "plan_id": "pmjay_demo",
+    "provider_type": "government_scheme",
+    "plan_name": "Ayushman Bharat (PM-JAY) (Demo)",
+    "is_insurance": true,
+    "annual_limit_inr": 500000.0,
+    "covers_opd": false,
+    "covers_hospitalization": true,
+    "pre_existing_waiting_days": 0,
+    "copay_percent": 0.0,
+    "room_rent_limit": "general_ward",
+    "covered_categories": [
+      "cardiology",
+      "ophthalmology",
+      "orthopedics",
+      "general surgery",
+      "gynecology",
+      "oncology",
+      "nephrology",
+      "neurology",
+      "urology",
+      "pediatrics",
+      "general medicine",
+      "ent",
+      "gastroenterology",
+      "pulmonology",
+      "emergency"
+    ],
+    "excluded_items": [
+      "opd consultation",
+      "cosmetic surgery",
+      "routine dental",
+      "fertility treatment",
+      "outpatient medicines"
+    ],
+    "notes": "Synthetic demo rule summary for inpatient, surgery, and emergency packages only. Zero co-pay; hospital empanelment required. OPD is NOT covered. Actual family beneficiary eligibility, package approval, and live empanelment must be verified on official PM-JAY portals.",
+    "scheme_aliases": [
+      "PM-JAY",
+      "PMJAY",
+      "Ayushman Bharat"
+    ],
+    "source": "synthetic_demo",
+    "data_status": "synthetic",
+    "last_verified": null
+  },
+  {
+    "plan_id": "cghs_demo",
+    "provider_type": "government_scheme",
+    "plan_name": "CGHS (Demo)",
+    "is_insurance": true,
+    "annual_limit_inr": null,
+    "covers_opd": true,
+    "covers_hospitalization": true,
+    "pre_existing_waiting_days": 0,
+    "copay_percent": null,
+    "room_rent_limit": "entitlement_based",
+    "covered_categories": [
+      "cardiology",
+      "ophthalmology",
+      "orthopedics",
+      "general surgery",
+      "gynecology",
+      "oncology",
+      "nephrology",
+      "neurology",
+      "urology",
+      "pediatrics",
+      "general medicine",
+      "ent",
+      "gastroenterology",
+      "pulmonology",
+      "diagnostic",
+      "emergency"
+    ],
+    "excluded_items": [
+      "cosmetic surgery",
+      "non-medical consumables",
+      "experimental therapy"
+    ],
+    "notes": "Synthetic demo rule summary aligned with hospitals listing CGHS (HOSP_001, HOSP_002, HOSP_006, HOSP_008). Ward entitlement, referral rules, and live empanelment depend on beneficiary category and must be verified with the facility.",
+    "scheme_aliases": [
+      "CGHS"
+    ],
+    "source": "synthetic_demo",
+    "data_status": "synthetic",
+    "last_verified": null
+  },
+  {
+    "plan_id": "lic_health_demo",
+    "provider_type": "private_insurance",
+    "plan_name": "LIC Health Plan (Demo)",
+    "is_insurance": true,
+    "annual_limit_inr": 500000.0,
+    "covers_opd": false,
+    "covers_hospitalization": true,
+    "pre_existing_waiting_days": 1095,
+    "copay_percent": 10.0,
+    "room_rent_limit": "semi_private",
+    "covered_categories": [
+      "cardiology",
+      "ophthalmology",
+      "orthopedics",
+      "general surgery",
+      "gynecology",
+      "neurology",
+      "urology",
+      "gastroenterology",
+      "pediatrics",
+      "general medicine",
+      "ent",
+      "oncology",
+      "pulmonology",
+      "emergency"
+    ],
+    "excluded_items": [
+      "opd consultation",
+      "cosmetic surgery",
+      "routine dental",
+      "experimental therapy",
+      "non-medical consumables"
+    ],
+    "notes": "Illustrative synthetic policy stub aligned with hospitals listing LIC cashless acceptance; NOT an official LIC product schedule or benefit guarantee. Confirm active policy wording, waiting periods, co-pay clauses, and TPA network status with the insurer.",
+    "scheme_aliases": [
+      "LIC",
+      "LIC Health"
+    ],
+    "source": "synthetic_demo",
+    "data_status": "synthetic",
+    "last_verified": null
+  },
+  {
+    "plan_id": "private_floater_demo",
+    "provider_type": "private_insurance",
+    "plan_name": "Private / Policybazaar Health Floater (Demo)",
+    "is_insurance": true,
+    "annual_limit_inr": 1000000.0,
+    "covers_opd": true,
+    "covers_hospitalization": true,
+    "pre_existing_waiting_days": 730,
+    "copay_percent": 0.0,
+    "room_rent_limit": "private",
+    "covered_categories": [
+      "cardiology",
+      "ophthalmology",
+      "orthopedics",
+      "general surgery",
+      "gynecology",
+      "neurology",
+      "urology",
+      "gastroenterology",
+      "pulmonology",
+      "pediatrics",
+      "general medicine",
+      "ent",
+      "oncology",
+      "dentistry",
+      "diagnostic",
+      "emergency"
+    ],
+    "excluded_items": [
+      "cosmetic surgery",
+      "experimental therapy",
+      "non-medical consumables"
+    ],
+    "notes": "Illustrative synthetic comprehensive family floater with OPD rider and private room rent limit. Actual OPD sub-limits, waiting periods, room rent caps, and cashless network hospital status must be confirmed directly with the insurer/TPA.",
+    "scheme_aliases": [
+      "Private Insurance",
+      "Policybazaar"
+    ],
+    "source": "synthetic_demo",
+    "data_status": "synthetic",
+    "last_verified": null
+  }
+]
