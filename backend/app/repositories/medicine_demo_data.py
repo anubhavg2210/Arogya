@@ -1,0 +1,167 @@
+"""Clearly labeled SYNTHETIC DEMO medicine and Jan Aushadhi store datasets.
+
+WARNING:
+- All records below are fabricated placeholders tagged ``source="synthetic_demo"``,
+  ``data_status="synthetic"``, ``last_verified=None``.
+- Do NOT claim these prices, codes, phones, or operating hours are live or real.
+- Store listings do NOT indicate live inventory/stock.
+- Intentional ``None`` prices are included to verify nullable savings handling.
+"""
+
+from __future__ import annotations
+
+from app.schemas.records import JanAushadhiStore, Medicine
+
+DEMO_MEDICINES: tuple[Medicine, ...] = (
+    Medicine(
+        med_id="med_demo_001",
+        generic_salt="Paracetamol 500mg",
+        common_brands=["Crocin 500", "Dolo 500", "Calpol 500"],
+        dosage_form="tablet",
+        pack_size="10 tablets",
+        therapeutic_category="analgesic_antipyretic",
+        jan_aushadhi_price_inr=7.0,
+        avg_retail_brand_price_inr=20.0,
+        jan_aushadhi_code="DEMO-PMBJP-001",
+        source="synthetic_demo",
+        data_status="synthetic",
+        last_verified=None,
+    ),
+    Medicine(
+        med_id="med_demo_002",
+        generic_salt="Paracetamol 650mg",
+        common_brands=["Dolo 650", "Crocin 650"],
+        dosage_form="tablet",
+        pack_size="15 tablets",
+        therapeutic_category="analgesic_antipyretic",
+        jan_aushadhi_price_inr=12.0,
+        avg_retail_brand_price_inr=34.0,
+        jan_aushadhi_code="DEMO-PMBJP-002",
+        source="synthetic_demo",
+        data_status="synthetic",
+        last_verified=None,
+    ),
+    Medicine(
+        med_id="med_demo_003",
+        generic_salt="Metformin 500mg",
+        common_brands=["Glycomet 500", "Glucophage 500"],
+        dosage_form="tablet",
+        pack_size="10 tablets",
+        therapeutic_category="antidiabetic",
+        jan_aushadhi_price_inr=9.0,
+        avg_retail_brand_price_inr=24.0,
+        jan_aushadhi_code="DEMO-PMBJP-003",
+        source="synthetic_demo",
+        data_status="synthetic",
+        last_verified=None,
+    ),
+    Medicine(
+        med_id="med_demo_004",
+        generic_salt="Telmisartan 40mg",
+        common_brands=["Telma 40", "Telmikind 40"],
+        dosage_form="tablet",
+        pack_size="10 tablets",
+        therapeutic_category="antihypertensive",
+        jan_aushadhi_price_inr=18.0,
+        avg_retail_brand_price_inr=115.0,
+        jan_aushadhi_code="DEMO-PMBJP-004",
+        source="synthetic_demo",
+        data_status="synthetic",
+        last_verified=None,
+    ),
+    Medicine(
+        med_id="med_demo_005",
+        generic_salt="Amoxicillin 500mg",
+        common_brands=["Mox 500", "Novamox 500"],
+        dosage_form="capsule",
+        pack_size="10 capsules",
+        therapeutic_category="antibiotic",
+        jan_aushadhi_price_inr=32.0,
+        avg_retail_brand_price_inr=None,  # Unknown retail price -> savings must be null
+        jan_aushadhi_code="DEMO-PMBJP-005",
+        source="synthetic_demo",
+        data_status="synthetic",
+        last_verified=None,
+    ),
+    Medicine(
+        med_id="med_demo_006",
+        generic_salt="Atorvastatin 10mg",
+        common_brands=["Atorva 10", "Lipitor 10"],
+        dosage_form="tablet",
+        pack_size="10 tablets",
+        therapeutic_category="lipid_lowering",
+        jan_aushadhi_price_inr=None,  # Unknown Jan Aushadhi price -> savings must be null
+        avg_retail_brand_price_inr=90.0,
+        jan_aushadhi_code="DEMO-PMBJP-006",
+        source="synthetic_demo",
+        data_status="synthetic",
+        last_verified=None,
+    ),
+    Medicine(
+        med_id="med_demo_007",
+        generic_salt="Cetirizine 10mg",
+        common_brands=["Cetzine", "Okacet", "Zyrtec"],
+        dosage_form="tablet",
+        pack_size="10 tablets",
+        therapeutic_category="antihistamine",
+        jan_aushadhi_price_inr=6.0,
+        avg_retail_brand_price_inr=22.0,
+        jan_aushadhi_code="DEMO-PMBJP-007",
+        source="synthetic_demo",
+        data_status="synthetic",
+        last_verified=None,
+    ),
+    Medicine(
+        med_id="med_demo_008",
+        generic_salt="Amoxicillin 125mg/5ml",
+        common_brands=["Mox Syrup", "Novamox Syrup"],
+        dosage_form="syrup",
+        pack_size="60ml bottle",
+        therapeutic_category="antibiotic",
+        jan_aushadhi_price_inr=28.0,
+        avg_retail_brand_price_inr=55.0,
+        jan_aushadhi_code="DEMO-PMBJP-008",
+        source="synthetic_demo",
+        data_status="synthetic",
+        last_verified=None,
+    ),
+)
+
+DEMO_JAN_AUSHADHI_STORES: tuple[JanAushadhiStore, ...] = (
+    JanAushadhiStore(
+        store_id="ja_store_demo_001",
+        kendra_name="Demo Jan Aushadhi Kendra — Sector A (Synthetic)",
+        address="10 Demo Civic Market, Sector A (Synthetic Address)",
+        latitude=22.7225,
+        longitude=75.8810,
+        phone="+91-0000-200001",
+        operating_hours="09:00-21:00",
+        source="synthetic_demo",
+        data_status="synthetic",
+        last_verified=None,
+    ),
+    JanAushadhiStore(
+        store_id="ja_store_demo_002",
+        kendra_name="Demo Jan Aushadhi Kendra — Sector B (Synthetic)",
+        address="55 Demo Station Road, Sector B (Synthetic Address)",
+        latitude=22.7080,
+        longitude=75.8505,
+        phone="+91-0000-200002",
+        operating_hours="08:30-20:30",
+        source="synthetic_demo",
+        data_status="synthetic",
+        last_verified=None,
+    ),
+    JanAushadhiStore(
+        store_id="ja_store_demo_003",
+        kendra_name="Demo Jan Aushadhi Kendra — Sector C (Synthetic)",
+        address="92 Demo Ring Plaza, Sector C (Synthetic Address)",
+        latitude=22.7510,
+        longitude=75.8915,
+        phone="+91-0000-200003",
+        operating_hours=None,  # Unknown on purpose
+        source="synthetic_demo",
+        data_status="synthetic",
+        last_verified=None,
+    ),
+)
