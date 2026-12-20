@@ -1,254 +1,107 @@
 export const items = [
   {
-    "alt": "folder",
+    "id": "rx-summary",
+    "alt": "Prescription and Jan Aushadhi generic match sheet",
     "side": "left",
-    "clean": "none",
-    "width": 1072,
-    "height": 1090,
-    "src": "https://assets.21st.dev/42nd/studio/bc1e5de212c6f4f4abbac9a0fbae98d06a369f32f59598d47ac33ed72ac5264e/assets/folder.png",
-    "messy": "translateX(1vw) translateY(4vh) rotate(8deg)",
-    "pos": {
-      "right": "2vw",
-      "top": "3%",
-      "bottom": "-5%"
-    }
-  },
-  {
-    "alt": "notebook-black",
-    "side": "left",
-    "clean": "none",
-    "width": 1265,
-    "height": 1774,
-    "src": "https://assets.21st.dev/42nd/studio/bc1e5de212c6f4f4abbac9a0fbae98d06a369f32f59598d47ac33ed72ac5264e/assets/notebook-black.png",
-    "messy": "translateX(-1vw) translateY(10vh) rotate(-10deg)",
-    "pos": {
-      "right": "9vw",
-      "top": "30%",
-      "bottom": "-5%"
-    }
-  },
-  {
-    "alt": "receipt",
-    "side": "left",
-    "clean": "rotate(-1deg)",
-    "width": 1650,
-    "height": 3666,
-    "src": "https://assets.21st.dev/42nd/studio/bc1e5de212c6f4f4abbac9a0fbae98d06a369f32f59598d47ac33ed72ac5264e/assets/receipt.png",
-    "messy": "translateX(3vw) translateY(-4vh) rotate(30deg)",
-    "pos": {
-      "right": "22vw",
-      "top": "54%",
-      "bottom": "0%"
-    }
-  },
-  {
-    "alt": "card-relay-debit-plane",
-    "side": "left",
-    "clean": "rotate(-2deg)",
-    "width": 783,
-    "height": 526,
-    "src": "https://assets.21st.dev/42nd/studio/bc1e5de212c6f4f4abbac9a0fbae98d06a369f32f59598d47ac33ed72ac5264e/assets/card-relay-debit-plane.png",
-    "messy": "translateX(15vw) translateY(-19vh) rotate(50deg)",
-    "pos": {
-      "right": "16vw",
-      "top": "33%",
-      "bottom": "50%"
-    }
-  },
-  {
-    "alt": "card-business",
-    "side": "left",
-    "clean": "rotate(4deg)",
-    "width": 1312,
-    "height": 934,
-    "src": "https://assets.21st.dev/42nd/studio/bc1e5de212c6f4f4abbac9a0fbae98d06a369f32f59598d47ac33ed72ac5264e/assets/card-business.png",
-    "messy": "translateX(-13vw) translateY(-12vh) rotate(-20deg)",
-    "pos": {
-      "right": "8vw",
-      "top": "48%",
-      "bottom": "33%"
-    }
-  },
-  {
-    "alt": "keys",
-    "side": "left",
-    "clean": "rotate(-7deg)",
-    "width": 304,
-    "height": 330,
-    "src": "https://assets.21st.dev/42nd/studio/bc1e5de212c6f4f4abbac9a0fbae98d06a369f32f59598d47ac33ed72ac5264e/assets/keys.png",
-    "messy": "translateX(5vw) translateY(-27vh) rotate(30deg)",
-    "pos": {
-      "right": "11vw",
-      "top": "64%",
-      "bottom": "12%"
-    }
-  },
-  {
-    "alt": "tape",
-    "side": "left",
-    "clean": "rotate(2deg)",
-    "width": 1155,
-    "height": 391,
-    "src": "https://assets.21st.dev/42nd/studio/bc1e5de212c6f4f4abbac9a0fbae98d06a369f32f59598d47ac33ed72ac5264e/assets/tape.png",
-    "messy": "translateX(-2vw) translateY(-4vh) rotate(15deg)",
-    "pos": {
-      "right": "-4vw",
-      "top": "84%",
-      "bottom": "0%"
-    }
-  },
-  {
-    "alt": "pen-copper",
-    "side": "left",
-    "clean": "none",
-    "width": 1228,
-    "height": 201,
-    "src": "https://assets.21st.dev/42nd/studio/bc1e5de212c6f4f4abbac9a0fbae98d06a369f32f59598d47ac33ed72ac5264e/assets/pen-copper.png",
-    "messy": "translateX(-4vw) translateY(40vh) rotate(-25deg)",
+    "clean": "rotate(-3deg)",
+    "width": 500,
+    "height": 740,
+    "component": "MedicalRxSheet",
+    "messy": "translateX(1vw) translateY(-2vh) rotate(-6deg)",
     "pos": {
       "right": "12vw",
-      "top": "24%",
-      "bottom": "70%"
+      "top": "46%",
+      "bottom": "18%"
     }
   },
   {
-    "alt": "ruler",
+    "id": "health-insurance-card",
+    "alt": "ArogyaNav Health Insurance Card with medical shield, policy number, member details, and coverage amount",
     "side": "left",
-    "clean": "rotate(1deg)",
-    "width": 1647,
-    "height": 120,
-    "src": "https://assets.21st.dev/42nd/studio/bc1e5de212c6f4f4abbac9a0fbae98d06a369f32f59598d47ac33ed72ac5264e/assets/ruler.png",
-    "messy": "translateX(2vw) translateY(-17vh) rotate(65deg)",
+    "clean": "rotate(-3deg)",
+    "width": 856,
+    "height": 540,
+    "component": "HealthInsuranceCard",
+    "messy": "translateX(1vw) translateY(-2vh) rotate(-5deg)",
     "pos": {
-      "right": "10vw",
+      "right": "1vw",
       "top": "16%",
-      "bottom": "77%"
+      "bottom": "56%"
     }
   },
   {
-    "alt": "ledger",
-    "side": "right",
-    "clean": "none",
-    "width": 1472,
-    "height": 1805,
-    "src": "https://assets.21st.dev/42nd/studio/bc1e5de212c6f4f4abbac9a0fbae98d06a369f32f59598d47ac33ed72ac5264e/assets/ledger.png",
-    "messy": "translateX(2vw) translateY(-20vh) rotate(10deg)",
+    "id": "blister-pack",
+    "alt": "Prescription medicine blister pack",
+    "side": "left",
+    "clean": "rotate(-6deg)",
+    "width": 332,
+    "height": 588,
+    "src": "/hero/blister-pack.png",
+    "messy": "translateX(-1vw) translateY(-2vh) rotate(-12deg)",
     "pos": {
-      "left": "0vw",
-      "top": "5%",
-      "bottom": "10%"
+      "right": "7vw",
+      "top": "52%",
+      "bottom": "20%"
     }
   },
   {
-    "alt": "notebook-green",
+    "id": "thermometer",
+    "alt": "Digital clinical thermometer",
+    "side": "left",
+    "clean": "rotate(12deg)",
+    "width": 215,
+    "height": 801,
+    "src": "/hero/thermometer.png",
+    "messy": "translateX(1vw) translateY(-2vh) rotate(20deg)",
+    "pos": {
+      "right": "1vw",
+      "top": "48%",
+      "bottom": "20%"
+    }
+  },
+  {
+    "id": "stethoscope",
+    "alt": "Clinical green and stainless steel stethoscope",
     "side": "right",
-    "clean": "none",
-    "width": 1499,
-    "height": 2255,
-    "src": "https://assets.21st.dev/42nd/studio/bc1e5de212c6f4f4abbac9a0fbae98d06a369f32f59598d47ac33ed72ac5264e/assets/notebook-green.png",
-    "messy": "translateX(-3vw) translateY(10vh) rotate(-8deg)",
+    "clean": "rotate(-6deg)",
+    "width": 572,
+    "height": 887,
+    "src": "/hero/stethoscope.png",
+    "messy": "translateX(1vw) translateY(-1vh) rotate(6deg)",
+    "pos": {
+      "left": "1vw",
+      "top": "4%",
+      "bottom": "64%"
+    }
+  },
+  {
+    "id": "doctor-consultation-photo",
+    "alt": "Photograph of a doctor consulting warmly with a patient in a modern hospital",
+    "side": "right",
+    "clean": "rotate(-4deg)",
+    "width": 800,
+    "height": 1000,
+    "component": "DoctorConsultationPhoto",
+    "messy": "translateX(1vw) translateY(1vh) rotate(4deg)",
     "pos": {
       "left": "10vw",
-      "top": "30%",
-      "bottom": "-30%"
+      "top": "6%",
+      "bottom": "56%"
     }
   },
   {
-    "alt": "pen-atf-new",
+    "id": "medical-tablet",
+    "alt": "Modern black-frame medical tablet displaying ArogyaNav healthcare dashboard with Hospitals Nearby, Medicine Prices, Coverage Details, and Health Tips",
     "side": "right",
-    "clean": "rotate(1deg)",
-    "width": 210,
-    "height": 1302,
-    "src": "https://assets.21st.dev/42nd/studio/bc1e5de212c6f4f4abbac9a0fbae98d06a369f32f59598d47ac33ed72ac5264e/assets/pen-atf-updated.png",
-    "messy": "translateX(3vw) translateY(-20vh) rotate(45deg)",
+    "clean": "rotate(2deg)",
+    "width": 780,
+    "height": 1020,
+    "component": "MedicalTablet",
+    "messy": "translateX(-1vw) translateY(1vh) rotate(-2deg)",
     "pos": {
-      "left": "5vw",
-      "top": "42%",
-      "bottom": "-10%"
-    }
-  },
-  {
-    "alt": "calculator",
-    "side": "right",
-    "clean": "rotate(1deg)",
-    "width": 724,
-    "height": 1155,
-    "src": "https://assets.21st.dev/42nd/studio/bc1e5de212c6f4f4abbac9a0fbae98d06a369f32f59598d47ac33ed72ac5264e/assets/calc-atf-updated.png",
-    "messy": "translateX(-10vw) translateY(10vh) rotate(18deg)",
-    "pos": {
-      "left": "14vw",
-      "top": "64%",
-      "bottom": "-8%"
-    }
-  },
-  {
-    "alt": "Polaroid-style photo of two construction workers in hard hats laughing on a job site",
-    "side": "right",
-    "clean": "rotate(-5deg)",
-    "width": 1320,
-    "height": 1568,
-    "src": "https://assets.21st.dev/42nd/studio/bc1e5de212c6f4f4abbac9a0fbae98d06a369f32f59598d47ac33ed72ac5264e/assets/polaroid.png",
-    "messy": "translateX(2vw) translateY(10vh) rotate(60deg)",
-    "pos": {
-      "left": "22vw",
-      "top": "40%",
-      "bottom": "40%"
-    }
-  },
-  {
-    "alt": "money",
-    "side": "right",
-    "clean": "none",
-    "width": 356,
-    "height": 315,
-    "src": "https://assets.21st.dev/42nd/studio/bc1e5de212c6f4f4abbac9a0fbae98d06a369f32f59598d47ac33ed72ac5264e/assets/money.png",
-    "messy": "translateX(-6vw) translateY(-3vh) rotate(68deg)",
-    "pos": {
-      "left": "23vw",
-      "top": "12%",
-      "bottom": "60%"
-    }
-  },
-  {
-    "alt": "stickers",
-    "side": "right",
-    "clean": "rotate(8deg)",
-    "width": 449,
-    "height": 290,
-    "src": "https://assets.21st.dev/42nd/studio/bc1e5de212c6f4f4abbac9a0fbae98d06a369f32f59598d47ac33ed72ac5264e/assets/stickers.png",
-    "messy": "translateX(-2vw) translateY(-5vh) rotate(-68deg)",
-    "pos": {
-      "left": "14vw",
-      "top": "10%",
-      "bottom": "80%"
-    }
-  },
-  {
-    "alt": "card-loyalty",
-    "side": "right",
-    "clean": "rotate(-2deg)",
-    "width": 1057,
-    "height": 592,
-    "src": "https://assets.21st.dev/42nd/studio/bc1e5de212c6f4f4abbac9a0fbae98d06a369f32f59598d47ac33ed72ac5264e/assets/card-loyalty.png",
-    "messy": "translateX(-6vw) translateY(-3vh) rotate(68deg)",
-    "pos": {
-      "left": "7vw",
-      "top": "24%",
-      "bottom": "60%"
-    }
-  },
-  {
-    "alt": "clip",
-    "side": "right",
-    "clean": "rotate(6deg)",
-    "width": 137,
-    "height": 197,
-    "src": "https://assets.21st.dev/42nd/studio/bc1e5de212c6f4f4abbac9a0fbae98d06a369f32f59598d47ac33ed72ac5264e/assets/clip.png",
-    "messy": "translateX(-1vw) translateY(14vh) rotate(-33deg)",
-    "pos": {
-      "left": "16vw",
-      "top": "48%",
-      "bottom": "40%"
+      "left": "4vw",
+      "top": "36%",
+      "bottom": "16%"
     }
   }
 ];
