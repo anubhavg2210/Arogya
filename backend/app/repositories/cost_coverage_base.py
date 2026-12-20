@@ -27,3 +27,20 @@ class CostCoverageRepository(ABC):
     @abstractmethod
     def get_insurance_rule(self, plan_id: str) -> InsuranceRule | None:
         """Return a single insurance/scheme rule by plan_id (case-insensitive), or None."""
+
+    def get_cost_record(self, cost_id: str) -> TreatmentCostRecord | None:
+        """Return a single treatment cost record by cost_id, or None."""
+        for record in self.list_cost_records():
+            if record.cost_id == cost_id:
+                return record
+        return None
+
+    def update_cost_record(
+        self, cost_id: str, record: TreatmentCostRecord
+    ) -> TreatmentCostRecord | None:
+        """Replace an existing treatment cost record; return None if missing.
+
+        Optional mutation hook for Module 5 admin endpoints; read-only adapters
+        may leave this unimplemented.
+        """
+        raise NotImplementedError("This CostCoverageRepository adapter is read-only.")

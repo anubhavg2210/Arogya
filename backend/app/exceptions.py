@@ -69,6 +69,45 @@ class ServiceUnavailableError(AppError):
         super().__init__(status_code=503, code=code, message=message, details=details)
 
 
+class UnauthorizedError(AppError):
+    """Authentication missing or failed (HTTP 401)."""
+
+    def __init__(
+        self,
+        *,
+        code: str,
+        message: str,
+        details: dict[str, Any] | None = None,
+    ) -> None:
+        super().__init__(status_code=401, code=code, message=message, details=details)
+
+
+class ConflictError(AppError):
+    """Operation conflicts with existing resource state (HTTP 409)."""
+
+    def __init__(
+        self,
+        *,
+        code: str,
+        message: str,
+        details: dict[str, Any] | None = None,
+    ) -> None:
+        super().__init__(status_code=409, code=code, message=message, details=details)
+
+
+class ForbiddenError(AppError):
+    """Authenticated user lacks permission (HTTP 403)."""
+
+    def __init__(
+        self,
+        *,
+        code: str,
+        message: str,
+        details: dict[str, Any] | None = None,
+    ) -> None:
+        super().__init__(status_code=403, code=code, message=message, details=details)
+
+
 def _error_json_response(
     *,
     status_code: int,

@@ -2,9 +2,13 @@
 
 from __future__ import annotations
 
+from typing import Literal
+
 from pydantic import BaseModel, Field
 
 from app.schemas.common import ProvenanceMixin
+
+HospitalCategory = Literal["govt", "trust", "private", "corporate"]
 
 
 class Doctor(ProvenanceMixin):
@@ -46,9 +50,12 @@ class Hospital(ProvenanceMixin):
 
     hospital_id: str = Field(..., description="Unique hospital identifier.")
     name: str = Field(..., description="Hospital display name.")
-    category: str = Field(
+    category: HospitalCategory = Field(
         ...,
-        description="Facility category (e.g., multispecialty, clinic, government, trust).",
+        description=(
+            "Hospital ownership category: govt, trust, private, or corporate. "
+            "Medical specialties belong in the separate 'specialties' field."
+        ),
     )
     address: str | None = Field(default=None, description="Street address if known.")
     latitude: float | None = Field(

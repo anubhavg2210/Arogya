@@ -12,7 +12,7 @@ from app.repositories.provider import get_facility_repository
 from app.routers.responses import envelope_json_response
 from app.schemas.common import ApiResponse, ErrorResponse
 from app.schemas.compare import CompareRequest, CompareResponseData
-from app.schemas.facility import HospitalWithDoctors
+from app.schemas.facility import HospitalCategory, HospitalWithDoctors
 from app.services import hospital_service
 
 router = APIRouter(prefix="/api/hospitals", tags=["Hospitals"])
@@ -39,11 +39,9 @@ def list_hospitals(
         max_length=100,
         description="Filter by medical specialty (matches hospital or doctor specialties).",
     ),
-    category: str | None = Query(
+    category: HospitalCategory | None = Query(
         default=None,
-        min_length=1,
-        max_length=50,
-        description="Filter by hospital category (e.g., multispecialty, trust, clinic, government).",
+        description="Filter by hospital ownership category: govt, trust, private, or corporate.",
     ),
     lat: float | None = Query(
         default=None,
