@@ -43,3 +43,28 @@ class FacilityRepository(ABC):
     @abstractmethod
     def list_lab_test_prices(self, lab_id: str | None = None) -> list[LabTestPrice]:
         """Return lab test price records, optionally filtered by lab_id."""
+
+    def create_hospital(self, hospital: Hospital) -> Hospital | None:
+        """Insert a new hospital record; return None if hospital_id already exists.
+
+        Optional mutation hook for Module 5 admin endpoints; read-only adapters
+        may leave this unimplemented.
+        """
+        raise NotImplementedError("This FacilityRepository adapter is read-only.")
+
+    def update_hospital(
+        self, hospital_id: str, hospital: Hospital
+    ) -> Hospital | None:
+        """Replace an existing hospital record; return None if hospital_id is missing.
+
+        Optional mutation hook for Module 5 admin endpoints; read-only adapters
+        may leave this unimplemented.
+        """
+        raise NotImplementedError("This FacilityRepository adapter is read-only.")
+
+    def count_doctors(self) -> int:
+        """Return aggregate count of doctors without exposing personal records."""
+        return sum(
+            len(self.list_doctors_for_hospital(h.hospital_id))
+            for h in self.list_hospitals()
+        )

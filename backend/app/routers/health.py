@@ -2,10 +2,10 @@
 
 from __future__ import annotations
 
-from fastapi import APIRouter
+from fastapi import APIRouter, Depends
 from fastapi.responses import JSONResponse
 
-from app.config import get_settings
+from app.config import Settings, get_settings
 from app.routers.responses import envelope_json_response
 from app.schemas.common import ApiResponse, HealthData, ResponseMeta
 
@@ -18,8 +18,7 @@ router = APIRouter(tags=["Health"])
     summary="Service health check",
     description="Returns basic liveness status and active repository backend metadata.",
 )
-def health_check() -> JSONResponse:
-    settings = get_settings()
+def health_check(settings: Settings = Depends(get_settings)) -> JSONResponse:
     data = HealthData(
         status="ok",
         service=settings.app_name,

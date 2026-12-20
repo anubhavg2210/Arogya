@@ -17,11 +17,11 @@ from app.schemas.cost import TreatmentCostRecord
 from app.schemas.coverage import ABHA_NOT_INSURANCE_EXPLANATION, InsuranceRule
 
 DEMO_TREATMENT_COSTS: tuple[TreatmentCostRecord, ...] = (
-    # Exact hospital-level record (multispecialty, tier_2, private room)
+    # Exact hospital-level record (corporate, tier_2, private room)
     TreatmentCostRecord(
         cost_id="cost_demo_001",
         hospital_id="hosp_demo_001",
-        hospital_category="multispecialty",
+        hospital_category="corporate",
         city_tier="tier_2",
         specialty="Ophthalmology",
         treatment_name="Cataract Surgery (Phaco)",
@@ -65,7 +65,7 @@ DEMO_TREATMENT_COSTS: tuple[TreatmentCostRecord, ...] = (
     TreatmentCostRecord(
         cost_id="cost_demo_003",
         hospital_id="hosp_demo_001",
-        hospital_category="multispecialty",
+        hospital_category="corporate",
         city_tier="tier_2",
         specialty="Cardiology",
         treatment_name="Coronary Angiography",
@@ -105,11 +105,11 @@ DEMO_TREATMENT_COSTS: tuple[TreatmentCostRecord, ...] = (
         data_status="synthetic",
         last_verified=None,
     ),
-    # Orthopedics benchmark (tier_2, multispecialty, semi_private)
+    # Orthopedics benchmark (tier_2, corporate, semi_private)
     TreatmentCostRecord(
         cost_id="cost_demo_005",
         hospital_id=None,
-        hospital_category="multispecialty",
+        hospital_category="corporate",
         city_tier="tier_2",
         specialty="Orthopedics",
         treatment_name="Total Knee Replacement (Unilateral)",
@@ -153,7 +153,7 @@ DEMO_TREATMENT_COSTS: tuple[TreatmentCostRecord, ...] = (
     TreatmentCostRecord(
         cost_id="cost_demo_007",
         hospital_id=None,
-        hospital_category="multispecialty",
+        hospital_category="private",
         city_tier="tier_2",
         specialty="General Medicine",
         treatment_name="General Physician OPD Consultation",
@@ -171,11 +171,11 @@ DEMO_TREATMENT_COSTS: tuple[TreatmentCostRecord, ...] = (
         data_status="synthetic",
         last_verified=None,
     ),
-    # Appendectomy benchmark (tier_1, multispecialty)
+    # Appendectomy benchmark (tier_1, corporate)
     TreatmentCostRecord(
         cost_id="cost_demo_008",
         hospital_id=None,
-        hospital_category="multispecialty",
+        hospital_category="corporate",
         city_tier="tier_1",
         specialty="General Surgery",
         treatment_name="Laparoscopic Appendectomy",

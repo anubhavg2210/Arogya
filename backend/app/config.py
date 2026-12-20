@@ -55,6 +55,17 @@ class Settings:
     ocr_backend: str = field(
         default_factory=lambda: os.getenv("OCR_BACKEND", "rapidocr").strip().lower()
     )
+    google_client_id: str | None = field(
+        default_factory=lambda: (os.getenv("GOOGLE_CLIENT_ID") or "").strip() or None
+    )
+    admin_google_subs: tuple[str, ...] = field(
+        default_factory=lambda: tuple(_parse_origins(os.getenv("ADMIN_GOOGLE_SUBS")))
+    )
+    admin_emails: tuple[str, ...] = field(
+        default_factory=lambda: tuple(
+            email.lower() for email in _parse_origins(os.getenv("ADMIN_EMAILS"))
+        )
+    )
 
     def __post_init__(self) -> None:
         if "*" in self.cors_origins and self.cors_allow_credentials:

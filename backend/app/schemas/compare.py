@@ -7,6 +7,7 @@ from typing import Any, Literal
 from pydantic import BaseModel, Field, field_validator, model_validator
 
 from app.schemas.common import ProvenanceMixin
+from app.schemas.facility import HospitalCategory
 
 PriorityLevel = Literal["low", "medium", "high"]
 
@@ -122,7 +123,7 @@ class HospitalComparisonItem(ProvenanceMixin):
 
     hospital_id: str
     name: str
-    category: str
+    category: HospitalCategory
     address: str | None = None
     phone: str | None = None
     specialties: list[str] = Field(default_factory=list)

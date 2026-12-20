@@ -1,0 +1,29 @@
+"""FastAPI dependency provider for EmergencySymptomRepository (Module 5)."""
+
+from __future__ import annotations
+
+from functools import lru_cache
+
+from app.config import get_settings
+from app.repositories.emergency_symptoms_base import EmergencySymptomRepository
+from app.repositories.emergency_symptoms_demo_repository import (
+    DemoEmergencySymptomRepository,
+)
+
+
+@lru_cache(maxsize=1)
+def _build_default_emergency_symptom_repository(
+    backend_name: str,
+) -> EmergencySymptomRepository:
+    if backend_name == "demo":
+        return DemoEmergencySymptomRepository()
+    raise ValueError(
+        f"Unsupported REPOSITORY_BACKEND '{backend_name}'. "
+        "Only 'demo' is configured in Backend Modules 1-5."
+    )
+
+
+def get_emergency_symptom_repository() -> EmergencySymptomRepository:
+    """Return the configured EmergencySymptomRepository adapter."""
+    settings = get_settings()
+    return _build_default_emergency_symptom_repository(settings.repository_backend)

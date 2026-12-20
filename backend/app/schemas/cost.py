@@ -8,6 +8,7 @@ from typing import Literal
 from pydantic import BaseModel, Field, field_validator
 
 from app.schemas.common import DataSource, DataStatus, ProvenanceMixin
+from app.schemas.facility import HospitalCategory
 
 COST_DISCLAIMER = (
     "Indicative estimate based on available public, provider-supplied, or synthetic "
@@ -30,9 +31,9 @@ class TreatmentCostRecord(ProvenanceMixin):
         default=None,
         description="Specific hospital_id if hospital-level, else null for benchmark/group record.",
     )
-    hospital_category: str | None = Field(
+    hospital_category: HospitalCategory | None = Field(
         default=None,
-        description="Hospital category (e.g., multispecialty, trust, government, clinic).",
+        description="Hospital ownership category: govt, trust, private, or corporate.",
     )
     city_tier: str | None = Field(
         default=None, description="City tier (e.g., tier_1, tier_2, tier_3)."
@@ -103,11 +104,9 @@ class CostEstimateRequest(BaseModel):
         max_length=100,
         description="Optional hospital ID for exact hospital-level matching first.",
     )
-    hospital_category: str | None = Field(
+    hospital_category: HospitalCategory | None = Field(
         default=None,
-        min_length=1,
-        max_length=50,
-        description="Optional hospital category (e.g., multispecialty, trust, government).",
+        description="Optional hospital ownership category: govt, trust, private, or corporate.",
     )
     city_tier: str | None = Field(
         default=None,
@@ -159,7 +158,7 @@ class MatchedCostContext(BaseModel):
     cost_id: str
     match_type: Literal["exact_hospital", "compatible_benchmark"]
     hospital_id: str | None = None
-    hospital_category: str | None = None
+    hospital_category: HospitalCategory | None = None
     city_tier: str | None = None
     specialty: str | None = None
     treatment_name: str

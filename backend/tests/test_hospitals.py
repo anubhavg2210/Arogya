@@ -46,6 +46,15 @@ def test_list_hospitals_with_location_computes_haversine_distance(
 
 
 def test_list_hospitals_filters_and_pagination(client: TestClient) -> None:
+    # Category enum filter accepts agreed values only (govt, trust, private, corporate)
+    by_cat = client.get("/api/hospitals", params={"category": "govt"})
+    assert by_cat.status_code == 200
+    assert [h["hospital_id"] for h in by_cat.json()["data"]] == ["hosp_demo_004"]
+
+    bad_cat = client.get("/api/hospitals", params={"category": "multispecialty"})
+    assert bad_cat.status_code == 422
+    assert bad_cat.json()["error"]["code"] == "validation_error"
+
     resp = client.get("/api/hospitals", params={"specialty": "Cardiology"})
     assert resp.status_code == 200
     body = resp.json()
