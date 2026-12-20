@@ -1,0 +1,31 @@
+@font-face{font-family:RadionB;src:url('https://assets.21st.dev/42nd/studio/6504b0d7e285cab35fe3e0f6cdcb7b81a1318beaabfb53e646d42f44160bbb3f/assets/RadionB-Bold.woff2') format('woff2');font-weight:700;font-style:normal;font-display:swap}
+
+@keyframes press-recognition-travel{from{transform:translateX(0)}to{transform:translateX(-100%)}}
+
+.press-recognition-root {
+  isolation: isolate;
+}
+
+@scope (.press-recognition-root) {
+*{box-sizing:border-box}
+:scope,#root{margin:0;min-width:0}
+:scope{background:#25201f}
+.press-recognition{display:flex;align-items:center;gap:124px;padding:44px 60px;background:#25201f;color:#f8f5ed;width:100%;overflow:hidden}
+.press-label{margin:0;flex-shrink:0;font-family:RadionB,sans-serif;font-weight:700;font-size:20px;line-height:30px;letter-spacing:-.2px;white-space:nowrap;text-transform:uppercase}
+.mobile-label{display:none}
+.divider{width:2px;align-self:stretch;background:#f8f5ed}
+.logo-window{flex:1;min-width:0;overflow:hidden;mask-image:linear-gradient(to right,transparent,black 4%,black 96%,transparent);-webkit-mask-image:linear-gradient(to right,transparent,black 4%,black 96%,transparent)}
+.marquee{display:flex;position:relative;overflow:hidden;width:100%}
+.logo-group{display:flex;align-items:center;flex:0 0 auto;animation:press-recognition-travel var(--duration) linear infinite}
+.logo{display:flex;align-items:center;margin-right:75px;flex-shrink:0}
+.logo img{display:block;height:28px;width:auto;max-width:none;object-fit:contain;filter:brightness(0) invert(1)}
+.marquee:hover .logo-group,.marquee:active .logo-group{animation-play-state:paused}
+
+@media(max-width:1023px){
+ .press-recognition{flex-direction:column;gap:24px;padding:32px 24px}
+ .press-label{font-size:12px;line-height:18px;letter-spacing:-.12px}
+ .desktop-label,.divider{display:none}.mobile-label{display:inline}
+ .logo-window{flex:none;width:100%;mask-image:linear-gradient(to right,transparent,black 8%,black 92%,transparent);-webkit-mask-image:linear-gradient(to right,transparent,black 8%,black 92%,transparent)}
+ .logo{margin-right:52px}.logo img{height:20px}
+}
+}
