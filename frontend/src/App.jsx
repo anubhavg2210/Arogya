@@ -40,11 +40,17 @@ import "./sections/customer-testimonials/style.css";
 import FooterAndDisclosures from "./sections/footer-and-disclosures/App.jsx";
 import "./sections/footer-and-disclosures/style.css";
 
+const parseHash = (hash) => {
+  if (hash === "#app/emergency") return { view: "app", tab: "emergency" };
+  if (hash === "#app/hospitals") return { view: "app", tab: "hospitals" };
+  if (hash.startsWith("#app")) return { view: "app", tab: null };
+  return { view: "landing", tab: null };
+};
+
 export default function App() {
-  const [view, setView] = useState(() =>
-    window.location.hash === "#app" ? "app" : "landing"
-  );
-  const [activeTab, setActiveTab] = useState("hospitals");
+  const initialRoute = parseHash(window.location.hash);
+  const [view, setView] = useState(initialRoute.view);
+  const [activeTab, setActiveTab] = useState(initialRoute.tab || "hospitals");
   const [highlightedHospitalId, setHighlightedHospitalId] = useState(null);
   const [authModalOpen, setAuthModalOpen] = useState(false);
 
@@ -71,7 +77,11 @@ export default function App() {
 
   useEffect(() => {
     const onHash = () => {
-      setView(window.location.hash === "#app" ? "app" : "landing");
+      const route = parseHash(window.location.hash);
+      setView(route.view);
+      if (route.tab) {
+        setActiveTab(route.tab);
+      }
       window.scrollTo({ top: 0 });
     };
     window.addEventListener("hashchange", onHash);
