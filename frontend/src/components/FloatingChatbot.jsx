@@ -27,6 +27,8 @@ export default function FloatingChatbot({
   onJumpToHospital,
   onAddHospitalPlan,
   onNavigateTab,
+  initialPrompt,
+  onConsumeInitialPrompt,
 }) {
   const [open, setOpen] = useState(false);
   const [lang, setLang] = useState("en");
@@ -48,6 +50,14 @@ export default function FloatingChatbot({
   useEffect(() => {
     if (open) endRef.current?.scrollIntoView({ behavior: "smooth" });
   }, [messages, open, loading]);
+
+  useEffect(() => {
+    if (initialPrompt && initialPrompt.trim()) {
+      setOpen(true);
+      sendMessage(initialPrompt.trim());
+      onConsumeInitialPrompt?.();
+    }
+  }, [initialPrompt]);
 
   const speakText = (text, targetLang) => {
     if (!speakReplies || typeof window === "undefined" || !("speechSynthesis" in window)) return;

@@ -1,27 +1,22 @@
-import { useEffect, useRef } from "react";
+import { useEffect, useRef, useState } from "react";
 const photos = [
-  "https://assets.21st.dev/42nd/studio/083b3b915526cb44165220373fc4cc66acc0fcd723952d97f1ff84e59e137050/assets/photo-shrink-1.png",
-  "https://assets.21st.dev/42nd/studio/083b3b915526cb44165220373fc4cc66acc0fcd723952d97f1ff84e59e137050/assets/photo-shrink-2.png",
-  "https://assets.21st.dev/42nd/studio/083b3b915526cb44165220373fc4cc66acc0fcd723952d97f1ff84e59e137050/assets/photo-shrink-3.png",
+  "/stats-hospital.jpg",
+  "/stats-imaging.jpg",
+  "/stats-consultation.jpg",
 ];
 const trails = [
-  "https://assets.21st.dev/42nd/studio/083b3b915526cb44165220373fc4cc66acc0fcd723952d97f1ff84e59e137050/assets/Trail1.png",
-  "https://assets.21st.dev/42nd/studio/083b3b915526cb44165220373fc4cc66acc0fcd723952d97f1ff84e59e137050/assets/Trail2.png",
-  "https://assets.21st.dev/42nd/studio/083b3b915526cb44165220373fc4cc66acc0fcd723952d97f1ff84e59e137050/assets/Trail3.png",
-  "https://assets.21st.dev/42nd/studio/083b3b915526cb44165220373fc4cc66acc0fcd723952d97f1ff84e59e137050/assets/Trail4.png",
-  "https://assets.21st.dev/42nd/studio/083b3b915526cb44165220373fc4cc66acc0fcd723952d97f1ff84e59e137050/assets/Trail5.png",
-  "https://assets.21st.dev/42nd/studio/083b3b915526cb44165220373fc4cc66acc0fcd723952d97f1ff84e59e137050/assets/Trail6.png",
-  "https://assets.21st.dev/42nd/studio/083b3b915526cb44165220373fc4cc66acc0fcd723952d97f1ff84e59e137050/assets/Trail7.png",
-  "https://assets.21st.dev/42nd/studio/083b3b915526cb44165220373fc4cc66acc0fcd723952d97f1ff84e59e137050/assets/Trail8.png",
-  "https://assets.21st.dev/42nd/studio/083b3b915526cb44165220373fc4cc66acc0fcd723952d97f1ff84e59e137050/assets/Trail9.png",
-  "https://assets.21st.dev/42nd/studio/083b3b915526cb44165220373fc4cc66acc0fcd723952d97f1ff84e59e137050/assets/Trail10.png",
-  "https://assets.21st.dev/42nd/studio/083b3b915526cb44165220373fc4cc66acc0fcd723952d97f1ff84e59e137050/assets/Trail11.png",
-  "https://assets.21st.dev/42nd/studio/083b3b915526cb44165220373fc4cc66acc0fcd723952d97f1ff84e59e137050/assets/Trail12.png",
+  "/stats-hospital.jpg",
+  "/trail-pathology.jpg",
+  "/trail-pharmacy.jpg",
+  "/stats-imaging.jpg",
+  "/trail-reception.jpg",
+  "/stats-consultation.jpg",
+  "/trail-emergency.jpg",
 ];
 const stats = [
-  ["10", "Bhopal hospitals mapped."],
-  ["40", "lab & imaging test prices."],
-  ["₹0", "hidden markups or guesswork."],
+  { key: "hospitals", target: 25, suffix: "+", label: "Bhopal hospitals mapped." },
+  { key: "labs", target: 40, suffix: "", label: "lab & imaging test prices." },
+  { key: "markups", staticValue: "₹0", label: "hidden markups or guesswork." },
 ];
 const clamp = (n) => Math.max(0, Math.min(1, n));
 function Headline() {
@@ -179,7 +174,7 @@ function Headline() {
         </p>
       </div>
       <div className="mobile-cards" aria-hidden="true">
-        {[trails[2], trails[11], trails[3], trails[4], trails[5]].map(
+        {[trails[0], trails[1], trails[2], trails[3], trails[4]].map(
           (src, i) => (
             <img
               key={src}
@@ -201,6 +196,45 @@ export default function App() {
   let root = useRef(null),
     photo = useRef(null),
     labels = useRef(null);
+  const [counts, setCounts] = useState({ hospitals: 0, labs: 0 });
+  const hasAnimated = useRef(false);
+
+  useEffect(() => {
+    const el = labels.current;
+    if (!el) return;
+    if (matchMedia("(prefers-reduced-motion:reduce)").matches) {
+      setCounts({ hospitals: 25, labs: 40 });
+      return;
+    }
+    let rafId;
+    const observer = new IntersectionObserver(
+      (entries) => {
+        if (!entries[0]?.isIntersecting || hasAnimated.current) return;
+        hasAnimated.current = true;
+        const duration = 1200;
+        const start = performance.now();
+        const step = (now) => {
+          const t = Math.min(1, (now - start) / duration);
+          const eased = 1 - Math.pow(1 - t, 3);
+          setCounts({
+            hospitals: Math.round(25 * eased),
+            labs: Math.round(40 * eased),
+          });
+          if (t < 1) {
+            rafId = requestAnimationFrame(step);
+          }
+        };
+        rafId = requestAnimationFrame(step);
+        observer.disconnect();
+      },
+      { threshold: 0.25 }
+    );
+    observer.observe(el);
+    return () => {
+      observer.disconnect();
+      if (rafId) cancelAnimationFrame(rafId);
+    };
+  }, []);
   useEffect(() => {
     let frame,
       progress = 0,
@@ -245,10 +279,12 @@ export default function App() {
             ))}
           </div>
           <div ref={labels} className="stat-labels">
-            {stats.map(([value, label]) => (
-              <div key={value}>
-                <strong>{value}</strong>
-                <span>{label}</span>
+            {stats.map((item) => (
+              <div key={item.key}>
+                <strong>
+                  {item.staticValue ?? `${counts[item.key] ?? 0}${item.suffix || ""}`}
+                </strong>
+                <span>{item.label}</span>
               </div>
             ))}
           </div>

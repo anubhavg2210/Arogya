@@ -107,30 +107,25 @@ export const items = [
 ];
 export const menus = {
   "products": [
-    { "title": "Cost Estimator", "desc": "Rule/CSV benchmarks + ML itemized costs", "href": "#app", "image": null, "icon": "ph-bank" },
-    { "title": "Coverage Check", "desc": "PM-JAY, CGHS, BHEL, LIC & ABHA guard", "href": "#app", "image": null, "icon": "ph-cardholder" },
-    { "title": "Labs & Imaging", "desc": "X-Ray, Ultrasound, MRI, CT & blood panels", "href": "#app", "image": null, "icon": "ph-table" },
-    { "title": "Jan Aushadhi", "desc": "Generic salt matching & Kendra finder", "href": "#app", "image": null, "icon": "ph-piggy-bank" },
-    { "title": "ML Cost Model", "desc": "ExtraTreesRegressor (R² 0.9566)", "href": "#app", "image": null, "icon": "ph-magic-wand" },
+    { "title": "Cost Estimator", "desc": "Rule/CSV benchmarks + ML itemized costs", "href": "#app/costs", "image": null, "icon": "ph-bank" },
+    { "title": "Coverage Check", "desc": "PM-JAY, CGHS, BHEL, LIC & ABHA guard", "href": "#app/costs", "image": null, "icon": "ph-cardholder" },
+    { "title": "Labs & Imaging", "desc": "X-Ray, Ultrasound, MRI, CT & blood panels", "href": "#app/hospitals", "image": null, "icon": "ph-table" },
+    { "title": "Jan Aushadhi", "desc": "Generic salt matching & Kendra finder", "href": "#app/ocr", "image": null, "icon": "ph-piggy-bank" },
+    { "title": "ML Cost Model", "desc": "ExtraTreesRegressor (R² 0.9566)", "href": "#app/costs", "image": null, "icon": "ph-magic-wand" },
     { "title": "AI Health Chat", "desc": "EN/HI/Hinglish 5-step care journey", "href": "#app", "image": null, "icon": "ph-subtitles" },
-    { "title": "OCR Analyzer", "desc": "Local RapidOCR for Rx, labs & bills", "href": "#app", "image": null, "icon": "ph-invoice" },
-    { "title": "Emergency Directory", "desc": "108/112, ambulances & blood banks", "href": "#app", "image": null, "icon": "ph-lifebuoy" },
-    { "title": "hospitals.csv", "desc": "", "href": "#app", "image": null, "icon": "ph-building-office" },
-    { "title": "lab_test_prices.csv", "desc": "", "href": "#app", "image": null, "icon": "ph-table" },
-    { "title": "treatment_costs.csv", "desc": "", "href": "#app", "image": null, "icon": "ph-invoice" },
-    { "title": "insurance_rules.json", "desc": "", "href": "#app", "image": null, "icon": "ph-cardholder" },
-    { "title": "symptom_routing.json", "desc": "", "href": "#app", "image": null, "icon": "ph-question" }
+    { "title": "OCR Analyzer", "desc": "Local RapidOCR for Rx, labs & bills", "href": "#app/ocr", "image": null, "icon": "ph-invoice" },
+    { "title": "Emergency Directory", "desc": "108/112, ambulances & blood banks", "href": "#app/emergency", "image": null, "icon": "ph-lifebuoy" }
   ],
   "solutions": [
-    { "title": "Patients & Families", "desc": "", "href": "#app", "image": null, "icon": "ph-arrow-up-right" },
-    { "title": "Compare Hospitals", "desc": "Govt, trust, private & corporate in Bhopal", "href": "#app", "image": null, "icon": "ph-building-office" },
-    { "title": "Verify Coverage", "desc": "Check cashless schemes & room caps", "href": "#app", "image": null, "icon": "ph-cardholder" },
-    { "title": "Save on Diagnostics", "desc": "Pathology & imaging center comparisons", "href": "#app", "image": null, "icon": "ph-table" },
-    { "title": "Find Generics", "desc": "Jan Aushadhi price & Kendra lookup", "href": "#app", "image": null, "icon": "ph-piggy-bank" },
+    { "title": "Patients & Families", "desc": "", "href": "#app/plans", "image": null, "icon": "ph-arrow-up-right" },
+    { "title": "Compare Hospitals", "desc": "Govt, trust, private & corporate in Bhopal", "href": "#app/hospitals", "image": null, "icon": "ph-building-office" },
+    { "title": "Verify Coverage", "desc": "Check cashless schemes & room caps", "href": "#app/costs", "image": null, "icon": "ph-cardholder" },
+    { "title": "Save on Diagnostics", "desc": "Pathology & imaging center comparisons", "href": "#app/hospitals", "image": null, "icon": "ph-table" },
+    { "title": "Find Generics", "desc": "Jan Aushadhi price & Kendra lookup", "href": "#app/ocr", "image": null, "icon": "ph-piggy-bank" },
     { "title": "Triage Symptoms", "desc": "EN/HI/Hinglish routing & red flags", "href": "#app", "image": null, "icon": "ph-question" },
-    { "title": "Scan Prescriptions", "desc": "Local RapidOCR medicine extraction", "href": "#app", "image": null, "icon": "ph-invoice" },
-    { "title": "Audit Bills", "desc": "Line-item checks & report summaries", "href": "#app", "image": null, "icon": "ph-subtitles" },
-    { "title": "Emergency Care", "desc": "Ambulances & blood bank snapshots", "href": "#app", "image": null, "icon": "ph-lifebuoy" }
+    { "title": "Scan Prescriptions", "desc": "Local RapidOCR medicine extraction", "href": "#app/ocr", "image": null, "icon": "ph-invoice" },
+    { "title": "Audit Bills", "desc": "Line-item checks & report summaries", "href": "#app/ocr", "image": null, "icon": "ph-subtitles" },
+    { "title": "Emergency Care", "desc": "Ambulances & blood bank snapshots", "href": "#app/emergency", "image": null, "icon": "ph-lifebuoy" }
   ],
   "resources": [
     { "title": "Swagger API Docs", "desc": "Interactive FastAPI OpenAPI explorer", "href": "/docs", "image": "https://assets.21st.dev/42nd/studio/bc1e5de212c6f4f4abbac9a0fbae98d06a369f32f59598d47ac33ed72ac5264e/assets/nav-blog-post.png", "icon": "" },

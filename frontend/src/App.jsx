@@ -43,6 +43,9 @@ import "./sections/footer-and-disclosures/style.css";
 const parseHash = (hash) => {
   if (hash === "#app/emergency") return { view: "app", tab: "emergency" };
   if (hash === "#app/hospitals") return { view: "app", tab: "hospitals" };
+  if (hash === "#app/plans") return { view: "app", tab: "plans" };
+  if (hash === "#app/costs") return { view: "app", tab: "costs" };
+  if (hash === "#app/ocr") return { view: "app", tab: "ocr" };
   if (hash.startsWith("#app")) return { view: "app", tab: null };
   return { view: "landing", tab: null };
 };
@@ -52,6 +55,7 @@ export default function App() {
   const [view, setView] = useState(initialRoute.view);
   const [activeTab, setActiveTab] = useState(initialRoute.tab || "hospitals");
   const [highlightedHospitalId, setHighlightedHospitalId] = useState(null);
+  const [initialChatPrompt, setInitialChatPrompt] = useState("");
   const [authModalOpen, setAuthModalOpen] = useState(false);
 
   const [store, setStore] = useState(() => loadHealthState());
@@ -388,6 +392,8 @@ export default function App() {
           onJumpToHospital={handleJumpToHospital}
           onAddHospitalPlan={handleAddHospitalPlan}
           onNavigateTab={setActiveTab}
+          initialPrompt={initialChatPrompt}
+          onConsumeInitialPrompt={() => setInitialChatPrompt("")}
         />
 
         {authModalOpen && (
@@ -467,7 +473,15 @@ export default function App() {
         </button>
       </div>
 
-      <div className="hero-and-navigation-root"><HeroAndNavigation /></div>
+      <div className="hero-and-navigation-root">
+        <HeroAndNavigation
+          onHeroSubmit={(text) => {
+            setInitialChatPrompt(text);
+            setActiveTab("hospitals");
+            window.location.hash = "#app";
+          }}
+        />
+      </div>
       <div className="you-veoutgrown-good-enough-root"><YouVeoutgrownGoodEnough /></div>
       <div className="accounts-with-clear-root"><AccountsWithClear /></div>
       <div className="savings-root"><Savings /></div>
