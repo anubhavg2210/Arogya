@@ -1,0 +1,32 @@
+"""FastAPI dependency provider for the active CostCoverageRepository adapter.
+
+To plug in a real database or CSV/JSON loader later, register it in
+``get_cost_coverage_repository`` based on ``Settings.repository_backend`` (or
+override the dependency in tests).
+"""
+
+from __future__ import annotations
+
+from functools import lru_cache
+
+from app.config import get_settings
+from app.repositories.cost_coverage_base import CostCoverageRepository
+from app.repositories.cost_coverage_demo_repository import DemoCostCoverageRepository
+
+
+@lru_cache(maxsize=1)
+def _build_default_cost_coverage_repository(
+    backend_name: str,
+) -> CostCoverageRepository:
+    if backend_name == "demo":
+        return DemoCostCoverageRepository()
+    raise ValueError(
+        f"Unsupported REPOSITORY_BACKEND '{backend_name}'. "
+        "Only 'demo' is configured in Backend Modules 1 & 2."
+    )
+
+
+def get_cost_coverage_repository() -> CostCoverageRepository:
+    """Return the configured CostCoverageRepository adapter."""
+    settings = get_settings()
+    return _build_default_cost_coverage_repository(settings.repository_backend)
