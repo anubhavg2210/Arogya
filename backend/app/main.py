@@ -2,8 +2,11 @@
 
 from __future__ import annotations
 
+from pathlib import Path
+
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
+from fastapi.staticfiles import StaticFiles
 
 from app.config import Settings, get_settings
 from app.exceptions import register_exception_handlers
@@ -87,6 +90,16 @@ def create_app(settings: Settings | None = None) -> FastAPI:
     application.include_router(emergency.router)
     application.include_router(symptoms.router)
     application.include_router(ai.router)
+
+    repo_root = Path(__file__).resolve().parents[2]
+    data_dir = repo_root / "data"
+    frontend_dir = repo_root / "frontend"
+    if data_dir.is_dir():
+        application.mount("/data", StaticFiles(directory=str(data_dir)), name="data")
+    if frontend_dir.is_dir():
+        application.mount(
+            "/", StaticFiles(directory=str(frontend_dir), html=True), name="frontend"
+        )
 
     return application
 
