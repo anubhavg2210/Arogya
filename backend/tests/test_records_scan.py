@@ -2,6 +2,10 @@
 
 from __future__ import annotations
 
+import importlib.util
+import struct
+import sys
+import zlib
 from pathlib import Path
 
 import pytest
@@ -178,18 +182,50 @@ def test_ocr_unavailable_returns_503_and_cleans_temp_file() -> None:
     assert not fake_ocr.seen_paths[0].exists()
 
 
-def test_default_rapidocr_missing_returns_503(client: TestClient) -> None:
+def _make_solid_png(width: int = 32, height: int = 32) -> bytes:
+    """Create a valid uncompressed-friendly solid white RGB PNG using stdlib only."""
+    raw = b"".join(b"\x00" + b"\xff\xff\xff" * width for _ in range(height))
+
+    def _chunk(tag: bytes, data: bytes) -> bytes:
+        crc = zlib.crc32(tag + data) & 0xFFFFFFFF
+        return struct.pack(">I", len(data)) + tag + data + struct.pack(">I", crc)
+
+    ihdr = struct.pack(">IIBBBBB", width, height, 8, 2, 0, 0, 0)
+    return (
+        b"\x89PNG\r\n\x1a\n"
+        + _chunk(b"IHDR", ihdr)
+        + _chunk(b"IDAT", zlib.compress(raw))
+        + _chunk(b"IEND", b"")
+    )
+
+
+def test_default_rapidocr_missing_returns_503(
+    client: TestClient, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    monkeypatch.setitem(sys.modules, "rapidocr_onnxruntime", None)
     resp = client.post(
         "/api/records/scan",
         files={"file": ("rx.png", _MINIMAL_PNG, "image/png")},
     )
-    # RapidOCR is optional and not installed by default in this repo's venv.
-    assert resp.status_code in (200, 503)
-    if resp.status_code == 503:
-        body = resp.json()
-        assert body["data"] is None
-        assert body["meta"] is None
-        assert body["error"]["code"] == "ocr_unavailable"
+    assert resp.status_code == 503
+    body = resp.json()
+    assert body["data"] is None
+    assert body["meta"] is None
+    assert body["error"]["code"] == "ocr_unavailable"
+
+
+def test_default_rapidocr_when_installed_runs_scan(client: TestClient) -> None:
+    if importlib.util.find_spec("rapidocr_onnxruntime") is None:
+        pytest.skip("rapidocr-onnxruntime is not installed in this environment")
+    resp = client.post(
+        "/api/records/scan",
+        files={"file": ("blank.png", _make_solid_png(), "image/png")},
+    )
+    assert resp.status_code == 200
+    body = resp.json()
+    assert body["error"] is None
+    assert body["data"]["ocr_engine"] == "rapidocr"
+    assert body["data"]["persisted"] is False
 
 
 def test_scan_openapi_documented(client: TestClient) -> None:

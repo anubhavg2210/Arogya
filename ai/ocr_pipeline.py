@@ -13,7 +13,7 @@ from datetime import datetime, timezone
 from typing import Any
 
 import numpy as np
-from PIL import Image
+from PIL import Image, UnidentifiedImageError
 
 from ai.data_loader import (
     haversine_km,
@@ -38,6 +38,10 @@ except ImportError:  # pragma: no cover
 _OCR_SINGLETON: Any = None
 _OCR_LOAD_ATTEMPTED = False
 _OCR_LOAD_ERROR: str | None = None
+
+
+class DocumentDecodeError(ValueError):
+    """Raised when uploaded image or PDF bytes cannot be decoded."""
 
 
 def _get_rapidocr() -> Any:
@@ -71,19 +75,40 @@ def _bytes_to_rgb_array(file_bytes: bytes, filename: str = "") -> tuple[np.ndarr
     low = filename.lower()
     if low.endswith(".pdf") or file_bytes.startswith(b"%PDF"):
         if fitz is None:
-            raise ValueError("PDF support requires PyMuPDF (fitz).")
-        doc = fitz.open(stream=file_bytes, filetype="pdf")
+            raise DocumentDecodeError("PDF support requires PyMuPDF (fitz).")
         try:
-            page = doc.load_page(0)
-            pix = page.get_pixmap(dpi=180)
-            img = Image.frombytes("RGB", [pix.width, pix.height], pix.samples)
-        finally:
-            doc.close()
+            doc = fitz.open(stream=file_bytes, filetype="pdf")
+            try:
+                if doc.needs_pass:
+                    raise DocumentDecodeError(
+                        "Encrypted/password-protected PDF documents are not supported."
+                    )
+                if doc.page_count < 1:
+                    raise DocumentDecodeError("PDF document contains no pages.")
+                page = doc.load_page(0)
+                pix = page.get_pixmap(dpi=180)
+                img = Image.frombytes("RGB", [pix.width, pix.height], pix.samples)
+            finally:
+                doc.close()
+        except DocumentDecodeError:
+            raise
+        except (fitz.FileDataError, RuntimeError, IndexError, ValueError, OSError) as exc:
+            raise DocumentDecodeError("Unsupported or corrupt PDF document.") from exc
         buf = io.BytesIO()
         img.save(buf, format="PNG")
         return np.array(img), buf.getvalue(), "image/png"
 
-    img = Image.open(io.BytesIO(file_bytes)).convert("RGB")
+    try:
+        with Image.open(io.BytesIO(file_bytes)) as raw_img:
+            img = raw_img.convert("RGB")
+    except (
+        UnidentifiedImageError,
+        Image.DecompressionBombError,
+        OSError,
+        SyntaxError,
+        ValueError,
+    ) as exc:
+        raise DocumentDecodeError("Unsupported or corrupt image file.") from exc
     # Downscale giant phone photos so CPU inference stays fast (<2-3s)
     max_side = 1800
     if max(img.size) > max_side:

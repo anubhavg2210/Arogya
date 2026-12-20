@@ -305,6 +305,22 @@ def load_ambulances() -> list[dict[str, Any]]:
     ]
 
 
+def clear_caches() -> None:
+    """Clear all cached dataset loaders so subsequent reads reload from disk."""
+    for loader in (
+        load_hospitals,
+        load_diagnostic_labs,
+        load_lab_test_prices,
+        load_medicines,
+        load_jan_aushadhi_stores,
+        load_treatment_costs,
+        load_insurance_rules,
+        load_symptom_routing,
+        load_ambulances,
+    ):
+        loader.cache_clear()
+
+
 def hospital_matches_specialty(hospital: dict[str, Any], requested: str) -> bool:
     """Return True if a hospital lists the requested specialty (with synonyms)."""
     req_norm = requested.strip().lower()

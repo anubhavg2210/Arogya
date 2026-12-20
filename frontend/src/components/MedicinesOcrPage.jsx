@@ -1,7 +1,22 @@
-import React, { useState } from "react";
-import { apiFetch, formatInr } from "../api/client";
+import React, { useRef, useState } from "react";
+import {
+  apiFetch,
+  buildMapsUrl,
+  formatInr,
+  formatPercent,
+  humanizeLabel,
+  sanitizeTelHref,
+} from "../api/client";
 
-export default function MedicinesOcrPage({ coords }) {
+export default function MedicinesOcrPage({
+  coords,
+  selectedMember,
+  onSyncOcrToMember,
+  onNavigateTab,
+}) {
+  const fileInputRef = useRef(null);
+  const [syncedNotice, setSyncedNotice] = useState(false);
+
   // Medicine search
   const [medQuery, setMedQuery] = useState("Crocin");
   const [medResults, setMedResults] = useState([]);
@@ -16,7 +31,9 @@ export default function MedicinesOcrPage({ coords }) {
   // OCR analyzer
   const [recordType, setRecordType] = useState("prescription");
   const [ocrLang, setOcrLang] = useState("en");
+  const [allowCloudVision, setAllowCloudVision] = useState(false);
   const [file, setFile] = useState(null);
+  const [dragging, setDragging] = useState(false);
   const [ocrLoading, setOcrLoading] = useState(false);
   const [ocrError, setOcrError] = useState("");
   const [ocrResult, setOcrResult] = useState(null);
@@ -43,7 +60,7 @@ export default function MedicinesOcrPage({ coords }) {
     setStoresError("");
     try {
       const p = new URLSearchParams({ limit: "20" });
-      if (coords.enabled && coords.lat && coords.lng) {
+      if (coords.enabled && coords.lat !== "" && coords.lng !== "") {
         p.set("lat", coords.lat);
         p.set("lng", coords.lng);
       }
@@ -59,7 +76,7 @@ export default function MedicinesOcrPage({ coords }) {
   const handleOcrSubmit = async (e) => {
     e.preventDefault();
     if (!file) {
-      setOcrError("Please select a PNG or JPG prescription, lab report, or bill image.");
+      setOcrError("Please select a PNG, JPG, WebP, or PDF prescription, lab report, or bill.");
       return;
     }
     setOcrLoading(true);
@@ -69,7 +86,8 @@ export default function MedicinesOcrPage({ coords }) {
       fd.append("file", file);
       fd.append("record_type", recordType);
       fd.append("lang", ocrLang);
-      if (coords.enabled && coords.lat && coords.lng) {
+      fd.append("allow_cloud_vision", allowCloudVision ? "true" : "false");
+      if (coords.enabled && coords.lat !== "" && coords.lng !== "") {
         fd.append("lat", coords.lat);
         fd.append("lng", coords.lng);
       }
@@ -82,6 +100,16 @@ export default function MedicinesOcrPage({ coords }) {
       setOcrError(err.message);
     } finally {
       setOcrLoading(false);
+    }
+  };
+
+  const onDropFile = (e) => {
+    e.preventDefault();
+    setDragging(false);
+    const dropped = e.dataTransfer?.files?.[0];
+    if (dropped) {
+      setFile(dropped);
+      setOcrError("");
     }
   };
 
@@ -100,9 +128,11 @@ export default function MedicinesOcrPage({ coords }) {
 
         <form onSubmit={handleMedSearch}>
           <div className="form-grid">
-            <label className="field">
+            <label className="field span-all" htmlFor="med-query">
               Brand, Salt, or Jan Aushadhi Code
               <input
+                id="med-query"
+                name="med_query"
                 type="text"
                 value={medQuery}
                 onChange={(e) => setMedQuery(e.target.value)}
@@ -128,53 +158,57 @@ export default function MedicinesOcrPage({ coords }) {
         {medError && <div className="alert alert-err" style={{ marginTop: 12 }}>{medError}</div>}
 
         {medResults.length > 0 && (
-          <div className="table-wrap" style={{ marginTop: 14 }}>
-            <table>
-              <thead>
-                <tr>
-                  <th>Generic Salt</th>
-                  <th>Common Brands</th>
-                  <th>Jan Aushadhi</th>
-                  <th>Retail Avg</th>
-                  <th>Savings</th>
-                </tr>
-              </thead>
-              <tbody>
-                {medResults.map((m) => (
-                  <tr key={m.med_id}>
-                    <td>
-                      <strong>{m.generic_salt}</strong>
-                      <div className="muted">
-                        {m.dosage_form} · {m.pack_size} · match:{" "}
-                        <span className="badge">{m.match_confidence}</span>
-                      </div>
-                    </td>
-                    <td>{(m.common_brands || []).join(", ") || "—"}</td>
-                    <td><strong>{formatInr(m.jan_aushadhi_price_inr)}</strong></td>
-                    <td>{formatInr(m.avg_retail_brand_price_inr)}</td>
-                    <td>
-                      {m.savings_inr != null ? (
-                        <span className="badge badge-ok">
-                          Save {formatInr(m.savings_inr)} ({m.savings_percent}%)
-                        </span>
-                      ) : (
-                        "—"
-                      )}
-                    </td>
+          <div style={{ marginTop: 14 }}>
+            <p className="mobile-scroll-hint">Swipe table horizontally to compare prices →</p>
+            <div className="table-wrap">
+              <table>
+                <thead>
+                  <tr>
+                    <th>Generic Salt</th>
+                    <th>Common Brands</th>
+                    <th>Jan Aushadhi</th>
+                    <th>Retail Avg</th>
+                    <th>Savings</th>
                   </tr>
-                ))}
-              </tbody>
-            </table>
+                </thead>
+                <tbody>
+                  {medResults.map((m) => (
+                    <tr key={m.med_id}>
+                      <td>
+                        <strong>{m.generic_salt}</strong>
+                        <div className="inline-meta muted">
+                          <span>{humanizeLabel(m.dosage_form)} · {m.pack_size || "—"}</span>
+                          <span className="badge">Match: {humanizeLabel(m.match_confidence)}</span>
+                        </div>
+                      </td>
+                      <td>{(m.common_brands || []).join(", ") || "—"}</td>
+                      <td className="nowrap"><strong>{formatInr(m.jan_aushadhi_price_inr)}</strong></td>
+                      <td className="nowrap">{formatInr(m.avg_retail_brand_price_inr)}</td>
+                      <td className="nowrap">
+                        {m.savings_inr != null ? (
+                          <span className="badge badge-ok">
+                            Save {formatInr(m.savings_inr)} ({formatPercent(m.savings_percent)})
+                          </span>
+                        ) : (
+                          "—"
+                        )}
+                      </td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
           </div>
         )}
 
         {storesError && <div className="alert alert-err" style={{ marginTop: 12 }}>{storesError}</div>}
 
         {stores.length > 0 && (
-          <div style={{ marginTop: 16 }}>
+          <div style={{ marginTop: 18 }}>
             <h3 style={{ fontSize: "0.94rem", marginBottom: 8 }}>
-              Jan Aushadhi Kendra Directory
+              Nearby Jan Aushadhi Kendras ({stores.length})
             </h3>
+            <p className="mobile-scroll-hint">Swipe table horizontally to see distance →</p>
             <div className="table-wrap">
               <table>
                 <thead>
@@ -186,17 +220,36 @@ export default function MedicinesOcrPage({ coords }) {
                   </tr>
                 </thead>
                 <tbody>
-                  {stores.map((s) => (
-                    <tr key={s.store_id}>
-                      <td>
-                        <strong>{s.kendra_name}</strong>
-                        <div className="muted">{s.address}</div>
-                      </td>
-                      <td>{s.phone || "—"}</td>
-                      <td>{s.operating_hours || "—"}</td>
-                      <td>{s.distance_km != null ? `${s.distance_km} km` : "—"}</td>
-                    </tr>
-                  ))}
+                  {stores.map((s) => {
+                    const tel = sanitizeTelHref(s.phone);
+                    const maps = buildMapsUrl(s.latitude, s.longitude);
+                    return (
+                      <tr key={s.store_id}>
+                        <td>
+                          <strong>{s.kendra_name}</strong>
+                          <div className="muted">{s.address}</div>
+                          {maps && (
+                            <div className="meta-links">
+                              <a className="map-link" href={maps} target="_blank" rel="noreferrer">
+                                Directions ↗
+                              </a>
+                            </div>
+                          )}
+                        </td>
+                        <td className="nowrap">
+                          {tel ? (
+                            <a className="contact-link" href={tel}>
+                              {s.phone}
+                            </a>
+                          ) : (
+                            s.phone || "—"
+                          )}
+                        </td>
+                        <td className="nowrap">{s.operating_hours || "—"}</td>
+                        <td className="nowrap">{s.distance_km != null ? `${s.distance_km} km` : "—"}</td>
+                      </tr>
+                    );
+                  })}
                 </tbody>
               </table>
             </div>
@@ -209,17 +262,19 @@ export default function MedicinesOcrPage({ coords }) {
           <div>
             <h2>Prescription, Lab Report &amp; Bill OCR</h2>
             <p className="muted">
-              Runs local RapidOCR to extract medicines, lab markers, and bill overcharge checks.
+              Runs local RapidOCR privately on-device to extract medicines, lab markers, and bill overcharge checks.
             </p>
           </div>
           <span className="badge badge-info">POST /api/ai/records/analyze</span>
         </div>
 
         <form onSubmit={handleOcrSubmit}>
-          <div className="form-grid">
-            <label className="field">
+          <div className="form-grid-2">
+            <label className="field" htmlFor="ocr-type">
               Document Type
               <select
+                id="ocr-type"
+                name="record_type"
                 value={recordType}
                 onChange={(e) => setRecordType(e.target.value)}
               >
@@ -228,78 +283,258 @@ export default function MedicinesOcrPage({ coords }) {
                 <option value="bill">Hospital / Pharmacy Bill</option>
               </select>
             </label>
-            <label className="field">
+            <label className="field" htmlFor="ocr-lang">
               Summary Language
-              <select value={ocrLang} onChange={(e) => setOcrLang(e.target.value)}>
+              <select
+                id="ocr-lang"
+                name="ocr_lang"
+                value={ocrLang}
+                onChange={(e) => setOcrLang(e.target.value)}
+              >
                 <option value="en">English</option>
                 <option value="hi">Hindi</option>
               </select>
             </label>
-            <label className="field" style={{ gridColumn: "1 / -1" }}>
-              Upload Image (PNG / JPG)
+
+            <div className="span-all">
+              <div
+                className={`dropzone ${dragging ? "dragging" : ""}`}
+                role="button"
+                tabIndex={0}
+                onClick={() => fileInputRef.current?.click()}
+                onKeyDown={(e) => {
+                  if (e.key === "Enter" || e.key === " ") fileInputRef.current?.click();
+                }}
+                onDragOver={(e) => {
+                  e.preventDefault();
+                  setDragging(true);
+                }}
+                onDragLeave={() => setDragging(false)}
+                onDrop={onDropFile}
+              >
+                <input
+                  ref={fileInputRef}
+                  id="ocr-file"
+                  name="ocr_file"
+                  type="file"
+                  accept="image/png,image/jpeg,image/webp,application/pdf"
+                  style={{ display: "none" }}
+                  onChange={(e) => {
+                    setFile(e.target.files?.[0] || null);
+                    setOcrError("");
+                  }}
+                />
+                <div className="dropzone-title">
+                  {file ? `Selected: ${file.name}` : "Click or drop a prescription, lab report, or bill"}
+                </div>
+                <div className="dropzone-sub">
+                  {file
+                    ? `${(file.size / 1024).toFixed(1)} KB · Click to choose another file`
+                    : "Supports PNG, JPG, WebP, or PDF (max 5 MB)"}
+                </div>
+              </div>
+            </div>
+
+            <label className="check-row span-all" htmlFor="ocr-cloud-vision">
               <input
-                type="file"
-                accept="image/png,image/jpeg,image/webp"
-                onChange={(e) => setFile(e.target.files?.[0] || null)}
+                id="ocr-cloud-vision"
+                name="allow_cloud_vision"
+                type="checkbox"
+                checked={allowCloudVision}
+                onChange={(e) => setAllowCloudVision(e.target.checked)}
               />
+              <span>Allow opt-in cloud vision fallback (for handwritten / blurry scans)</span>
             </label>
           </div>
+
           <div className="actions">
             <button type="submit" className="btn btn-primary" disabled={ocrLoading}>
               {ocrLoading ? "Running OCR..." : "Analyze Document"}
             </button>
+            {file && (
+              <button
+                type="button"
+                className="btn btn-secondary btn-sm"
+                onClick={() => {
+                  setFile(null);
+                  setOcrResult(null);
+                  if (fileInputRef.current) fileInputRef.current.value = "";
+                }}
+              >
+                Clear File
+              </button>
+            )}
           </div>
         </form>
 
         {ocrError && <div className="alert alert-err" style={{ marginTop: 12 }}>{ocrError}</div>}
 
+        {!ocrResult && !ocrError && (
+          <div className="empty-guide">
+            <strong>What this extracts:</strong>
+            <ul>
+              <li>Branded medicine names mapped to Jan Aushadhi generic equivalents &amp; savings.</li>
+              <li>Prescribed lab tests compared against nearby independent Bhopal lab prices.</li>
+              <li>Lab report marker summary (EN / HI) or bill overcharge audit flags.</li>
+            </ul>
+          </div>
+        )}
+
         {ocrResult && (
           <div style={{ marginTop: 16 }}>
-            <div className="stat-row">
+            <div className="stat-row-3">
               <div className="stat-box">
                 <div className="label">OCR Engine</div>
-                <div className="value">{ocrResult.ocr_engine_used || "rapidocr"}</div>
+                <div className="value">{humanizeLabel(ocrResult.ocr_engine_used || "rapidocr")}</div>
               </div>
               <div className="stat-box">
                 <div className="label">Med Matches</div>
                 <div className="value">{ocrResult.jan_aushadhi?.matches?.length ?? 0}</div>
               </div>
               <div className="stat-box">
-                <div className="label">Est. Med Savings</div>
+                <div className="label">Est. Savings</div>
                 <div className="value">
-                  {formatInr(ocrResult.jan_aushadhi?.total_potential_savings_inr)}
+                  {formatInr(ocrResult.plan_cost_delta?.estimated_total_savings_inr ?? ocrResult.jan_aushadhi?.total_savings_inr)}
                 </div>
               </div>
             </div>
 
-            {ocrResult.extracted_text && (
-              <div style={{ marginTop: 10 }}>
-                <h3 style={{ fontSize: "0.9rem", marginBottom: 4 }}>Extracted Text</h3>
-                <pre
-                  style={{
-                    background: "var(--surface-alt)",
-                    border: "1px solid var(--border)",
-                    borderRadius: 8,
-                    padding: 10,
-                    fontSize: "0.8rem",
-                    whiteSpace: "pre-wrap",
-                    maxHeight: 180,
-                    overflowY: "auto",
-                  }}
-                >
-                  {ocrResult.extracted_text}
-                </pre>
+            {ocrResult.jan_aushadhi?.matches?.length > 0 && (
+              <div style={{ marginTop: 12 }}>
+                <h3 style={{ fontSize: "0.9rem", marginBottom: 6 }}>Jan Aushadhi Matches</h3>
+                <div className="table-wrap">
+                  <table>
+                    <thead>
+                      <tr>
+                        <th>Medicine / Salt</th>
+                        <th>Jan Aushadhi</th>
+                        <th>Retail</th>
+                        <th>Savings</th>
+                      </tr>
+                    </thead>
+                    <tbody>
+                      {ocrResult.jan_aushadhi.matches.map((m, idx) => (
+                        <tr key={m.med_id || idx}>
+                          <td>
+                            <strong>{m.matched_term || m.generic_salt}</strong>
+                            <div className="muted">{m.generic_salt}</div>
+                          </td>
+                          <td className="nowrap">{formatInr(m.jan_aushadhi_price_inr)}</td>
+                          <td className="nowrap">{formatInr(m.avg_retail_brand_price_inr)}</td>
+                          <td className="nowrap">
+                            {m.savings_inr != null ? (
+                              <span className="badge badge-ok">Save {formatInr(m.savings_inr)}</span>
+                            ) : "—"}
+                          </td>
+                        </tr>
+                      ))}
+                    </tbody>
+                  </table>
+                </div>
               </div>
             )}
 
-            {ocrResult.report_summary?.bullets?.length > 0 && (
-              <div className="alert alert-info" style={{ marginTop: 10 }}>
+            {ocrResult.lab_savings?.matches?.length > 0 && (
+              <div style={{ marginTop: 12 }}>
+                <h3 style={{ fontSize: "0.9rem", marginBottom: 6 }}>Independent Lab Savings</h3>
+                <div className="table-wrap">
+                  <table>
+                    <thead>
+                      <tr>
+                        <th>Test</th>
+                        <th>Lab Price</th>
+                        <th>Hospital Avg</th>
+                        <th>Savings</th>
+                      </tr>
+                    </thead>
+                    <tbody>
+                      {ocrResult.lab_savings.matches.map((t, idx) => (
+                        <tr key={`${t.recommended_lab_id || "lab"}-${t.test_name || idx}`}>
+                          <td>
+                            <strong>{t.test_name}</strong>
+                            {t.recommended_lab_name && (
+                              <div className="muted">
+                                {t.recommended_lab_name}
+                                {t.distance_km != null ? ` · ${t.distance_km} km` : ""}
+                              </div>
+                            )}
+                          </td>
+                          <td className="nowrap">{formatInr(t.lab_price_inr)}</td>
+                          <td className="nowrap">{formatInr(t.avg_hospital_price_inr)}</td>
+                          <td className="nowrap">
+                            {t.savings_inr != null ? (
+                              <span className="badge badge-ok">Save {formatInr(t.savings_inr)}</span>
+                            ) : "—"}
+                          </td>
+                        </tr>
+                      ))}
+                    </tbody>
+                  </table>
+                </div>
+              </div>
+            )}
+
+            {ocrResult.report_summary?.summary_bullets?.length > 0 && (
+              <div className="alert alert-info" style={{ marginTop: 12 }}>
                 <strong>Report Summary:</strong>
                 <ul style={{ margin: "6px 0 0", paddingLeft: 18 }}>
-                  {ocrResult.report_summary.bullets.map((b, i) => (
+                  {ocrResult.report_summary.summary_bullets.map((b, i) => (
                     <li key={i}>{b}</li>
                   ))}
                 </ul>
+              </div>
+            )}
+
+            {ocrResult.bill_overcharge_audit?.alert_count > 0 && (
+              <div className="alert alert-warn" style={{ marginTop: 12 }}>
+                <strong>
+                  Bill Audit: {ocrResult.bill_overcharge_audit.alert_count} line item(s) above benchmark
+                  {ocrResult.bill_overcharge_audit.total_potential_savings_inr
+                    ? ` (possible saving ${formatInr(ocrResult.bill_overcharge_audit.total_potential_savings_inr)})`
+                    : ""}
+                </strong>
+                {Array.isArray(ocrResult.bill_overcharge_audit.alerts) &&
+                  ocrResult.bill_overcharge_audit.alerts.length > 0 && (
+                    <ul style={{ margin: "6px 0 0", paddingLeft: 18 }}>
+                      {ocrResult.bill_overcharge_audit.alerts.map((al, i) => (
+                        <li key={`${al.item_name}-${i}`}>
+                          <strong>{al.item_name}:</strong> {al.explanation}
+                        </li>
+                      ))}
+                    </ul>
+                  )}
+              </div>
+            )}
+
+            {ocrResult.raw_text && (
+              <div style={{ marginTop: 12 }}>
+                <h3 style={{ fontSize: "0.9rem", marginBottom: 4 }}>Extracted Text</h3>
+                <pre className="ocr-pre">{ocrResult.raw_text}</pre>
+              </div>
+            )}
+
+            {selectedMember && (
+              <div className="actions">
+                <button
+                  type="button"
+                  className="btn btn-primary btn-sm"
+                  onClick={() => {
+                    onSyncOcrToMember(selectedMember.id, ocrResult, file?.name || "Scanned Document");
+                    setSyncedNotice(true);
+                    setTimeout(() => setSyncedNotice(false), 2600);
+                  }}
+                >
+                  {syncedNotice
+                    ? "✓ Synced to ABHA & Plan Updated"
+                    : `Sync to ${selectedMember.name.split(" ")[0]}'s ABHA Locker & Update Plan`}
+                </button>
+                <button
+                  type="button"
+                  className="btn btn-secondary btn-sm"
+                  onClick={() => onNavigateTab("plans")}
+                >
+                  View Updated Plan →
+                </button>
               </div>
             )}
 

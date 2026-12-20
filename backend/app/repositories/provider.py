@@ -8,7 +8,9 @@ from __future__ import annotations
 
 from functools import lru_cache
 
-from app.config import get_settings
+from fastapi import Depends
+
+from app.config import Settings, get_settings
 from app.repositories.base import FacilityRepository
 from app.repositories.data_repositories import DataFacilityRepository
 from app.repositories.demo_repository import DemoFacilityRepository
@@ -26,7 +28,8 @@ def _build_default_repository(backend_name: str) -> FacilityRepository:
     )
 
 
-def get_facility_repository() -> FacilityRepository:
+def get_facility_repository(
+    settings: Settings = Depends(get_settings),
+) -> FacilityRepository:
     """Return the configured FacilityRepository adapter."""
-    settings = get_settings()
     return _build_default_repository(settings.repository_backend)

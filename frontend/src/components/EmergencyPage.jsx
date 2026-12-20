@@ -1,7 +1,22 @@
 import React, { useEffect, useState } from "react";
-import { apiFetch, formatInr } from "../api/client";
+import {
+  apiFetch,
+  buildMapsUrl,
+  formatInr,
+  humanizeLabel,
+  sanitizeTelHref,
+} from "../api/client";
 
-const BLOOD_GROUPS = ["", "A+", "A-", "B+", "B-", "AB+", "AB-", "O+", "O-"];
+const BLOOD_GROUPS = ["A+", "A-", "B+", "B-", "AB+", "AB-", "O+", "O-"];
+
+function stockBadgeClass(val) {
+  if (!val) return "";
+  const s = String(val).toLowerCase();
+  if (s === "available") return "badge-ok";
+  if (s === "low") return "badge-warn";
+  if (s === "out_of_stock" || s === "unavailable" || s === "0") return "badge-err";
+  return "";
+}
 
 export default function EmergencyPage({ coords }) {
   const [bloodGroup, setBloodGroup] = useState("");
@@ -16,7 +31,7 @@ export default function EmergencyPage({ coords }) {
     setError("");
     try {
       const baseParams = new URLSearchParams({ limit: "20" });
-      if (coords.enabled && coords.lat && coords.lng) {
+      if (coords.enabled && coords.lat !== "" && coords.lng !== "") {
         baseParams.set("lat", coords.lat);
         baseParams.set("lng", coords.lng);
       }
@@ -42,14 +57,40 @@ export default function EmergencyPage({ coords }) {
     loadEmergencyData();
   }, [coords.enabled, coords.lat, coords.lng]);
 
+  const nearestAmb = ambulances[0] || null;
+
   return (
     <div>
-      <div className="alert alert-err">
-        <strong>Medical Emergency?</strong> Call{" "}
-        <strong>108</strong> (Govt Ambulance) or <strong>112</strong> (National
-        Emergency Helpline) immediately. This directory lists contact numbers and
-        non-live stock snapshots (no live dispatch).
-      </div>
+      <section className="emergency-hero">
+        <div style={{ minWidth: 0, flex: "1 1 260px" }}>
+          <div className="emergency-kicker">24×7 Emergency Assistance</div>
+          <h2 style={{ margin: "4px 0 6px", fontSize: "1.35rem" }}>
+            Need an Ambulance Right Now?
+          </h2>
+          <p style={{ margin: 0, fontSize: "0.9rem", opacity: 0.92 }}>
+            {nearestAmb
+              ? `Nearest listed service: ${nearestAmb.service_name}${nearestAmb.distance_km != null ? ` (${nearestAmb.distance_km} km away)` : ""}. Tap to open your phone dialer directly.`
+              : "Tap below to open your phone dialer for official emergency dispatch (108 / 112)."}
+          </p>
+          <div style={{ fontSize: "0.78rem", opacity: 0.85, marginTop: 6 }}>
+            Informational directory only — no live dispatch or booking is performed by this app.
+          </div>
+        </div>
+        <div className="emergency-cta-group">
+          <a
+            className="btn-emergency-dial"
+            href={nearestAmb?.tel_link || "tel:108"}
+          >
+            🚑 Call Ambulance ({nearestAmb?.phone || "108"})
+          </a>
+          <a className="btn-emergency-alt" href="tel:108">
+            Call 108 (Govt)
+          </a>
+          <a className="btn-emergency-alt" href="tel:112">
+            Call 112
+          </a>
+        </div>
+      </section>
 
       {error && <div className="alert alert-err">{error}</div>}
 
@@ -62,6 +103,7 @@ export default function EmergencyPage({ coords }) {
             </div>
             <span className="badge badge-info">GET /api/emergency/ambulances</span>
           </div>
+          <p className="mobile-scroll-hint">Swipe table horizontally for rates &amp; distance →</p>
           <div className="table-wrap">
             <table>
               <thead>
@@ -69,23 +111,41 @@ export default function EmergencyPage({ coords }) {
                   <th>Service</th>
                   <th>Phone</th>
                   <th>Type</th>
-                  <th>Est. Rate/km</th>
+                  <th>Rate/km</th>
                   <th>Distance</th>
                 </tr>
               </thead>
               <tbody>
-                {ambulances.map((a) => (
-                  <tr key={a.ambulance_id}>
-                    <td>
-                      <strong>{a.service_name}</strong>
-                      <div className="muted">{a.service_area}</div>
-                    </td>
-                    <td><strong>{a.phone || "—"}</strong></td>
-                    <td><span className="badge">{a.vehicle_type}</span></td>
-                    <td>{a.est_charge_per_km_inr != null ? formatInr(a.est_charge_per_km_inr) : "—"}</td>
-                    <td>{a.distance_km != null ? `${a.distance_km} km` : "—"}</td>
-                  </tr>
-                ))}
+                {ambulances.map((a) => {
+                  const maps = buildMapsUrl(a.latitude, a.longitude);
+                  return (
+                    <tr key={a.ambulance_id}>
+                      <td>
+                        <strong>{a.service_name}</strong>
+                        <div className="muted">{a.service_area}</div>
+                        {maps && (
+                          <div className="meta-links">
+                            <a className="map-link" href={maps} target="_blank" rel="noreferrer">
+                              Map ↗
+                            </a>
+                          </div>
+                        )}
+                      </td>
+                      <td className="nowrap">
+                        {a.tel_link ? (
+                          <a className="contact-link" href={a.tel_link}>
+                            {a.phone || a.tel_link}
+                          </a>
+                        ) : (
+                          <strong>{a.phone || "—"}</strong>
+                        )}
+                      </td>
+                      <td><span className="badge">{humanizeLabel(a.vehicle_type)}</span></td>
+                      <td className="nowrap">{a.est_charge_per_km_inr != null ? formatInr(a.est_charge_per_km_inr) : "—"}</td>
+                      <td className="nowrap">{a.distance_km != null ? `${a.distance_km} km` : "—"}</td>
+                    </tr>
+                  );
+                })}
               </tbody>
             </table>
           </div>
@@ -95,10 +155,11 @@ export default function EmergencyPage({ coords }) {
           <div className="card-header">
             <div>
               <h2>Emergency Hospitals</h2>
-              <p className="muted">Hospitals with emergency services available.</p>
+              <p className="muted">Hospitals with 24x7 emergency services listed.</p>
             </div>
             <span className="badge badge-info">GET /api/emergency/hospitals</span>
           </div>
+          <p className="mobile-scroll-hint">Swipe table horizontally for distance →</p>
           <div className="table-wrap">
             <table>
               <thead>
@@ -110,17 +171,36 @@ export default function EmergencyPage({ coords }) {
                 </tr>
               </thead>
               <tbody>
-                {emergHospitals.map((h) => (
-                  <tr key={h.hospital_id}>
-                    <td>
-                      <strong>{h.name}</strong>
-                      <div className="muted">{h.address}</div>
-                    </td>
-                    <td>{h.phone || "—"}</td>
-                    <td><span className="badge">{h.category}</span></td>
-                    <td>{h.distance_km != null ? `${h.distance_km} km` : "—"}</td>
-                  </tr>
-                ))}
+                {emergHospitals.map((h) => {
+                  const tel = sanitizeTelHref(h.phone);
+                  const maps = buildMapsUrl(h.latitude, h.longitude);
+                  return (
+                    <tr key={h.hospital_id}>
+                      <td>
+                        <strong>{h.name}</strong>
+                        <div className="muted">{h.address}</div>
+                        {maps && (
+                          <div className="meta-links">
+                            <a className="map-link" href={maps} target="_blank" rel="noreferrer">
+                              Directions ↗
+                            </a>
+                          </div>
+                        )}
+                      </td>
+                      <td className="nowrap">
+                        {tel ? (
+                          <a className="contact-link" href={tel}>
+                            {h.phone}
+                          </a>
+                        ) : (
+                          h.phone || "—"
+                        )}
+                      </td>
+                      <td><span className="badge">{humanizeLabel(h.category)}</span></td>
+                      <td className="nowrap">{h.distance_km != null ? `${h.distance_km} km` : "—"}</td>
+                    </tr>
+                  );
+                })}
               </tbody>
             </table>
           </div>
@@ -131,10 +211,12 @@ export default function EmergencyPage({ coords }) {
         <div className="card-header">
           <div>
             <h2>Blood Banks (Snapshot Inventory)</h2>
-            <p className="muted">Filter by blood group. Always confirm live unit availability by phone.</p>
+            <p className="muted">All 8 blood groups shown below. Always confirm live unit availability by phone.</p>
           </div>
-          <div style={{ display: "flex", gap: 8, alignItems: "center" }}>
+          <div className="header-controls">
             <select
+              id="blood-group-filter"
+              name="blood_group"
               value={bloodGroup}
               onChange={(e) => {
                 setBloodGroup(e.target.value);
@@ -142,9 +224,10 @@ export default function EmergencyPage({ coords }) {
               }}
               aria-label="Filter by blood group"
             >
+              <option value="">All Blood Groups</option>
               {BLOOD_GROUPS.map((bg) => (
-                <option key={bg || "all"} value={bg}>
-                  {bg || "All Blood Groups"}
+                <option key={bg} value={bg}>
+                  {bg}
                 </option>
               ))}
             </select>
@@ -154,46 +237,62 @@ export default function EmergencyPage({ coords }) {
               onClick={() => loadEmergencyData()}
               disabled={loading}
             >
-              Refresh
+              {loading ? "Loading..." : "Refresh"}
             </button>
           </div>
         </div>
 
-        <div className="table-wrap">
-          <table>
-            <thead>
-              <tr>
-                <th>Blood Bank</th>
-                <th>Phone</th>
-                <th>Govt</th>
-                <th>24x7</th>
-                <th>O+</th>
-                <th>O-</th>
-                <th>A+</th>
-                <th>B+</th>
-                <th>Distance</th>
-              </tr>
-            </thead>
-            <tbody>
-              {bloodBanks.map((b) => (
-                <tr key={b.blood_bank_id}>
-                  <td>
-                    <strong>{b.name}</strong>
-                    <div className="muted">{b.address}</div>
-                  </td>
-                  <td>{b.phone || "—"}</td>
-                  <td>{b.is_govt ? "Yes" : "No"}</td>
-                  <td>{b.open_24x7 ? "Yes" : "No"}</td>
-                  <td><span className="badge">{b.stock_o_pos || "—"}</span></td>
-                  <td><span className="badge">{b.stock_o_neg || "—"}</span></td>
-                  <td><span className="badge">{b.stock_a_pos || "—"}</span></td>
-                  <td><span className="badge">{b.stock_b_pos || "—"}</span></td>
-                  <td>{b.distance_km != null ? `${b.distance_km} km` : "—"}</td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
-        </div>
+        {bloodBanks.length === 0 ? (
+          <p className="muted">No blood banks matched the selected blood group.</p>
+        ) : (
+          <div className="blood-cards">
+            {bloodBanks.map((b) => {
+              const maps = buildMapsUrl(b.latitude, b.longitude);
+              return (
+                <div className="blood-card" key={b.blood_bank_id}>
+                  <div className="blood-card-head">
+                    <div style={{ minWidth: 0, flex: "1 1 180px" }}>
+                      <strong>{b.name}</strong>
+                      <div className="muted">{b.address}</div>
+                      <div className="meta-links">
+                        {b.tel_link && (
+                          <a className="contact-link" href={b.tel_link}>
+                            {b.phone || b.tel_link}
+                          </a>
+                        )}
+                        {maps && (
+                          <a className="map-link" href={maps} target="_blank" rel="noreferrer">
+                            Directions ↗
+                          </a>
+                        )}
+                      </div>
+                    </div>
+                    <div className="inline-meta" style={{ marginTop: 0 }}>
+                      <span className="badge">{b.is_govt ? "Govt" : "Private / NGO"}</span>
+                      {b.open_24x7 && <span className="badge badge-info">24x7</span>}
+                      {b.distance_km != null && (
+                        <span className="badge nowrap">{b.distance_km} km</span>
+                      )}
+                    </div>
+                  </div>
+                  <div className="blood-grid">
+                    {BLOOD_GROUPS.map((bg) => {
+                      const status = b.stock_by_blood_group?.[bg];
+                      return (
+                        <div className="blood-slot" key={bg}>
+                          <div className="bg-name">{bg}</div>
+                          <span className={`badge ${stockBadgeClass(status)}`}>
+                            {status ? humanizeLabel(status) : "—"}
+                          </span>
+                        </div>
+                      );
+                    })}
+                  </div>
+                </div>
+              );
+            })}
+          </div>
+        )}
       </section>
     </div>
   );

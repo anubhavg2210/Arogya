@@ -78,7 +78,7 @@ def _evaluate_predictions(y_true: np.ndarray, y_pred: np.ndarray) -> dict[str, f
     }
 
 
-def _extract_feature_importances(pipeline: Pipeline, model_name: str) -> list[dict[str, float | str]]:
+def _extract_feature_importances(pipeline: Pipeline) -> list[dict[str, float | str]]:
     pre = pipeline.named_steps["preprocessor"]
     reg = pipeline.named_steps["regressor"]
     names = list(pre.get_feature_names_out())
@@ -141,7 +141,7 @@ def train() -> dict:
     best_name = max(results, key=lambda k: (results[k]["total_r2"], -results[k]["total_mape_percent"]))
     best_pipe = fitted[best_name]
     best_metrics = results[best_name]
-    importances = _extract_feature_importances(best_pipe, best_name)
+    importances = _extract_feature_importances(best_pipe)
 
     # 5-fold cross-validation on selected model family for honest generalization reporting
     kf = KFold(n_splits=5, shuffle=True, random_state=42)

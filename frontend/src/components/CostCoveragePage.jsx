@@ -1,9 +1,10 @@
 import React, { useEffect, useState } from "react";
-import { apiFetch, formatInr } from "../api/client";
+import { apiFetch, formatInr, humanizeLabel, humanizeReasonText } from "../api/client";
 
-export default function CostCoveragePage() {
+export default function CostCoveragePage({ selectedMember, onAddCostPlan, onNavigateTab }) {
   const [hospitals, setHospitals] = useState([]);
   const [rules, setRules] = useState([]);
+  const [savedNotice, setSavedNotice] = useState(false);
 
   // Cost estimator state
   const [treatmentName, setTreatmentName] = useState("Total Knee Replacement (Unilateral)");
@@ -127,41 +128,49 @@ export default function CostCoveragePage() {
         </div>
 
         <form onSubmit={handleEstimateBoth}>
-          <div className="form-grid">
-            <label className="field" style={{ gridColumn: "1 / -1" }}>
+          <div className="form-grid-2">
+            <label className="field span-all" htmlFor="cost-treatment">
               Treatment / Procedure Name
               <input
+                id="cost-treatment"
+                name="treatment_name"
                 type="text"
                 value={treatmentName}
                 onChange={(e) => setTreatmentName(e.target.value)}
                 required
               />
             </label>
-            <label className="field">
+            <label className="field" htmlFor="cost-type">
               Treatment Type
               <select
+                id="cost-type"
+                name="treatment_type"
                 value={treatmentType}
                 onChange={(e) => setTreatmentType(e.target.value)}
               >
-                <option value="surgery">surgery</option>
-                <option value="ipd">ipd</option>
-                <option value="opd">opd</option>
-                <option value="consultation">consultation</option>
-                <option value="day_care">day_care</option>
-                <option value="diagnostic">diagnostic</option>
+                <option value="surgery">Surgery</option>
+                <option value="ipd">IPD (Inpatient)</option>
+                <option value="opd">OPD (Outpatient)</option>
+                <option value="consultation">Consultation</option>
+                <option value="day_care">Day Care</option>
+                <option value="diagnostic">Diagnostic</option>
               </select>
             </label>
-            <label className="field">
+            <label className="field" htmlFor="cost-specialty">
               Specialty
               <input
+                id="cost-specialty"
+                name="specialty"
                 type="text"
                 value={specialty}
                 onChange={(e) => setSpecialty(e.target.value)}
               />
             </label>
-            <label className="field">
+            <label className="field span-all" htmlFor="cost-hospital">
               Specific Hospital
               <select
+                id="cost-hospital"
+                name="hospital_id"
                 value={hospitalId}
                 onChange={(e) => setHospitalId(e.target.value)}
               >
@@ -173,37 +182,43 @@ export default function CostCoveragePage() {
                 ))}
               </select>
             </label>
-            <label className="field">
+            <label className="field" htmlFor="cost-hcat">
               Hospital Category
               <select
+                id="cost-hcat"
+                name="hospital_category"
                 value={hospitalCategory}
                 onChange={(e) => setHospitalCategory(e.target.value)}
               >
-                <option value="govt">govt</option>
-                <option value="trust">trust</option>
-                <option value="private">private</option>
-                <option value="corporate">corporate</option>
+                <option value="govt">Government</option>
+                <option value="trust">Trust</option>
+                <option value="private">Private</option>
+                <option value="corporate">Corporate</option>
               </select>
             </label>
-            <label className="field">
+            <label className="field" htmlFor="cost-room">
               Room Category
               <select
+                id="cost-room"
+                name="room_category"
                 value={roomCategory}
                 onChange={(e) => setRoomCategory(e.target.value)}
               >
-                <option value="general_ward">general_ward</option>
-                <option value="semi_private">semi_private</option>
-                <option value="private">private</option>
-                <option value="opd">opd</option>
+                <option value="general_ward">General Ward</option>
+                <option value="semi_private">Semi-Private</option>
+                <option value="private">Private</option>
+                <option value="opd">OPD</option>
               </select>
             </label>
-            <label className="check-row">
+            <label className="check-row span-all" htmlFor="cost-addons">
               <input
+                id="cost-addons"
+                name="include_addons"
                 type="checkbox"
                 checked={includeAddons}
                 onChange={(e) => setIncludeAddons(e.target.checked)}
               />
-              Include Diagnostics, Meds &amp; Follow-up
+              <span>Include Diagnostics, Medicines &amp; Follow-up</span>
             </label>
           </div>
 
@@ -223,7 +238,7 @@ export default function CostCoveragePage() {
             </h3>
             {ruleCostResult.estimate_status === "estimate_available" ? (
               <>
-                <div className="stat-row">
+                <div className="stat-row-3">
                   <div className="stat-box">
                     <div className="label">Low</div>
                     <div className="value">{formatInr(ruleCostResult.low_inr)}</div>
@@ -237,11 +252,17 @@ export default function CostCoveragePage() {
                     <div className="value">{formatInr(ruleCostResult.high_inr)}</div>
                   </div>
                 </div>
-                <p className="muted">
-                  Matched <strong>{ruleCostResult.matched_context?.treatment_name}</strong>{" "}
-                  ({ruleCostResult.matched_context?.match_type}, confidence:{" "}
-                  <span className="badge">{ruleCostResult.confidence_level}</span>)
-                </p>
+                <div className="inline-meta muted">
+                  <span>
+                    Matched <strong>{ruleCostResult.matched_context?.treatment_name}</strong>
+                  </span>
+                  <span className="badge">
+                    {humanizeLabel(ruleCostResult.matched_context?.match_type)}
+                  </span>
+                  <span className="badge badge-info">
+                    Confidence: {humanizeLabel(ruleCostResult.confidence_level)}
+                  </span>
+                </div>
               </>
             ) : (
               <div className="alert alert-warn">
@@ -252,14 +273,14 @@ export default function CostCoveragePage() {
         )}
 
         {mlCostResult && (
-          <div style={{ marginTop: 14 }}>
+          <div style={{ marginTop: 16 }}>
             <h3 style={{ fontSize: "0.94rem", marginBottom: 6 }}>
               2. ML Itemized Cost Prediction (Gross Pre-Insurance)
             </h3>
-            <div className="stat-row">
+            <div className="stat-row-2">
               <div className="stat-box">
                 <div className="label">ML Range</div>
-                <div className="value">
+                <div className="value nowrap">
                   {formatInr(mlCostResult.low_inr)} – {formatInr(mlCostResult.high_inr)}
                 </div>
               </div>
@@ -272,12 +293,46 @@ export default function CostCoveragePage() {
               <div className="table-wrap">
                 <table>
                   <tbody>
-                    <tr><td>Base Treatment</td><td><strong>{formatInr(mlCostResult.breakdown.base_treatment_inr)}</strong></td></tr>
-                    <tr><td>Diagnostics</td><td><strong>{formatInr(mlCostResult.breakdown.diagnostics_inr)}</strong></td></tr>
-                    <tr><td>Medicines</td><td><strong>{formatInr(mlCostResult.breakdown.medicines_inr)}</strong></td></tr>
-                    <tr><td>Follow-up</td><td><strong>{formatInr(mlCostResult.breakdown.followup_inr)}</strong></td></tr>
+                    <tr><td>Base Treatment</td><td className="nowrap"><strong>{formatInr(mlCostResult.breakdown.base_treatment_inr)}</strong></td></tr>
+                    <tr><td>Diagnostics</td><td className="nowrap"><strong>{formatInr(mlCostResult.breakdown.diagnostics_inr)}</strong></td></tr>
+                    <tr><td>Medicines</td><td className="nowrap"><strong>{formatInr(mlCostResult.breakdown.medicines_inr)}</strong></td></tr>
+                    <tr><td>Follow-up</td><td className="nowrap"><strong>{formatInr(mlCostResult.breakdown.followup_inr)}</strong></td></tr>
                   </tbody>
                 </table>
+              </div>
+            )}
+            {selectedMember && (
+              <div className="actions">
+                <button
+                  type="button"
+                  className="btn btn-primary btn-sm"
+                  onClick={() => {
+                    const matchedHosp = hospitals.find((h) => h.hospital_id === hospitalId);
+                    onAddCostPlan({
+                      hospitalId: hospitalId || null,
+                      hospitalName: matchedHosp?.name || `${humanizeLabel(hospitalCategory)} benchmark`,
+                      treatmentName: treatmentName.trim(),
+                      specialty: specialty.trim() || "General Medicine",
+                      roomCategory,
+                      baseCostInr: mlCostResult.breakdown?.base_treatment_inr || mlCostResult.expected_inr || 0,
+                      diagnosticsCostInr: mlCostResult.breakdown?.diagnostics_inr || 0,
+                      medicinesCostInr: mlCostResult.breakdown?.medicines_inr || 0,
+                      followupCostInr: mlCostResult.breakdown?.followup_inr || 0,
+                      savingsInr: 0,
+                    });
+                    setSavedNotice(true);
+                    setTimeout(() => setSavedNotice(false), 2500);
+                  }}
+                >
+                  {savedNotice ? "✓ Saved to Plan" : `+ Save to ${selectedMember.name.split(" ")[0]}'s Plan`}
+                </button>
+                <button
+                  type="button"
+                  className="btn btn-secondary btn-sm"
+                  onClick={() => onNavigateTab("plans")}
+                >
+                  Open Family &amp; Plans →
+                </button>
               </div>
             )}
             <p className="disclaimer">{mlCostResult.disclaimer}</p>
@@ -297,14 +352,19 @@ export default function CostCoveragePage() {
         </div>
 
         <form onSubmit={handleCoverageCheck}>
-          <div className="form-grid">
-            <label className="field">
+          <div className="form-grid-2">
+            <label className="field span-all" htmlFor="cov-plan">
               Plan / Scheme
-              <select value={planId} onChange={(e) => setPlanId(e.target.value)}>
+              <select
+                id="cov-plan"
+                name="plan_id"
+                value={planId}
+                onChange={(e) => setPlanId(e.target.value)}
+              >
                 {rules.length > 0 ? (
                   rules.map((r) => (
                     <option key={r.plan_id} value={r.plan_id}>
-                      {r.plan_name} ({r.plan_id})
+                      {r.plan_name}
                     </option>
                   ))
                 ) : (
@@ -319,36 +379,47 @@ export default function CostCoveragePage() {
                 )}
               </select>
             </label>
-            <label className="field">
+            <label className="field" htmlFor="cov-type">
               Treatment Type
-              <select value={covType} onChange={(e) => setCovType(e.target.value)}>
-                <option value="ipd">ipd (Inpatient)</option>
-                <option value="surgery">surgery</option>
-                <option value="opd">opd (Outpatient)</option>
-                <option value="day_care">day_care</option>
-                <option value="diagnostic">diagnostic</option>
+              <select
+                id="cov-type"
+                name="cov_type"
+                value={covType}
+                onChange={(e) => setCovType(e.target.value)}
+              >
+                <option value="ipd">IPD (Inpatient)</option>
+                <option value="surgery">Surgery</option>
+                <option value="opd">OPD (Outpatient)</option>
+                <option value="day_care">Day Care</option>
+                <option value="diagnostic">Diagnostic</option>
               </select>
             </label>
-            <label className="field">
+            <label className="field" htmlFor="cov-category">
               Specialty / Category
               <input
+                id="cov-category"
+                name="treatment_category"
                 type="text"
                 value={covCategory}
                 onChange={(e) => setCovCategory(e.target.value)}
-                placeholder="e.g. cardiology, dermatology, psychiatry"
+                placeholder="e.g. cardiology, dermatology"
               />
             </label>
-            <label className="field">
+            <label className="field span-all" htmlFor="cov-treatment">
               Treatment Name
               <input
+                id="cov-treatment"
+                name="cov_treatment"
                 type="text"
                 value={covTreatment}
                 onChange={(e) => setCovTreatment(e.target.value)}
               />
             </label>
-            <label className="field">
+            <label className="field span-all" htmlFor="cov-hospital">
               Hospital
               <select
+                id="cov-hospital"
+                name="cov_hospital_id"
                 value={covHospitalId}
                 onChange={(e) => setCovHospitalId(e.target.value)}
               >
@@ -360,23 +431,27 @@ export default function CostCoveragePage() {
                 ))}
               </select>
             </label>
-            <label className="field">
+            <label className="field" htmlFor="cov-room">
               Requested Room
-              <select value={covRoom} onChange={(e) => setCovRoom(e.target.value)}>
+              <select
+                id="cov-room"
+                name="requested_room_category"
+                value={covRoom}
+                onChange={(e) => setCovRoom(e.target.value)}
+              >
                 <option value="">Not specified</option>
-                <option value="general_ward">general_ward</option>
-                <option value="semi_private">semi_private</option>
-                <option value="private">private</option>
-                <option value="deluxe">deluxe</option>
-                <option value="suite">suite</option>
+                <option value="general_ward">General Ward</option>
+                <option value="semi_private">Semi-Private</option>
+                <option value="private">Private</option>
+                <option value="deluxe">Deluxe</option>
+                <option value="suite">Suite</option>
               </select>
             </label>
-          </div>
-
-          <div className="actions">
-            <button type="submit" className="btn btn-primary" disabled={covLoading}>
-              {covLoading ? "Checking..." : "Check Coverage"}
-            </button>
+            <div className="actions actions-end">
+              <button type="submit" className="btn btn-primary" disabled={covLoading} style={{ width: "100%" }}>
+                {covLoading ? "Checking..." : "Check Coverage"}
+              </button>
+            </div>
           </div>
         </form>
 
@@ -393,8 +468,8 @@ export default function CostCoveragePage() {
                   : "alert-warn"
               }`}
             >
-              <strong>Status: {covResult.coverage_status.replace(/_/g, " ").toUpperCase()}</strong>
-              <div style={{ marginTop: 4 }}>{covResult.reason}</div>
+              <strong>Status: {humanizeLabel(covResult.coverage_status)}</strong>
+              <div style={{ marginTop: 4 }}>{humanizeReasonText(covResult.reason)}</div>
             </div>
 
             {Array.isArray(covResult.exclusions_or_conditions) &&
@@ -405,7 +480,7 @@ export default function CostCoveragePage() {
                   </h3>
                   <ul style={{ margin: 0, paddingLeft: 18, fontSize: "0.86rem" }}>
                     {covResult.exclusions_or_conditions.map((item, i) => (
-                      <li key={i}>{item}</li>
+                      <li key={i}>{humanizeReasonText(item)}</li>
                     ))}
                   </ul>
                 </div>

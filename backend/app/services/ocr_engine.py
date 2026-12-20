@@ -7,7 +7,9 @@ from dataclasses import dataclass, field
 from pathlib import Path
 from typing import Any
 
-from app.config import get_settings
+from fastapi import Depends
+
+from app.config import Settings, get_settings
 from app.exceptions import ServiceUnavailableError
 
 
@@ -103,9 +105,8 @@ class RapidOCREngine(OCREngine):
         )
 
 
-def get_ocr_engine() -> OCREngine:
+def get_ocr_engine(settings: Settings = Depends(get_settings)) -> OCREngine:
     """FastAPI dependency returning the configured OCR engine adapter."""
-    settings = get_settings()
     if settings.ocr_backend == "rapidocr":
         return RapidOCREngine()
     raise ServiceUnavailableError(
