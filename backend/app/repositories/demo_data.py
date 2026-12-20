@@ -14,8 +14,8 @@ from __future__ import annotations
 
 from app.schemas.facility import DiagnosticLab, Doctor, Hospital, LabTestPrice
 
-# NOTE: Coordinates are synthetic demo points spread around a generic central-India
-# reference area for exercising Haversine filtering when callers pass lat/lng.
+# NOTE: Coordinates are synthetic demo points spread around Bhopal, Madhya Pradesh
+# for exercising Haversine filtering when callers pass lat/lng.
 # The API NEVER uses these coordinates as defaults when query lat/lng are omitted.
 
 DEMO_HOSPITALS: tuple[Hospital, ...] = (
@@ -24,8 +24,8 @@ DEMO_HOSPITALS: tuple[Hospital, ...] = (
         name="Demo Central Multispecialty Hospital (Synthetic)",
         category="corporate",
         address="100 Demo Ring Road, Sector A (Synthetic Address)",
-        latitude=22.7244,
-        longitude=75.8839,
+        latitude=23.2338,
+        longitude=77.4195,
         phone="+91-0000-000001",
         specialties=["Cardiology", "Orthopedics", "Pediatrics", "General Medicine"],
         facilities=["ICU", "MRI", "CT Scan", "Cath Lab", "24x7 Lab", "Pharmacy"],
@@ -44,8 +44,8 @@ DEMO_HOSPITALS: tuple[Hospital, ...] = (
         name="Demo Seva Trust Hospital (Synthetic)",
         category="trust",
         address="24 Demo Heritage Lane, Sector B (Synthetic Address)",
-        latitude=22.7052,
-        longitude=75.8456,
+        latitude=23.2146,
+        longitude=77.3812,
         phone="+91-0000-000002",
         specialties=["Cardiology", "General Medicine", "Gynecology"],
         facilities=["ICU", "X-Ray", "Pharmacy", "Blood Bank"],
@@ -64,8 +64,8 @@ DEMO_HOSPITALS: tuple[Hospital, ...] = (
         name="Demo Westside Care Clinic (Synthetic)",
         category="private",
         address="88 Demo West Park Avenue, Sector C (Synthetic Address)",
-        latitude=22.7533,
-        longitude=75.8937,
+        latitude=23.2627,
+        longitude=77.4293,
         phone="+91-0000-000003",
         specialties=["Neurology", "Orthopedics", "Dermatology"],
         facilities=["MRI", "Physiotherapy", "Pharmacy"],
@@ -84,8 +84,8 @@ DEMO_HOSPITALS: tuple[Hospital, ...] = (
         name="Demo District General Hospital (Synthetic)",
         category="govt",
         address="12 Demo Civic Square, Sector D (Synthetic Address)",
-        latitude=22.6815,
-        longitude=75.8577,
+        latitude=23.1909,
+        longitude=77.3933,
         phone="+91-0000-000004",
         specialties=["General Medicine", "Pediatrics", "Orthopedics", "Emergency Medicine"],
         facilities=["ICU", "X-Ray", "Blood Bank", "24x7 Lab"],
@@ -215,8 +215,8 @@ DEMO_LABS: tuple[DiagnosticLab, ...] = (
         name="Demo Precision Diagnostics (Synthetic)",
         lab_type="full_service",
         address="45 Demo Science Park, Sector A (Synthetic Address)",
-        latitude=22.7212,
-        longitude=75.8762,
+        latitude=23.2306,
+        longitude=77.4118,
         phone="+91-0000-100001",
         home_collection=True,
         nabl_accredited=True,
@@ -231,8 +231,8 @@ DEMO_LABS: tuple[DiagnosticLab, ...] = (
         name="Demo Neighborhood Pathology Lab (Synthetic)",
         lab_type="pathology",
         address="19 Demo Market Street, Sector B (Synthetic Address)",
-        latitude=22.7098,
-        longitude=75.8520,
+        latitude=23.2192,
+        longitude=77.3876,
         phone="+91-0000-100002",
         home_collection=True,
         nabl_accredited=False,
@@ -247,8 +247,8 @@ DEMO_LABS: tuple[DiagnosticLab, ...] = (
         name="Demo Metro Imaging Center (Synthetic)",
         lab_type="imaging",
         address="77 Demo Health Plaza, Sector C (Synthetic Address)",
-        latitude=22.7485,
-        longitude=75.8891,
+        latitude=23.2579,
+        longitude=77.4247,
         phone="+91-0000-100003",
         home_collection=False,
         nabl_accredited=True,

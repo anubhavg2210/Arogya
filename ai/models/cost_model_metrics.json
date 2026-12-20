@@ -1,16 +1,23 @@
 {
-  "selected_model": "RandomForestRegressor",
+  "selected_model": "ExtraTreesRegressor",
   "selected_metrics": {
-    "total_mae_inr": 6186.22,
-    "total_rmse_inr": 19833.31,
-    "total_r2": 0.908,
-    "total_mape_percent": 19.4,
+    "total_mae_inr": 4906.6,
+    "total_rmse_inr": 13623.43,
+    "total_r2": 0.9566,
+    "total_mape_percent": 19.81,
     "component_mae_inr": {
-      "base_treatment_cost_inr": 5049.66,
-      "diagnostics_cost_inr": 787.98,
-      "medicines_cost_inr": 578.23,
-      "followup_cost_inr": 76.51
+      "base_treatment_cost_inr": 3880.85,
+      "diagnostics_cost_inr": 906.28,
+      "medicines_cost_inr": 542.77,
+      "followup_cost_inr": 75.39
     }
+  },
+  "cross_validation_5fold": {
+    "folds": 5,
+    "r2_mean": 0.9394,
+    "r2_std": 0.013,
+    "mae_mean_inr": 5977.5,
+    "mape_mean_percent": 20.36
   },
   "all_models_comparison": {
     "RandomForestRegressor": {
@@ -26,15 +33,15 @@
       }
     },
     "ExtraTreesRegressor": {
-      "total_mae_inr": 4908.49,
-      "total_rmse_inr": 13569.47,
-      "total_r2": 0.9569,
+      "total_mae_inr": 4906.6,
+      "total_rmse_inr": 13623.43,
+      "total_r2": 0.9566,
       "total_mape_percent": 19.81,
       "component_mae_inr": {
-        "base_treatment_cost_inr": 3888.83,
-        "diagnostics_cost_inr": 905.97,
-        "medicines_cost_inr": 541.13,
-        "followup_cost_inr": 75.55
+        "base_treatment_cost_inr": 3880.85,
+        "diagnostics_cost_inr": 906.28,
+        "medicines_cost_inr": 542.77,
+        "followup_cost_inr": 75.39
       }
     },
     "HistGradientBoosting": {
@@ -53,43 +60,43 @@
   "top_feature_importances": [
     {
       "feature": "treatment_type_surgery",
-      "importance": 0.377
+      "importance": 0.3818
     },
     {
       "feature": "hospital_category_corporate",
-      "importance": 0.196
-    },
-    {
-      "feature": "stay_days",
-      "importance": 0.157
+      "importance": 0.212
     },
     {
       "feature": "hospital_category_private",
-      "importance": 0.0867
+      "importance": 0.0918
     },
     {
-      "feature": "num_tests",
-      "importance": 0.0437
-    },
-    {
-      "feature": "room_category_icu",
-      "importance": 0.0239
+      "feature": "stay_days",
+      "importance": 0.0889
     },
     {
       "feature": "specialty_Cardiology",
-      "importance": 0.0205
+      "importance": 0.0389
     },
     {
       "feature": "specialty_Oncology",
-      "importance": 0.0177
+      "importance": 0.032
     },
     {
       "feature": "city_tier_tier_1",
-      "importance": 0.0157
+      "importance": 0.0281
     },
     {
-      "feature": "treatment_type_day_care",
-      "importance": 0.0072
+      "feature": "room_category_icu",
+      "importance": 0.0271
+    },
+    {
+      "feature": "num_tests",
+      "importance": 0.0223
+    },
+    {
+      "feature": "room_category_private",
+      "importance": 0.0121
     }
   ],
   "train_rows": 1440,
@@ -117,5 +124,5 @@
     "Urology"
   ],
   "data_source": "synthetic_ml_cost_training_v2",
-  "trained_at": "2026-12-20T13:41:39.067893+00:00"
+  "trained_at": "2026-12-20T14:11:37.157825+00:00"
 }

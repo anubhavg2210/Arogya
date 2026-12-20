@@ -1,4 +1,4 @@
-"""FastAPI application entrypoint for ArogyaNav Backend Module 1."""
+"""FastAPI application entrypoint for ArogyaNav Backend (Modules 1-5 + AI/ML Track)."""
 
 from __future__ import annotations
 
@@ -27,35 +27,85 @@ from app.routers import (
     symptoms,
 )
 
+logger = logging.getLogger("arogyanav")
+
+
+def _probe_optional_database() -> bool:
+    """Best-effort liveness check when DATABASE_URL is configured (never logs secrets)."""
+    db_url = (os.getenv("DATABASE_URL") or "").strip()
+    if not db_url:
+        return False
+    try:
+        from sqlalchemy import text
+
+        from app.db import engine
+
+        with engine.connect() as conn:
+            conn.execute(text("SELECT 1"))
+        logger.info("Optional PostgreSQL/Supabase connection verified.")
+        return True
+    except Exception as exc:
+        logger.warning("Optional database check failed (%s); continuing with %s.", type(exc).__name__, "demo/local repos")
+        return False
+
 
 def create_app(settings: Settings | None = None) -> FastAPI:
     """Create and configure the FastAPI application instance."""
     cfg = settings or get_settings()
 
+    @asynccontextmanager
+    async def lifespan(app_instance: FastAPI):
+        app_instance.state.ai_prewarmed = False
+        app_instance.state.db_connected = False
+
+        if cfg.prewarm_ai:
+            try:
+                from ai import cost_predictor, ocr_pipeline
+
+                cost_predictor._load_bundle()
+                ocr_pipeline._get_rapidocr()
+                app_instance.state.ai_prewarmed = True
+                logger.info("AI/ML assets pre-warmed (cost model + RapidOCR).")
+            except Exception as exc:
+                logger.warning("AI/ML pre-warm skipped (%s).", type(exc).__name__)
+
+        if cfg.app_env != "test":
+            app_instance.state.db_connected = _probe_optional_database()
+
+        yield
+
     application = FastAPI(
         title=cfg.app_name,
         version=cfg.app_version,
+        lifespan=lifespan,
         description=(
-            "Backend Modules 1-4 for ArogyaNav: Facility Discovery, Cost Estimation "
-            "& Coverage Rules, OCR Scanning / Medicine Matching / Jan Aushadhi Stores, "
-            "and Google-authenticated Family Profiles, Healthcare Plans, and Reminders.\n\n"
+            "ArogyaNav Backend (HackXCraft — Bhopal, MP) — Modules 1-5 + AI/ML Track:\n"
+            "- **Modules 1-3:** Facility Discovery & Comparison, Cost Estimation & "
+            "Deterministic Coverage Rules, Local OCR & Jan Aushadhi Store Discovery.\n"
+            "- **Modules 4-5:** Google-authenticated Family Profiles, Healthcare Plans, "
+            "Reminders, Safe Admin APIs, Emergency Services, and Deterministic Symptom Routing.\n"
+            "- **AI/ML Track (`/api/ai/*`, `/api/chat`):** Multi-target ExtraTrees ML Cost "
+            "Estimator, Fuzzy EN/HI/Hinglish Symptom Router, Local RapidOCR (+ opt-in "
+            "Gemini/OpenRouter Vision), Report Summarizer, Myth & Bill Overcharge Guard, "
+            "and Multilingual Chatbot Orchestrator (`Groq` -> `OpenRouter` -> offline fallback).\n\n"
             "**Important notices:**\n"
-            "- Currently backed by clearly labeled **synthetic demo** / local in-memory "
-            "repositories (`source='synthetic_demo'`, `data_status='synthetic'`). No external "
-            "database, live provider feed, live stock check, ABDM API, or insurer API is connected.\n"
-            "- Distances are approximate **straight-line Haversine** distances, "
-            "not driving distances, and are included only when valid `lat` and `lng` "
-            "are supplied.\n"
+            "- Demo/CSV datasets are clearly labeled (`source='synthetic_demo'` or "
+            "`'curated_public'`). Live insurer, PM-JAY, ABDM, and dispatch APIs are not connected.\n"
+            "- Optional Supabase PostgreSQL is configured via `DATABASE_URL` in `backend/.env` "
+            "(readiness probed on startup when set).\n"
+            "- Distances are approximate **straight-line Haversine** distances (not driving "
+            "distances) and are included only when valid `lat` and `lng` are supplied.\n"
             "- Unknown prices and attributes remain `null` and are never guessed or "
             "derived from PM-JAY/CGHS package rates.\n"
             "- `abdm_enabled` is only a stored facility field unless externally "
             "verified; it does not prove live record-sharing integration.\n"
             "- ABHA is a health identity/record-sharing ID, NOT health insurance.\n"
-            "- OCR output and medicine matches are unconfirmed candidates only. Confirm "
-            "any medicine change with the prescribing doctor or pharmacist.\n"
-            "- Module 4 endpoints require `Authorization: Bearer <Google ID token>` and "
-            "return HTTP 503 if `GOOGLE_CLIENT_ID` is not configured. In-memory user data "
-            "is local demo-only and blocked when `APP_ENV=production`."
+            "- OCR output, medicine matches, and chatbot guidance are unconfirmed candidates "
+            "only — NOT medical diagnoses or substitution advice. Confirm changes with a "
+            "qualified doctor or pharmacist.\n"
+            "- Module 4/Admin endpoints require `Authorization: Bearer <Google ID token>` and "
+            "return HTTP 503 if `GOOGLE_CLIENT_ID` (or admin allowlist) is not configured. "
+            "In-memory user data is local demo-only and blocked when `APP_ENV=production`."
         ),
         docs_url="/docs",
         redoc_url="/redoc",

@@ -22,7 +22,7 @@ import pandas as pd
 from sklearn.compose import ColumnTransformer
 from sklearn.ensemble import ExtraTreesRegressor, HistGradientBoostingRegressor, RandomForestRegressor
 from sklearn.metrics import mean_absolute_error, mean_squared_error, r2_score
-from sklearn.model_selection import train_test_split
+from sklearn.model_selection import KFold, train_test_split
 from sklearn.multioutput import MultiOutputRegressor
 from sklearn.pipeline import Pipeline
 from sklearn.preprocessing import OneHotEncoder
@@ -111,7 +111,7 @@ def train() -> dict:
             n_jobs=-1,
         ),
         "ExtraTreesRegressor": ExtraTreesRegressor(
-            n_estimators=200,
+            n_estimators=160,
             random_state=42,
             n_jobs=-1,
         ),
@@ -137,11 +137,38 @@ def train() -> dict:
             f"MAPE={metrics['total_mape_percent']}%"
         )
 
-    # Pick lowest total_mape_percent (balanced across Rs.200 OPD and Rs.5L surgery!)
-    best_name = min(results, key=lambda k: results[k]["total_mape_percent"])
+    # Pick highest holdout R2 among strong models (minimizes large surgery errors while keeping MAPE ~20%)
+    best_name = max(results, key=lambda k: (results[k]["total_r2"], -results[k]["total_mape_percent"]))
     best_pipe = fitted[best_name]
     best_metrics = results[best_name]
     importances = _extract_feature_importances(best_pipe, best_name)
+
+    # 5-fold cross-validation on selected model family for honest generalization reporting
+    kf = KFold(n_splits=5, shuffle=True, random_state=42)
+    cv_r2s, cv_maes, cv_mapes = [], [], []
+    for tr_idx, te_idx in kf.split(X):
+        cv_est = (
+            ExtraTreesRegressor(n_estimators=160, random_state=42, n_jobs=-1)
+            if best_name == "ExtraTreesRegressor"
+            else RandomForestRegressor(n_estimators=200, random_state=42, n_jobs=-1)
+        )
+        cv_pipe = Pipeline([("preprocessor", _make_preprocessor()), ("regressor", cv_est)])
+        cv_pipe.fit(X.iloc[tr_idx], y[tr_idx])
+        m_fold = _evaluate_predictions(y[te_idx], cv_pipe.predict(X.iloc[te_idx]))
+        cv_r2s.append(m_fold["total_r2"])
+        cv_maes.append(m_fold["total_mae_inr"])
+        cv_mapes.append(m_fold["total_mape_percent"])
+    cv_summary = {
+        "folds": 5,
+        "r2_mean": round(float(np.mean(cv_r2s)), 4),
+        "r2_std": round(float(np.std(cv_r2s)), 4),
+        "mae_mean_inr": round(float(np.mean(cv_maes)), 2),
+        "mape_mean_percent": round(float(np.mean(cv_mapes)), 2),
+    }
+    print(
+        f"\n[5-fold CV - {best_name}] R2={cv_summary['r2_mean']} +/- {cv_summary['r2_std']} | "
+        f"MAE=Rs.{cv_summary['mae_mean_inr']} | MAPE={cv_summary['mape_mean_percent']}%"
+    )
 
     MODELS_DIR.mkdir(parents=True, exist_ok=True)
     bundle = {
@@ -162,6 +189,7 @@ def train() -> dict:
     report = {
         "selected_model": best_name,
         "selected_metrics": best_metrics,
+        "cross_validation_5fold": cv_summary,
         "all_models_comparison": results,
         "top_feature_importances": importances,
         "train_rows": int(len(X_train)),

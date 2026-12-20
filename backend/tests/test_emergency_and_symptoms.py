@@ -47,7 +47,7 @@ def test_ambulances_without_and_with_coords(client: TestClient) -> None:
 
     with_coords = client.get(
         "/api/emergency/ambulances",
-        params={"lat": 22.7230, "lng": 75.8820, "limit": 2},
+        params={"lat": 23.2324, "lng": 77.4176, "limit": 2},
     )
     assert with_coords.status_code == 200
     wc_body = with_coords.json()
@@ -58,7 +58,7 @@ def test_ambulances_without_and_with_coords(client: TestClient) -> None:
 
 
 def test_emergency_hospitals_reuses_module_1(client: TestClient) -> None:
-    resp = client.get("/api/emergency/hospitals", params={"lat": 22.7244, "lng": 75.8839})
+    resp = client.get("/api/emergency/hospitals", params={"lat": 23.2338, "lng": 77.4195})
     assert resp.status_code == 200
     body = resp.json()
     assert body["meta"]["count"] == 3

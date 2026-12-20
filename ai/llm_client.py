@@ -60,12 +60,12 @@ class LLMClient:
         timeout_sec: float = 20.0,
     ) -> None:
         self.groq_api_key = (groq_api_key if groq_api_key is not None else os.getenv("GROQ_API_KEY", "")).strip() or None
-        self.groq_model = (groq_model or os.getenv("GROQ_MODEL", "llama-3.3-70b-versatile")).strip()
+        self.groq_model = (groq_model or os.getenv("GROQ_MODEL", "openai/gpt-oss-120b")).strip()
         self.openrouter_api_key = (
             openrouter_api_key if openrouter_api_key is not None else os.getenv("OPENROUTER_API_KEY", "")
         ).strip() or None
         self.openrouter_model = (
-            openrouter_model or os.getenv("OPENROUTER_MODEL", "meta-llama/llama-3.3-70b-instruct:free")
+            openrouter_model or os.getenv("OPENROUTER_MODEL", "google/gemma-4-31b-it:free")
         ).strip()
         self.openrouter_vision_model = (
             openrouter_vision_model or os.getenv("OPENROUTER_VISION_MODEL", "google/gemini-2.0-flash-001")

@@ -54,8 +54,8 @@ def test_labs_nearby_filters_and_distance_sorting(client: TestClient) -> None:
     resp = client.get(
         "/api/labs/nearby",
         params={
-            "lat": 22.7212,
-            "lng": 75.8762,
+            "lat": 23.2306,
+            "lng": 77.4118,
             "test_name": "cbc",
             "home_collection": "true",
         },

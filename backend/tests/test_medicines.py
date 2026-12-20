@@ -97,7 +97,7 @@ def test_jan_aushadhi_stores_without_coords_omits_distance(client: TestClient) -
 def test_jan_aushadhi_stores_with_coords_and_max_distance(client: TestClient) -> None:
     resp = client.get(
         "/api/medicines/jan-aushadhi/stores",
-        params={"lat": 22.7225, "lng": 75.8810, "max_distance_km": 4.0},
+        params={"lat": 23.2319, "lng": 77.4166, "max_distance_km": 4.0},
     )
     assert resp.status_code == 200
     body = resp.json()
@@ -110,7 +110,7 @@ def test_jan_aushadhi_stores_with_coords_and_max_distance(client: TestClient) ->
 
 
 def test_jan_aushadhi_partial_coords_rejected(client: TestClient) -> None:
-    resp = client.get("/api/medicines/jan-aushadhi/stores", params={"lat": 22.7})
+    resp = client.get("/api/medicines/jan-aushadhi/stores", params={"lat": 23.2})
     assert resp.status_code == 422
     assert resp.json()["error"]["code"] == "invalid_location_params"
 

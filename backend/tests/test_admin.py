@@ -107,8 +107,8 @@ def test_admin_create_and_update_hospital_with_demo_provenance() -> None:
             "name": "Demo Admin Created Hospital (Synthetic)",
             "category": "corporate",
             "phone": "+91-0000-999999",
-            "latitude": 22.73,
-            "longitude": 75.87,
+            "latitude": 23.24,
+            "longitude": 77.41,
             "emergency_available": True,
             "source": "provider_supplied",
             "data_status": "verified",  # Downgraded to synthetic in demo mode
