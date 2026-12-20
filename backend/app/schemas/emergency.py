@@ -23,6 +23,7 @@ class Ambulance(ProvenanceMixin):
 
     ambulance_id: str
     service_name: str
+    driver_or_desk_name: str | None = None
     phone: str | None = None
     vehicle_type: str | None = None
     service_area: str | None = None

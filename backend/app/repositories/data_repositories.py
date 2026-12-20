@@ -17,12 +17,25 @@ from app.schemas.cost import TreatmentCostRecord
 from app.schemas.coverage import InsuranceRule
 from app.schemas.emergency import Ambulance, BloodBank
 from app.schemas.facility import DiagnosticLab, Doctor, Hospital, LabTestPrice
+from app.schemas.family_plans import BloodGroup
 from app.schemas.records import JanAushadhiStore, Medicine
 
 _REPO_ROOT = Path(__file__).resolve().parents[3]
 _DATA_DIR = _REPO_ROOT / "data"
 _DEFAULT_SYMPTOM_RULES_PATH = (
     Path(__file__).resolve().parent.parent / "data" / "symptom_routing.json"
+)
+_DAY_ORDER: tuple[str, ...] = ("Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun")
+_DAY_LOOKUP: dict[str, int] = {d.lower(): i for i, d in enumerate(_DAY_ORDER)}
+_BLOOD_GROUP_COLUMNS: tuple[tuple[BloodGroup, str], ...] = (
+    ("A+", "stock_a_pos"),
+    ("A-", "stock_a_neg"),
+    ("B+", "stock_b_pos"),
+    ("B-", "stock_b_neg"),
+    ("AB+", "stock_ab_pos"),
+    ("AB-", "stock_ab_neg"),
+    ("O+", "stock_o_pos"),
+    ("O-", "stock_o_neg"),
 )
 
 
@@ -35,6 +48,34 @@ def _parse_pg_array(raw: str | None) -> list[str]:
     if text.startswith("{") and text.endswith("}"):
         text = text[1:-1]
     return [item.strip().strip('"') for item in text.split(",") if item.strip().strip('"')]
+
+
+def _parse_availability_days(raw: str | None) -> list[str]:
+    if not raw:
+        return []
+    text = raw.strip()
+    if not text:
+        return []
+    if text.startswith("{") and text.endswith("}"):
+        return _parse_pg_array(text)
+    days: list[str] = []
+    for part in text.split(","):
+        token = part.strip()
+        if not token:
+            continue
+        if "-" in token:
+            start_s, end_s = (s.strip().lower()[:3] for s in token.split("-", 1))
+            if start_s in _DAY_LOOKUP and end_s in _DAY_LOOKUP:
+                start_i = _DAY_LOOKUP[start_s]
+                end_i = _DAY_LOOKUP[end_s]
+                if start_i <= end_i:
+                    days.extend(_DAY_ORDER[start_i : end_i + 1])
+                else:
+                    days.extend(_DAY_ORDER[start_i:])
+                    days.extend(_DAY_ORDER[: end_i + 1])
+                continue
+        days.append(token)
+    return days
 
 
 def _opt_str(raw: str | None) -> str | None:
@@ -51,7 +92,7 @@ def _read_csv(filename: str) -> list[dict[str, str]]:
 
 
 class DataFacilityRepository(FacilityRepository):
-    """FacilityRepository backed by data/hospitals.csv, diagnostic_labs.csv, and lab_test_prices.csv."""
+    """FacilityRepository backed by data/hospitals.csv, doctors.csv, diagnostic_labs.csv, and lab_test_prices.csv."""
 
     def __init__(self) -> None:
         self._lock = threading.RLock()
@@ -81,6 +122,24 @@ class DataFacilityRepository(FacilityRepository):
         self._hospitals_by_id: dict[str, Hospital] = {
             h.hospital_id: h for h in self._hospitals
         }
+        self._doctors_by_hospital: dict[str, list[Doctor]] = {}
+        for r in _read_csv("doctors.csv"):
+            doctor = Doctor(
+                doctor_id=r["doctor_id"].strip(),
+                hospital_id=r["hospital_id"].strip(),
+                name=r["name"].strip(),
+                specialty=r["specialty"].strip(),
+                qualification=_opt_str(r.get("qualification")),
+                experience_years=_opt_str(r.get("experience_years")),  # type: ignore[arg-type]
+                consultation_fee_inr=_opt_str(r.get("consultation_fee_inr")),  # type: ignore[arg-type]
+                languages=_parse_pg_array(r.get("languages")),
+                availability_days=_parse_availability_days(r.get("availability_days")),
+                timing_slot=_opt_str(r.get("timing_slot")),
+                source="curated_public",
+                data_status="unverified",
+                last_verified=None,
+            )
+            self._doctors_by_hospital.setdefault(doctor.hospital_id, []).append(doctor)
         self._labs: list[DiagnosticLab] = [
             DiagnosticLab(
                 lab_id=r["lab_id"].strip(),
@@ -134,12 +193,21 @@ class DataFacilityRepository(FacilityRepository):
         ]
 
     def list_doctors_for_hospital(self, hospital_id: str) -> list[Doctor]:
-        return []
+        return [
+            d.model_copy(deep=True)
+            for d in self._doctors_by_hospital.get(hospital_id, [])
+        ]
 
     def list_doctors_for_hospitals(
         self, hospital_ids: list[str]
     ) -> dict[str, list[Doctor]]:
-        return {hid: [] for hid in hospital_ids}
+        return {
+            hid: self.list_doctors_for_hospital(hid)
+            for hid in hospital_ids
+        }
+
+    def count_doctors(self) -> int:
+        return sum(len(docs) for docs in self._doctors_by_hospital.values())
 
     def list_labs(self) -> list[DiagnosticLab]:
         return [lab.model_copy(deep=True) for lab in self._labs]
@@ -304,14 +372,10 @@ class DataEmergencySymptomRepository(EmergencySymptomRepository):
                 phone=_opt_str(r.get("phone")),
                 is_govt=_opt_str(r.get("is_govt")),  # type: ignore[arg-type]
                 open_24x7=_opt_str(r.get("open_24x7")),  # type: ignore[arg-type]
-                stock_a_pos=_opt_str(r.get("stock_a_pos")),  # type: ignore[arg-type]
-                stock_a_neg=_opt_str(r.get("stock_a_neg")),  # type: ignore[arg-type]
-                stock_b_pos=_opt_str(r.get("stock_b_pos")),  # type: ignore[arg-type]
-                stock_b_neg=_opt_str(r.get("stock_b_neg")),  # type: ignore[arg-type]
-                stock_ab_pos=_opt_str(r.get("stock_ab_pos")),  # type: ignore[arg-type]
-                stock_ab_neg=_opt_str(r.get("stock_ab_neg")),  # type: ignore[arg-type]
-                stock_o_pos=_opt_str(r.get("stock_o_pos")),  # type: ignore[arg-type]
-                stock_o_neg=_opt_str(r.get("stock_o_neg")),  # type: ignore[arg-type]
+                stock_by_blood_group={
+                    group: _opt_str(r.get(col))
+                    for group, col in _BLOOD_GROUP_COLUMNS
+                },
                 source="curated_public",
                 data_status="unverified",
                 last_verified=None,

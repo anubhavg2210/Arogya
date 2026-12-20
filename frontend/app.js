@@ -464,7 +464,7 @@ document.getElementById("med-form").addEventListener("submit", async (e) => {
 });
 
 document.getElementById("stores-btn").addEventListener("click", async () => {
-  const res = await fetch("/api/stores/nearby?lat=23.2338&lng=77.4195");
+  const res = await fetch("/api/medicines/jan-aushadhi/stores?lat=23.2338&lng=77.4195");
   document.getElementById("med-json").textContent = JSON.stringify(await res.json(), null, 2);
 });
 
