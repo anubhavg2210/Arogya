@@ -229,6 +229,20 @@ class DataFacilityRepository(FacilityRepository):
             self._hospitals_by_id[copy_item.hospital_id] = copy_item
             return copy_item.model_copy(deep=True)
 
+    def update_hospital(
+        self, hospital_id: str, hospital: Hospital
+    ) -> Hospital | None:
+        with self._lock:
+            if hospital_id not in self._hospitals_by_id:
+                return None
+            copy_item = hospital.model_copy(deep=True)
+            self._hospitals_by_id[hospital_id] = copy_item
+            self._hospitals = [
+                copy_item if h.hospital_id == hospital_id else h
+                for h in self._hospitals
+            ]
+            return copy_item.model_copy(deep=True)
+
 
 class DataCostCoverageRepository(CostCoverageRepository):
     """CostCoverageRepository backed by data/treatment_costs.csv and data/insurance_rules.json."""

@@ -104,7 +104,7 @@ MYTH_RULES: list[dict[str, Any]] = [
 ]
 
 
-def _extract_number_near(text: str, start_idx: int, end_idx: int) -> float | None:
+def _extract_number_near(text: str, end_idx: int) -> float | None:
     """Grab the first realistic numeric value shortly after a lab marker name."""
     window = text[end_idx : end_idx + 45]
     # Remove parenthesized marker tags like (25-OH) before reading numeric value
@@ -135,7 +135,7 @@ def parse_lab_markers(ocr_text: str) -> list[dict[str, Any]]:
                 m = re.search(pat, line_low)
                 if not m:
                     continue
-                val = _extract_number_near(line, m.start(), m.end())
+                val = _extract_number_near(line, m.end())
                 if val is None:
                     continue
                 # Guard against matching age/date fragments like "2026" on Hemoglobin line

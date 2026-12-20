@@ -183,3 +183,61 @@ def test_data_backend_api_smoke_and_frontend_stores_route() -> None:
     )
     assert "/api/stores/nearby" not in app_js
     assert "/api/medicines/jan-aushadhi/stores" in app_js
+
+
+def test_create_app_data_backend_without_repo_overrides() -> None:
+    settings = Settings(repository_backend="data", prewarm_ai=False)
+    app = create_app(settings)
+
+    assert get_facility_repository not in app.dependency_overrides
+    assert get_cost_coverage_repository not in app.dependency_overrides
+    assert get_medicine_store_repository not in app.dependency_overrides
+    assert get_emergency_symptom_repository not in app.dependency_overrides
+
+    plan_ids = [r.plan_id for r in DataCostCoverageRepository().list_insurance_rules()]
+    assert len(plan_ids) == 6
+
+    with TestClient(app) as client:
+        hosp_res = client.get("/api/hospitals", params={"limit": 5})
+        assert hosp_res.status_code == 200
+        assert hosp_res.json()["meta"]["total"] == 10
+
+        stores_res = client.get("/api/medicines/jan-aushadhi/stores", params={"limit": 5})
+        assert stores_res.status_code == 200
+        assert stores_res.json()["meta"]["total"] == 12
+
+        matched_plans = 0
+        for plan_id in plan_ids:
+            cov_res = client.post(
+                "/api/coverage/check",
+                json={
+                    "plan_id": plan_id,
+                    "treatment_type": "ipd",
+                    "treatment_category": "orthopedics",
+                },
+            )
+            assert cov_res.status_code == 200, f"plan_id={plan_id} failed: {cov_res.text}"
+            matched_plans += 1
+        assert matched_plans == 6
+
+
+def test_data_facility_repository_update_hospital() -> None:
+    repo = DataFacilityRepository()
+    existing = repo.get_hospital_by_id("HOSP_001")
+    assert existing is not None
+
+    candidate = existing.model_copy(update={"name": "Updated Test Hospital"})
+    updated = repo.update_hospital("HOSP_001", candidate)
+    assert updated is not None
+    assert updated.hospital_id == "HOSP_001"
+    assert updated.name == "Updated Test Hospital"
+
+    # Returned and input models should be isolated copies.
+    candidate.name = "Mutated Caller Copy"
+    updated.name = "Mutated Returned Copy"
+    fetched = repo.get_hospital_by_id("HOSP_001")
+    assert fetched is not None
+    assert fetched.name == "Updated Test Hospital"
+    assert len(repo.list_hospitals()) == 10
+
+    assert repo.update_hospital("HOSP_MISSING", candidate) is None

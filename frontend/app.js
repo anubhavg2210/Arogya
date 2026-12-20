@@ -60,7 +60,10 @@ function parsePgArray(raw) {
   if (!raw) return [];
   const trimmed = raw.trim().replace(/^\{|\}$/g, "");
   if (!trimmed) return [];
-  return trimmed.split(",").map((s) => s.trim().replace(/^"|"$/g, "")).filter(Boolean);
+  return trimmed
+    .split(",")
+    .map((s) => s.trim().replace(/^"|"$/g, ""))
+    .filter(Boolean);
 }
 
 function badge(text, cls = "") {
@@ -70,59 +73,191 @@ function badge(text, cls = "") {
   return span;
 }
 
+function createCell(content, { code = false } = {}) {
+  const td = document.createElement("td");
+  if (content instanceof Node) {
+    td.appendChild(content);
+  } else if (code) {
+    const codeEl = document.createElement("code");
+    codeEl.textContent = String(content ?? "");
+    td.appendChild(codeEl);
+  } else {
+    td.textContent = String(content ?? "");
+  }
+  return td;
+}
+
+function setSummary(targetEl, label, cls, message = "") {
+  const nodes = [badge(label, cls)];
+  if (message) {
+    nodes.push(document.createTextNode(` ${message}`));
+  }
+  targetEl.replaceChildren(...nodes);
+}
+
+function setStatusPill(el, text, stateCls = "", title = "") {
+  el.textContent = text;
+  el.classList.remove("ok", "err");
+  if (stateCls) el.classList.add(stateCls);
+  el.title = title;
+}
+
+function extractErrorMessage(data, rawText, res) {
+  if (data && typeof data === "object") {
+    if (typeof data.error?.message === "string" && data.error.message.trim()) {
+      return data.error.message.trim();
+    }
+    if (typeof data.detail === "string" && data.detail.trim()) {
+      return data.detail.trim();
+    }
+    if (Array.isArray(data.detail) && data.detail.length > 0) {
+      return data.detail
+        .map((d) => (typeof d?.msg === "string" ? d.msg : JSON.stringify(d)))
+        .join("; ");
+    }
+    if (typeof data.message === "string" && data.message.trim()) {
+      return data.message.trim();
+    }
+  }
+  const trimmed = (rawText || "").replace(/\s+/g, " ").trim();
+  if (trimmed) {
+    return trimmed.length > 180 ? `${trimmed.slice(0, 180)}…` : trimmed;
+  }
+  return `HTTP ${res.status}${res.statusText ? ` ${res.statusText}` : ""}`;
+}
+
+async function fetchJson(url, options = {}) {
+  let res;
+  try {
+    res = await fetch(url, options);
+  } catch (err) {
+    const netErr = new Error(`Network error reaching ${url}: ${err?.message || "backend offline"}`);
+    netErr.cause = err;
+    throw netErr;
+  }
+
+  if (res.status === 204) return null;
+
+  let rawText = "";
+  try {
+    rawText = await res.text();
+  } catch (err) {
+    const readErr = new Error(`Failed reading response from ${url}: ${err?.message || err}`);
+    readErr.status = res.status;
+    readErr.cause = err;
+    throw readErr;
+  }
+
+  let data = null;
+  let isJson = false;
+  if (rawText.trim()) {
+    try {
+      data = JSON.parse(rawText);
+      isJson = true;
+    } catch {
+      data = null;
+    }
+  }
+
+  if (!res.ok) {
+    const msg = extractErrorMessage(data, rawText, res);
+    const httpErr = new Error(`HTTP ${res.status}: ${msg}`);
+    httpErr.status = res.status;
+    if (isJson) httpErr.body = data;
+    throw httpErr;
+  }
+
+  if (!isJson) {
+    throw new Error(`Expected JSON from ${url}, received non-JSON response (${res.status}).`);
+  }
+
+  return data;
+}
+
+async function fetchText(url) {
+  let res;
+  try {
+    res = await fetch(url);
+  } catch (err) {
+    const netErr = new Error(`Network error reaching ${url}: ${err?.message || "backend offline"}`);
+    netErr.cause = err;
+    throw netErr;
+  }
+  const text = await res.text();
+  if (!res.ok) {
+    const msg = extractErrorMessage(null, text, res);
+    throw new Error(`HTTP ${res.status} loading ${url}: ${msg}`);
+  }
+  return text;
+}
+
+function formatErrorForPre(err) {
+  if (err?.body !== undefined) {
+    return JSON.stringify(err.body, null, 2);
+  }
+  return `Error: ${err?.message || String(err)}`;
+}
+
 async function checkHealth() {
   const el = document.getElementById("api-status");
   try {
-    const res = await fetch("/health");
-    if (!res.ok) throw new Error(`HTTP ${res.status}`);
-    const body = await res.json();
-    el.textContent = `API Online (${body.data?.repository_backend || "ok"})`;
-    el.classList.add("ok");
+    const body = await fetchJson("/health");
+    setStatusPill(el, `API Online (${body.data?.repository_backend || "ok"})`, "ok");
   } catch (err) {
-    el.textContent = "API Offline";
+    setStatusPill(el, "API Offline", "err", err.message);
   }
 
   const aiEl = document.getElementById("ai-status");
   try {
-    const res = await fetch("/api/ai/health");
-    if (!res.ok) throw new Error(`HTTP ${res.status}`);
-    const body = await res.json();
+    const body = await fetchJson("/api/ai/health");
     const r2 = body.data?.cost_model_metrics?.selected_metrics?.total_r2;
-    aiEl.textContent = body.data?.cost_model_loaded
-      ? `AI Ready (ML R²=${r2 ?? "ok"})`
-      : "AI Degraded";
-    if (body.data?.cost_model_loaded) aiEl.classList.add("ok");
+    if (body.data?.cost_model_loaded) {
+      setStatusPill(aiEl, `AI Ready (ML R²=${r2 ?? "ok"})`, "ok");
+    } else {
+      setStatusPill(aiEl, "AI Degraded");
+    }
   } catch (err) {
-    aiEl.textContent = "AI Offline";
+    setStatusPill(aiEl, "AI Offline", "err", err.message);
   }
 }
 
 async function loadDatasets() {
-  const [rulesRes, hospRes, labsRes, pricesRes, costsRes] = await Promise.all([
-    fetch("/data/insurance_rules.json"),
-    fetch("/data/hospitals.csv"),
-    fetch("/data/diagnostic_labs.csv"),
-    fetch("/data/lab_test_prices.csv"),
-    fetch("/data/treatment_costs.csv"),
-  ]);
+  try {
+    const [rulesData, hospText, labsText, pricesText, costsText] = await Promise.all([
+      fetchJson("/data/insurance_rules.json"),
+      fetchText("/data/hospitals.csv"),
+      fetchText("/data/diagnostic_labs.csv"),
+      fetchText("/data/lab_test_prices.csv"),
+      fetchText("/data/treatment_costs.csv"),
+    ]);
 
-  state.rules = await rulesRes.json();
-  state.hospitals = parseCsv(await hospRes.text());
-  state.labs = parseCsv(await labsRes.text());
-  state.testPrices = parseCsv(await pricesRes.text());
-  state.treatmentCosts = parseCsv(await costsRes.text());
+    state.rules = Array.isArray(rulesData) ? rulesData : [];
+    state.hospitals = parseCsv(hospText);
+    state.labs = parseCsv(labsText);
+    state.testPrices = parseCsv(pricesText);
+    state.treatmentCosts = parseCsv(costsText);
 
-  populateHospitalSelects();
-  renderRulesTable();
-  renderTestsTable();
-  renderCostsTable();
-  renderHospitalsTable();
-  runDataValidation();
+    populateHospitalSelects();
+    renderRulesTable();
+    renderTestsTable();
+    renderCostsTable();
+    renderHospitalsTable();
+    runDataValidation();
+  } catch (err) {
+    const bar = document.getElementById("validation-results");
+    const list = document.getElementById("validation-details");
+    bar.replaceChildren(badge("Dataset load failed", "err"));
+    const li = document.createElement("li");
+    li.appendChild(badge("FAIL", "err"));
+    li.appendChild(document.createTextNode(` ${err.message}`));
+    list.replaceChildren(li);
+  }
 }
 
 function populateHospitalSelects() {
   for (const id of ["cov-hospital", "cost-hospital"]) {
     const sel = document.getElementById(id);
+    while (sel.options.length > 1) sel.remove(1);
     for (const h of state.hospitals) {
       const opt = document.createElement("option");
       opt.value = h.hospital_id;
@@ -134,21 +269,21 @@ function populateHospitalSelects() {
 
 function renderRulesTable() {
   const tbody = document.querySelector("#rules-table tbody");
-  tbody.innerHTML = "";
+  tbody.replaceChildren();
   document.getElementById("rules-count").textContent = String(state.rules.length);
 
   for (const r of state.rules) {
     const tr = document.createElement("tr");
-    tr.innerHTML = `
-      <td><code>${r.plan_id}</code></td>
-      <td>${r.provider_type}</td>
-      <td>${r.is_insurance ? "Yes" : "No (ID only)"}</td>
-      <td>${String(r.covers_opd)}</td>
-      <td>${String(r.covers_hospitalization)}</td>
-      <td><code>${r.room_rent_limit ?? "null"}</code></td>
-      <td>${(r.scheme_aliases || []).join(", ")}</td>
-      <td>${(r.covered_categories || []).join(", ") || "—"}</td>
-    `;
+    tr.append(
+      createCell(r.plan_id, { code: true }),
+      createCell(r.provider_type),
+      createCell(r.is_insurance ? "Yes" : "No (ID only)"),
+      createCell(String(r.covers_opd)),
+      createCell(String(r.covers_hospitalization)),
+      createCell(r.room_rent_limit ?? "null", { code: true }),
+      createCell((r.scheme_aliases || []).join(", ")),
+      createCell((r.covered_categories || []).join(", ") || "—")
+    );
     tbody.appendChild(tr);
   }
 }
@@ -166,30 +301,33 @@ function renderTestsTable() {
 
   document.getElementById("tests-count").textContent = String(filtered.length);
   const tbody = document.querySelector("#tests-table tbody");
-  tbody.innerHTML = "";
+  tbody.replaceChildren();
 
   for (const t of filtered) {
     const lab = labsById[t.lab_id] || {};
     const lp = Number(t.lab_price_inr);
     const hp = Number(t.avg_hospital_price_inr);
-    const savings = hp && lp ? `₹${hp - lp} (${Math.round(((hp - lp) / hp) * 100)}%)` : "—";
+    const savings =
+      Number.isFinite(hp) && Number.isFinite(lp) && hp > 0 && lp > 0
+        ? `₹${hp - lp} (${Math.round(((hp - lp) / hp) * 100)}%)`
+        : "—";
 
-    let fastingHtml = `<span class="badge warn">Confirm with lab</span>`;
-    if (t.fasting_required === "true") fastingHtml = `<span class="badge">Yes</span>`;
-    else if (t.fasting_required === "false") fastingHtml = `<span class="badge ok">No</span>`;
+    let fastingBadge = badge("Confirm with lab", "warn");
+    if (t.fasting_required === "true") fastingBadge = badge("Yes");
+    else if (t.fasting_required === "false") fastingBadge = badge("No", "ok");
 
     const tr = document.createElement("tr");
-    tr.innerHTML = `
-      <td><code>${t.test_id}</code></td>
-      <td>${lab.name || t.lab_id}</td>
-      <td><code>${lab.lab_type || "?"}</code></td>
-      <td>${t.test_name}</td>
-      <td><code>${t.category}</code></td>
-      <td>₹${t.lab_price_inr}</td>
-      <td>₹${t.avg_hospital_price_inr}</td>
-      <td>${savings}</td>
-      <td>${fastingHtml}</td>
-    `;
+    tr.append(
+      createCell(t.test_id, { code: true }),
+      createCell(lab.name || t.lab_id),
+      createCell(lab.lab_type || "?", { code: true }),
+      createCell(t.test_name),
+      createCell(t.category, { code: true }),
+      createCell(`₹${t.lab_price_inr}`),
+      createCell(`₹${t.avg_hospital_price_inr}`),
+      createCell(savings),
+      createCell(fastingBadge)
+    );
     tbody.appendChild(tr);
   }
 }
@@ -197,34 +335,47 @@ function renderTestsTable() {
 function renderCostsTable() {
   document.getElementById("costs-count").textContent = String(state.treatmentCosts.length);
   const tbody = document.querySelector("#costs-table tbody");
-  tbody.innerHTML = "";
+  tbody.replaceChildren();
+
   for (const c of state.treatmentCosts) {
+    let hospCell;
+    if (c.hospital_id) {
+      hospCell = createCell(c.hospital_id);
+    } else {
+      const em = document.createElement("em");
+      em.textContent = "benchmark";
+      hospCell = createCell(em);
+    }
+
     const tr = document.createElement("tr");
-    tr.innerHTML = `
-      <td><code>${c.cost_id}</code></td>
-      <td>${c.hospital_id || "<em>benchmark</em>"}</td>
-      <td><code>${c.hospital_category}</code></td>
-      <td>${c.specialty}</td>
-      <td>${c.treatment_name}</td>
-      <td><code>${c.treatment_type}</code></td>
-      <td><code>${c.room_category}</code></td>
-      <td>₹${Number(c.cost_min_inr).toLocaleString()} – ₹${Number(c.cost_expected_inr).toLocaleString()} – ₹${Number(c.cost_max_inr).toLocaleString()}</td>
-    `;
+    tr.append(
+      createCell(c.cost_id, { code: true }),
+      hospCell,
+      createCell(c.hospital_category, { code: true }),
+      createCell(c.specialty),
+      createCell(c.treatment_name),
+      createCell(c.treatment_type, { code: true }),
+      createCell(c.room_category, { code: true }),
+      createCell(
+        `₹${Number(c.cost_min_inr).toLocaleString()} – ₹${Number(c.cost_expected_inr).toLocaleString()} – ₹${Number(c.cost_max_inr).toLocaleString()}`
+      )
+    );
     tbody.appendChild(tr);
   }
 }
 
 function renderHospitalsTable() {
   const tbody = document.querySelector("#hospitals-table tbody");
-  tbody.innerHTML = "";
+  tbody.replaceChildren();
+
   for (const h of state.hospitals) {
     const tr = document.createElement("tr");
-    tr.innerHTML = `
-      <td><code>${h.hospital_id}</code></td>
-      <td>${h.name}</td>
-      <td><code>${h.category}</code></td>
-      <td>${parsePgArray(h.cashless_schemes).join(", ")}</td>
-    `;
+    tr.append(
+      createCell(h.hospital_id, { code: true }),
+      createCell(h.name),
+      createCell(h.category, { code: true }),
+      createCell(parsePgArray(h.cashless_schemes).join(", "))
+    );
     tbody.appendChild(tr);
   }
 }
@@ -247,7 +398,9 @@ function runDataValidation() {
     label: `Imaging categories present (xray, ultrasound, mri, ct_scan): ${hasImaging ? "Yes" : "Missing"}`,
   });
 
-  const aliases = new Set(state.rules.flatMap((r) => (r.scheme_aliases || []).map((a) => a.toLowerCase())));
+  const aliases = new Set(
+    state.rules.flatMap((r) => (r.scheme_aliases || []).map((a) => a.toLowerCase()))
+  );
   const unmatchedSchemes = [];
   for (const h of state.hospitals) {
     for (const s of parsePgArray(h.cashless_schemes)) {
@@ -260,7 +413,9 @@ function runDataValidation() {
   });
 
   const badRanges = state.treatmentCosts.filter(
-    (c) => Number(c.cost_min_inr) > Number(c.cost_expected_inr) || Number(c.cost_expected_inr) > Number(c.cost_max_inr)
+    (c) =>
+      Number(c.cost_min_inr) > Number(c.cost_expected_inr) ||
+      Number(c.cost_expected_inr) > Number(c.cost_max_inr)
   );
   const badHospFks = state.treatmentCosts.filter((c) => c.hospital_id && !hospMap[c.hospital_id]);
   checks.push({
@@ -277,15 +432,15 @@ function runDataValidation() {
 
   const bar = document.getElementById("validation-results");
   const list = document.getElementById("validation-details");
-  bar.innerHTML = "";
-  list.innerHTML = "";
+  bar.replaceChildren();
+  list.replaceChildren();
   const passed = checks.filter((c) => c.ok).length;
   bar.appendChild(badge(`${passed}/${checks.length} checks passed`, passed === checks.length ? "ok" : "err"));
 
   for (const c of checks) {
     const li = document.createElement("li");
     li.appendChild(badge(c.ok ? "PASS" : "FAIL", c.ok ? "ok" : "err"));
-    li.append(` ${c.label}`);
+    li.appendChild(document.createTextNode(` ${c.label}`));
     list.appendChild(li);
   }
 }
@@ -311,8 +466,12 @@ document.getElementById("lab-api-btn").addEventListener("click", async () => {
   const pre = document.getElementById("lab-api-json");
   pre.style.display = "block";
   pre.textContent = "Loading…";
-  const res = await fetch(`/api/labs/nearby?${params.toString()}`);
-  pre.textContent = JSON.stringify(await res.json(), null, 2);
+  try {
+    const body = await fetchJson(`/api/labs/nearby?${params.toString()}`);
+    pre.textContent = JSON.stringify(body, null, 2);
+  } catch (err) {
+    pre.textContent = formatErrorForPre(err);
+  }
 });
 
 document.getElementById("coverage-form").addEventListener("submit", async (e) => {
@@ -330,22 +489,31 @@ document.getElementById("coverage-form").addEventListener("submit", async (e) =>
   if (hosp) payload.hospital_id = hosp;
   if (room) payload.requested_room_category = room;
 
-  const res = await fetch("/api/coverage/check", {
-    method: "POST",
-    headers: { "Content-Type": "application/json" },
-    body: JSON.stringify(payload),
-  });
-  const body = await res.json();
   const sum = document.getElementById("cov-summary");
-  if (body.data) {
-    const statusCls = body.data.coverage_status === "likely_covered" ? "ok" : body.data.coverage_status === "likely_not_covered" ? "err" : "warn";
-    sum.innerHTML = "";
-    sum.appendChild(badge(body.data.coverage_status, statusCls));
-    sum.append(` ${body.data.reason}`);
-  } else {
-    sum.textContent = body.error?.message || "Error";
+  const pre = document.getElementById("cov-json");
+  sum.textContent = "Checking coverage…";
+  try {
+    const body = await fetchJson("/api/coverage/check", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(payload),
+    });
+    if (body.data) {
+      const statusCls =
+        body.data.coverage_status === "likely_covered"
+          ? "ok"
+          : body.data.coverage_status === "likely_not_covered"
+            ? "err"
+            : "warn";
+      setSummary(sum, body.data.coverage_status, statusCls, body.data.reason);
+    } else {
+      setSummary(sum, "error", "err", body.error?.message || "Unexpected response");
+    }
+    pre.textContent = JSON.stringify(body, null, 2);
+  } catch (err) {
+    setSummary(sum, "error", "err", err.message);
+    pre.textContent = formatErrorForPre(err);
   }
-  document.getElementById("cov-json").textContent = JSON.stringify(body, null, 2);
 });
 
 document.getElementById("cost-form").addEventListener("submit", async (e) => {
@@ -365,34 +533,52 @@ document.getElementById("cost-form").addEventListener("submit", async (e) => {
   if (hcat) payload.hospital_category = hcat;
   if (room) payload.room_category = room;
 
-  const res = await fetch("/api/cost/estimate", {
-    method: "POST",
-    headers: { "Content-Type": "application/json" },
-    body: JSON.stringify(payload),
-  });
-  const body = await res.json();
   const sum = document.getElementById("cost-summary");
-  if (body.data?.estimate_status === "estimate_available") {
-    sum.innerHTML = "";
-    sum.appendChild(badge("estimate_available", "ok"));
-    sum.append(` ₹${body.data.low_inr} – ₹${body.data.expected_inr} – ₹${body.data.high_inr}`);
-  } else {
-    sum.innerHTML = "";
-    sum.appendChild(badge(body.data?.estimate_status || "error", "warn"));
-    sum.append(` ${body.data?.message || body.error?.message || ""}`);
+  const pre = document.getElementById("cost-json");
+  sum.textContent = "Estimating cost…";
+  try {
+    const body = await fetchJson("/api/cost/estimate", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(payload),
+    });
+    if (body.data?.estimate_status === "estimate_available") {
+      setSummary(
+        sum,
+        "estimate_available",
+        "ok",
+        `₹${body.data.low_inr} – ₹${body.data.expected_inr} – ₹${body.data.high_inr}`
+      );
+    } else {
+      setSummary(
+        sum,
+        body.data?.estimate_status || "error",
+        "warn",
+        body.data?.message || body.error?.message || ""
+      );
+    }
+    pre.textContent = JSON.stringify(body, null, 2);
+  } catch (err) {
+    setSummary(sum, "error", "err", err.message);
+    pre.textContent = formatErrorForPre(err);
   }
-  document.getElementById("cost-json").textContent = JSON.stringify(body, null, 2);
 });
 
 document.getElementById("symptom-form").addEventListener("submit", async (e) => {
   e.preventDefault();
   const message = document.getElementById("sym-msg").value.trim();
-  const res = await fetch("/api/ai/symptoms/route", {
-    method: "POST",
-    headers: { "Content-Type": "application/json" },
-    body: JSON.stringify({ message }),
-  });
-  document.getElementById("sym-json").textContent = JSON.stringify(await res.json(), null, 2);
+  const pre = document.getElementById("sym-json");
+  pre.textContent = "Routing symptom…";
+  try {
+    const body = await fetchJson("/api/ai/symptoms/route", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ message }),
+    });
+    pre.textContent = JSON.stringify(body, null, 2);
+  } catch (err) {
+    pre.textContent = formatErrorForPre(err);
+  }
 });
 
 document.getElementById("ml-cost-btn").addEventListener("click", async () => {
@@ -404,21 +590,30 @@ document.getElementById("ml-cost-btn").addEventListener("click", async () => {
     room_category: document.getElementById("cost-room").value || "opd",
     include_addons: document.getElementById("cost-addons").checked,
   };
-  const res = await fetch("/api/ai/cost/predict", {
-    method: "POST",
-    headers: { "Content-Type": "application/json" },
-    body: JSON.stringify(payload),
-  });
-  const body = await res.json();
   const sum = document.getElementById("cost-summary");
-  if (body.data) {
-    sum.innerHTML = "";
-    sum.appendChild(badge("ML Predicted", "ok"));
-    sum.append(` ₹${body.data.low_inr} – ₹${body.data.expected_inr} – ₹${body.data.high_inr}`);
-  } else {
-    sum.textContent = body.error?.message || "ML prediction error";
+  const pre = document.getElementById("cost-json");
+  sum.textContent = "Predicting cost with ML…";
+  try {
+    const body = await fetchJson("/api/ai/cost/predict", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(payload),
+    });
+    if (body.data) {
+      setSummary(
+        sum,
+        "ML Predicted",
+        "ok",
+        `₹${body.data.low_inr} – ₹${body.data.expected_inr} – ₹${body.data.high_inr}`
+      );
+    } else {
+      setSummary(sum, "error", "err", body.error?.message || "ML prediction error");
+    }
+    pre.textContent = JSON.stringify(body, null, 2);
+  } catch (err) {
+    setSummary(sum, "error", "err", err.message);
+    pre.textContent = formatErrorForPre(err);
   }
-  document.getElementById("cost-json").textContent = JSON.stringify(body, null, 2);
 });
 
 document.getElementById("chat-form").addEventListener("submit", async (e) => {
@@ -430,12 +625,16 @@ document.getElementById("chat-form").addEventListener("submit", async (e) => {
   };
   const pre = document.getElementById("chat-json");
   pre.textContent = "Thinking…";
-  const res = await fetch("/api/chat", {
-    method: "POST",
-    headers: { "Content-Type": "application/json" },
-    body: JSON.stringify(payload),
-  });
-  pre.textContent = JSON.stringify(await res.json(), null, 2);
+  try {
+    const body = await fetchJson("/api/chat", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(payload),
+    });
+    pre.textContent = JSON.stringify(body, null, 2);
+  } catch (err) {
+    pre.textContent = formatErrorForPre(err);
+  }
 });
 
 document.getElementById("ocr-form").addEventListener("submit", async (e) => {
@@ -452,39 +651,71 @@ document.getElementById("ocr-form").addEventListener("submit", async (e) => {
   fd.append("lng", "77.4195");
   fd.append("file", fileInput.files[0]);
   pre.textContent = "Running OCR & analysis…";
-  const res = await fetch("/api/ai/records/analyze", { method: "POST", body: fd });
-  pre.textContent = JSON.stringify(await res.json(), null, 2);
+  try {
+    const body = await fetchJson("/api/ai/records/analyze", { method: "POST", body: fd });
+    pre.textContent = JSON.stringify(body, null, 2);
+  } catch (err) {
+    pre.textContent = formatErrorForPre(err);
+  }
 });
 
 document.getElementById("med-form").addEventListener("submit", async (e) => {
   e.preventDefault();
   const q = encodeURIComponent(document.getElementById("med-query").value.trim());
-  const res = await fetch(`/api/medicines/search?q=${q}`);
-  document.getElementById("med-json").textContent = JSON.stringify(await res.json(), null, 2);
+  const pre = document.getElementById("med-json");
+  pre.textContent = "Searching medicines…";
+  try {
+    const body = await fetchJson(`/api/medicines/search?q=${q}`);
+    pre.textContent = JSON.stringify(body, null, 2);
+  } catch (err) {
+    pre.textContent = formatErrorForPre(err);
+  }
 });
 
 document.getElementById("stores-btn").addEventListener("click", async () => {
-  const res = await fetch("/api/medicines/jan-aushadhi/stores?lat=23.2338&lng=77.4195");
-  document.getElementById("med-json").textContent = JSON.stringify(await res.json(), null, 2);
+  const pre = document.getElementById("med-json");
+  pre.textContent = "Loading nearby stores…";
+  try {
+    const body = await fetchJson("/api/medicines/jan-aushadhi/stores?lat=23.2338&lng=77.4195");
+    pre.textContent = JSON.stringify(body, null, 2);
+  } catch (err) {
+    pre.textContent = formatErrorForPre(err);
+  }
 });
 
 document.getElementById("hosp-btn").addEventListener("click", async () => {
   const spec = encodeURIComponent(document.getElementById("hosp-spec").value.trim());
-  const url = spec ? `/api/hospitals?specialty=${spec}&lat=23.2338&lng=77.4195` : "/api/hospitals?lat=23.2338&lng=77.4195";
-  const res = await fetch(url);
-  document.getElementById("hosp-json").textContent = JSON.stringify(await res.json(), null, 2);
+  const url = spec
+    ? `/api/hospitals?specialty=${spec}&lat=23.2338&lng=77.4195`
+    : "/api/hospitals?lat=23.2338&lng=77.4195";
+  const pre = document.getElementById("hosp-json");
+  pre.textContent = "Loading hospitals…";
+  try {
+    const body = await fetchJson(url);
+    pre.textContent = JSON.stringify(body, null, 2);
+  } catch (err) {
+    pre.textContent = formatErrorForPre(err);
+  }
 });
 
 document.getElementById("emerg-btn").addEventListener("click", async () => {
-  const [ambRes, bbRes] = await Promise.all([
-    fetch("/api/emergency/ambulances?lat=23.2338&lng=77.4195"),
-    fetch("/api/emergency/blood-banks?lat=23.2338&lng=77.4195"),
+  const pre = document.getElementById("hosp-json");
+  pre.textContent = "Loading emergency services…";
+  const [ambResult, bbResult] = await Promise.allSettled([
+    fetchJson("/api/emergency/ambulances?lat=23.2338&lng=77.4195"),
+    fetchJson("/api/emergency/blood-banks?lat=23.2338&lng=77.4195"),
   ]);
   const payload = {
-    ambulances: await ambRes.json(),
-    blood_banks: await bbRes.json(),
+    ambulances:
+      ambResult.status === "fulfilled"
+        ? ambResult.value
+        : ambResult.reason?.body ?? { error: ambResult.reason?.message || String(ambResult.reason) },
+    blood_banks:
+      bbResult.status === "fulfilled"
+        ? bbResult.value
+        : bbResult.reason?.body ?? { error: bbResult.reason?.message || String(bbResult.reason) },
   };
-  document.getElementById("hosp-json").textContent = JSON.stringify(payload, null, 2);
+  pre.textContent = JSON.stringify(payload, null, 2);
 });
 
 checkHealth();

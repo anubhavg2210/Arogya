@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import logging
 import os
 import re
 import tempfile
@@ -31,6 +32,7 @@ from app.services.medicine_service import (
 from app.services.metadata import build_response_meta
 from app.services.ocr_engine import OCREngine
 
+logger = logging.getLogger("arogyanav")
 _ALLOWED_EXTENSIONS = {".jpg", ".jpeg", ".png"}
 _ALLOWED_MIME_TYPES = {"image/jpeg", "image/jpg", "image/png"}
 _JPEG_MAGIC = b"\xff\xd8\xff"
@@ -277,8 +279,10 @@ async def scan_record(
         if tmp_path is not None and tmp_path.exists():
             try:
                 os.unlink(tmp_path)
-            except OSError:
-                pass
+            except OSError as exc:
+                logger.warning(
+                    "Failed to delete temporary OCR file %s: %s", tmp_path, exc
+                )
 
     lines = [ln.strip() for ln in ocr_result.raw_text.splitlines() if ln.strip()]
     medicine_candidates = _extract_medicine_candidates(lines, med_repo)

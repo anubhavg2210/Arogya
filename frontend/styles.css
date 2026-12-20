@@ -63,6 +63,11 @@ header h1 {
   color: var(--ok-text);
 }
 
+.status-pill.err {
+  background: var(--err-bg);
+  color: var(--err-text);
+}
+
 nav.tabs {
   display: flex;
   gap: 8px;

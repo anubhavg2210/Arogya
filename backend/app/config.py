@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import logging
 import os
 from dataclasses import dataclass, field
 from functools import lru_cache
@@ -12,7 +13,9 @@ try:
 
     load_dotenv(Path(__file__).resolve().parents[1] / ".env", override=False)
 except ImportError:  # pragma: no cover
-    pass
+    logging.getLogger("arogyanav").debug(
+        "python-dotenv not installed; relying on process environment."
+    )
 
 
 def _parse_bool(value: str | None, default: bool = False) -> bool:

@@ -9,7 +9,9 @@ from __future__ import annotations
 
 from functools import lru_cache
 
-from app.config import get_settings
+from fastapi import Depends
+
+from app.config import Settings, get_settings
 from app.repositories.cost_coverage_base import CostCoverageRepository
 from app.repositories.cost_coverage_demo_repository import DemoCostCoverageRepository
 from app.repositories.data_repositories import DataCostCoverageRepository
@@ -29,7 +31,8 @@ def _build_default_cost_coverage_repository(
     )
 
 
-def get_cost_coverage_repository() -> CostCoverageRepository:
+def get_cost_coverage_repository(
+    settings: Settings = Depends(get_settings),
+) -> CostCoverageRepository:
     """Return the configured CostCoverageRepository adapter."""
-    settings = get_settings()
     return _build_default_cost_coverage_repository(settings.repository_backend)

@@ -100,14 +100,12 @@ def _similarity(query_norm: str, keyword_norm: str) -> float:
         return 0.0
 
     if _rf_fuzz is not None:
+        if len(keyword_norm.split()) == 1:
+            q_words = query_norm.split()
+            return max((float(_rf_fuzz.ratio(keyword_norm, w)) for w in q_words), default=0.0)
         # Partial ratio catches keywords embedded inside longer sentences
         p_score = float(_rf_fuzz.partial_ratio(keyword_norm, query_norm))
         t_score = float(_rf_fuzz.token_set_ratio(keyword_norm, query_norm))
-        # Guard against wildly mismatched lengths on partial_ratio
-        if len(keyword_norm.split()) == 1:
-            q_words = query_norm.split()
-            word_best = max((float(_rf_fuzz.ratio(keyword_norm, w)) for w in q_words), default=0.0)
-            return word_best
         return max(t_score * 0.96, p_score * 0.92)
     return SequenceMatcher(None, keyword_norm, query_norm).ratio() * 100.0
 

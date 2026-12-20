@@ -347,3 +347,99 @@ def test_audit_bug_regressions(client) -> None:
     assert partial_r.status_code == 422
     assert partial_r.json()["data"] is None
     assert partial_r.json()["error"]["code"] == "invalid_location_params"
+
+
+def test_ai_health_false_when_model_missing(client, monkeypatch) -> None:
+    import sys
+
+    if str(REPO_ROOT) not in sys.path:
+        sys.path.insert(0, str(REPO_ROOT))
+    from ai import cost_predictor
+
+    missing_path = REPO_ROOT / "ai" / "models" / "__does_not_exist__.joblib"
+    monkeypatch.setattr(cost_predictor, "MODEL_PATH", missing_path)
+
+    resp = client.get("/api/ai/health")
+    assert resp.status_code == 200
+    body = resp.json()
+    assert body["error"] is None
+    assert body["data"]["cost_model_loaded"] is False
+    assert body["data"]["cost_model_metrics"] is not None
+
+
+def test_records_analyze_415_on_corrupt_and_500_on_unexpected_error(client, monkeypatch) -> None:
+    import sys
+
+    from fastapi.testclient import TestClient
+
+    if str(REPO_ROOT) not in sys.path:
+        sys.path.insert(0, str(REPO_ROOT))
+    from ai import ocr_pipeline
+
+    bad_img = client.post(
+        "/api/ai/records/analyze",
+        files={"file": ("bad.png", b"not a real image", "image/png")},
+    )
+    assert bad_img.status_code == 415
+    assert bad_img.json()["error"]["code"] == "unsupported_media_type"
+
+    bad_pdf = client.post(
+        "/api/ai/records/analyze",
+        files={"file": ("bad.pdf", b"%PDF-1.4\ngarbage", "application/pdf")},
+    )
+    assert bad_pdf.status_code == 415
+    assert bad_pdf.json()["error"]["code"] == "unsupported_media_type"
+
+    def _boom(**_kwargs):
+        raise RuntimeError("unexpected pipeline failure")
+
+    monkeypatch.setattr(ocr_pipeline, "analyze_document", _boom)
+    non_raising_client = TestClient(client.app, raise_server_exceptions=False)
+    err_resp = non_raising_client.post(
+        "/api/ai/records/analyze",
+        files={"file": ("ok.png", b"\x89PNG\r\n\x1a\n", "image/png")},
+    )
+    assert err_resp.status_code == 500
+    assert err_resp.json()["error"]["code"] == "internal_server_error"
+
+
+def test_data_loader_clear_caches() -> None:
+    import sys
+
+    if str(REPO_ROOT) not in sys.path:
+        sys.path.insert(0, str(REPO_ROOT))
+    from ai import data_loader
+
+    loaders = (
+        data_loader.load_hospitals,
+        data_loader.load_diagnostic_labs,
+        data_loader.load_lab_test_prices,
+        data_loader.load_medicines,
+        data_loader.load_jan_aushadhi_stores,
+        data_loader.load_treatment_costs,
+        data_loader.load_insurance_rules,
+        data_loader.load_symptom_routing,
+        data_loader.load_ambulances,
+    )
+    first_hospitals = data_loader.load_hospitals()
+    for loader in loaders:
+        loader()
+        assert loader.cache_info().currsize >= 1
+
+    data_loader.clear_caches()
+    for loader in loaders:
+        assert loader.cache_info().currsize == 0
+
+    reloaded_hospitals = data_loader.load_hospitals()
+    assert reloaded_hospitals == first_hospitals
+    assert reloaded_hospitals is not first_hospitals
+
+
+def test_ai_provenance_notes() -> None:
+    # Sanity check direct route provenance strings stay valid ResponseMeta values
+    from app.routers import ai as ai_router
+
+    meta_default = ai_router._ai_meta()
+    assert meta_default.source == "synthetic_demo"
+    assert meta_default.data_status == "synthetic"
+

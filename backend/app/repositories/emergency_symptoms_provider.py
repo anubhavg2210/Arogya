@@ -4,7 +4,9 @@ from __future__ import annotations
 
 from functools import lru_cache
 
-from app.config import get_settings
+from fastapi import Depends
+
+from app.config import Settings, get_settings
 from app.repositories.data_repositories import DataEmergencySymptomRepository
 from app.repositories.emergency_symptoms_base import EmergencySymptomRepository
 from app.repositories.emergency_symptoms_demo_repository import (
@@ -26,7 +28,8 @@ def _build_default_emergency_symptom_repository(
     )
 
 
-def get_emergency_symptom_repository() -> EmergencySymptomRepository:
+def get_emergency_symptom_repository(
+    settings: Settings = Depends(get_settings),
+) -> EmergencySymptomRepository:
     """Return the configured EmergencySymptomRepository adapter."""
-    settings = get_settings()
     return _build_default_emergency_symptom_repository(settings.repository_backend)

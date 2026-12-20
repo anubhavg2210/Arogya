@@ -4,7 +4,9 @@ from __future__ import annotations
 
 from functools import lru_cache
 
-from app.config import get_settings
+from fastapi import Depends
+
+from app.config import Settings, get_settings
 from app.repositories.data_repositories import DataMedicineStoreRepository
 from app.repositories.medicine_base import MedicineStoreRepository
 from app.repositories.medicine_demo_repository import DemoMedicineStoreRepository
@@ -24,7 +26,8 @@ def _build_default_medicine_store_repository(
     )
 
 
-def get_medicine_store_repository() -> MedicineStoreRepository:
+def get_medicine_store_repository(
+    settings: Settings = Depends(get_settings),
+) -> MedicineStoreRepository:
     """Return the configured MedicineStoreRepository adapter."""
-    settings = get_settings()
     return _build_default_medicine_store_repository(settings.repository_backend)

@@ -24,7 +24,7 @@ from pydantic import BaseModel, Field
 from app.config import Settings, get_settings
 from app.exceptions import AppError, InvalidParametersError
 from app.routers.responses import envelope_json_response
-from app.schemas.common import ApiResponse, ResponseMeta
+from app.schemas.common import ApiResponse, DataSource, DataStatus, ResponseMeta
 from app.services.geo import validate_location_params
 
 # Ensure repo root is importable when uvicorn starts from backend/
@@ -52,10 +52,38 @@ def _build_llm_client(settings: Settings) -> LLMClient:
     )
 
 
-def _ai_meta(notes: list[str] | None = None, distance_method: str | None = None) -> ResponseMeta:
+_RECORDS_PROVENANCE_NOTE = (
+    "Mixed provenance: curated_public (unverified) Bhopal diagnostic lab, medicine, and "
+    "Jan Aushadhi store directories combined with synthetic_demo lab prices, benchmarks, "
+    "and reference ranges; envelope reports lowest-trust status (synthetic_demo / synthetic)."
+)
+_GUARD_BILL_PROVENANCE_NOTE = (
+    "Mixed provenance: bill audit blends curated_public (unverified) Jan Aushadhi medicine "
+    "records with synthetic_demo lab and treatment benchmarks; envelope reports lowest-trust "
+    "status (synthetic_demo / synthetic)."
+)
+_CHAT_EMERGENCY_PROVENANCE_NOTE = (
+    "Mixed provenance: curated_public (unverified) Bhopal hospital and ambulance directories "
+    "paired with symptom routing rules (synthetic); envelope reports lowest-trust status "
+    "(synthetic_demo / synthetic)."
+)
+_CHAT_STANDARD_PROVENANCE_NOTE = (
+    "Mixed provenance: curated_public (unverified) Bhopal hospital directory combined with "
+    "synthetic_demo ML cost estimates, demo insurance rules, and symptom routing rules; "
+    "envelope reports lowest-trust status (synthetic_demo / synthetic)."
+)
+
+
+def _ai_meta(
+    *,
+    source: DataSource = "synthetic_demo",
+    data_status: DataStatus = "synthetic",
+    notes: list[str] | None = None,
+    distance_method: str | None = None,
+) -> ResponseMeta:
     return ResponseMeta(
-        source="synthetic_demo",
-        data_status="synthetic",
+        source=source,
+        data_status=data_status,
         last_verified=None,
         distance_method=distance_method,
         notes=notes,
@@ -107,10 +135,11 @@ class ChatRequest(BaseModel):
 @router.get("/api/ai/health", summary="Check AI/ML model, OCR, and LLM/Vision readiness")
 def ai_health(settings: Settings = Depends(get_settings)) -> JSONResponse:
     llm = _build_llm_client(settings)
+    model_loaded = cost_predictor.is_model_available()
     metrics = cost_predictor.get_model_metrics()
     data: dict[str, Any] = {
         "status": "ok",
-        "cost_model_loaded": metrics is not None,
+        "cost_model_loaded": model_loaded,
         "cost_model_metrics": metrics,
         "ocr": ocr_pipeline.rapidocr_status(),
         "llm_and_vision": llm.provider_status(),
@@ -193,11 +222,11 @@ async def ai_records_analyze(
             allow_cloud_vision=allow_cloud_vision,
             llm_client=llm,
         )
-    except Exception as exc:
+    except ocr_pipeline.DocumentDecodeError as exc:
         raise AppError(
             status_code=415,
             code="unsupported_media_type",
-            message="Could not decode uploaded document.",
+            message=str(exc) or "Could not decode uploaded document.",
             details={"error_type": type(exc).__name__},
         ) from exc
 
@@ -205,7 +234,12 @@ async def ai_records_analyze(
     return envelope_json_response(
         ApiResponse(
             data=result,
-            meta=_ai_meta(notes=[result["disclaimer"]], distance_method=dist_method),
+            meta=_ai_meta(
+                source="synthetic_demo",
+                data_status="synthetic",
+                notes=[result["disclaimer"], _RECORDS_PROVENANCE_NOTE],
+                distance_method=dist_method,
+            ),
             error=None,
         )
     )
@@ -238,10 +272,11 @@ def ai_guard_check(payload: GuardCheckRequest) -> JSONResponse:
         if (payload.line_items or payload.text)
         else None
     )
+    notes = [_GUARD_BILL_PROVENANCE_NOTE] if bill is not None else None
     return envelope_json_response(
         ApiResponse(
             data={"myth_check": myth, "bill_audit": bill},
-            meta=_ai_meta(),
+            meta=_ai_meta(source="synthetic_demo", data_status="synthetic", notes=notes),
             error=None,
         )
     )
@@ -264,10 +299,20 @@ def ai_chat(
         llm_client=llm,
     )
     dist_method = "haversine_straight_line" if (payload.lat is not None and payload.lng is not None) else None
+    prov_note = (
+        _CHAT_EMERGENCY_PROVENANCE_NOTE
+        if result.get("is_emergency")
+        else _CHAT_STANDARD_PROVENANCE_NOTE
+    )
     return envelope_json_response(
         ApiResponse(
             data=result,
-            meta=_ai_meta(notes=[result["disclaimer"]], distance_method=dist_method),
+            meta=_ai_meta(
+                source="synthetic_demo",
+                data_status="synthetic",
+                notes=[result["disclaimer"], prov_note],
+                distance_method=dist_method,
+            ),
             error=None,
         )
     )

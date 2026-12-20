@@ -106,6 +106,11 @@ def _round10(val: float) -> float:
     return float(max(0, round(val / 10.0) * 10))
 
 
+def is_model_available() -> bool:
+    """Return True if the trained ML cost model artifact exists on disk."""
+    return MODEL_PATH.is_file()
+
+
 @lru_cache(maxsize=1)
 def _load_bundle() -> dict[str, Any]:
     if not MODEL_PATH.exists():
