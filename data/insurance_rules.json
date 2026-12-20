@@ -48,6 +48,8 @@
       "ent",
       "gastroenterology",
       "pulmonology",
+      "dermatology",
+      "psychiatry",
       "emergency"
     ],
     "excluded_items": [
@@ -93,6 +95,8 @@
       "ent",
       "gastroenterology",
       "pulmonology",
+      "dermatology",
+      "psychiatry",
       "diagnostic",
       "emergency"
     ],
@@ -134,6 +138,8 @@
       "ent",
       "oncology",
       "pulmonology",
+      "dermatology",
+      "psychiatry",
       "emergency"
     ],
     "excluded_items": [
@@ -178,6 +184,8 @@
       "ent",
       "oncology",
       "dentistry",
+      "dermatology",
+      "psychiatry",
       "diagnostic",
       "emergency"
     ],
@@ -190,6 +198,51 @@
     "scheme_aliases": [
       "Private Insurance",
       "Policybazaar"
+    ],
+    "source": "synthetic_demo",
+    "data_status": "synthetic",
+    "last_verified": null
+  },
+  {
+    "plan_id": "bhel_demo",
+    "provider_type": "employer_group",
+    "plan_name": "BHEL Employee Health Scheme (Demo)",
+    "is_insurance": true,
+    "annual_limit_inr": null,
+    "covers_opd": true,
+    "covers_hospitalization": true,
+    "pre_existing_waiting_days": 0,
+    "copay_percent": 0.0,
+    "room_rent_limit": "entitlement_based",
+    "covered_categories": [
+      "cardiology",
+      "ophthalmology",
+      "orthopedics",
+      "general surgery",
+      "gynecology",
+      "oncology",
+      "nephrology",
+      "neurology",
+      "urology",
+      "pediatrics",
+      "general medicine",
+      "ent",
+      "gastroenterology",
+      "pulmonology",
+      "dermatology",
+      "psychiatry",
+      "diagnostic",
+      "emergency"
+    ],
+    "excluded_items": [
+      "cosmetic surgery",
+      "non-medical consumables",
+      "experimental therapy"
+    ],
+    "notes": "Synthetic demo rule summary for BHEL employee/beneficiary medical scheme aligned with HOSP_006 (Kasturba Hospital (BHEL)). Ward entitlement, referral rules, and beneficiary eligibility must be verified with the facility.",
+    "scheme_aliases": [
+      "BHEL",
+      "BHEL Medical"
     ],
     "source": "synthetic_demo",
     "data_status": "synthetic",

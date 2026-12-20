@@ -24,6 +24,23 @@ def _normalize(text: str | None) -> str:
     return re.sub(r"\s+", " ", text.strip().lower())
 
 
+_TREATMENT_TYPE_ALIASES: dict[str, set[str]] = {
+    "opd": {"opd", "consultation", "outpatient"},
+    "consultation": {"opd", "consultation", "outpatient"},
+    "outpatient": {"opd", "consultation", "outpatient"},
+    "surgery": {"surgery", "ipd", "inpatient", "hospitalization"},
+    "ipd": {"ipd", "surgery", "inpatient", "hospitalization"},
+    "inpatient": {"ipd", "surgery", "inpatient", "hospitalization"},
+    "hospitalization": {"ipd", "surgery", "inpatient", "hospitalization"},
+}
+
+
+def _treatment_types_compatible(req_type_norm: str, rec_type_norm: str) -> bool:
+    if req_type_norm == rec_type_norm:
+        return True
+    return rec_type_norm in _TREATMENT_TYPE_ALIASES.get(req_type_norm, set())
+
+
 def _validate_cost_record(record: TreatmentCostRecord) -> None:
     """Validate non-negativity and low <= expected <= high without silent repair."""
     violations: list[str] = []
@@ -109,8 +126,17 @@ def _score_candidate(
     for field_name, req_val, rec_val, points in field_checks:
         if req_val is None:
             continue
-        if rec_val is not None and _normalize(req_val) == _normalize(rec_val):
+        req_norm = _normalize(req_val)
+        rec_norm = _normalize(rec_val) if rec_val is not None else ""
+        if rec_val is not None and req_norm == rec_norm:
             rank += points
+            matched.append(field_name)
+        elif (
+            field_name == "treatment_type"
+            and rec_val is not None
+            and _treatment_types_compatible(req_norm, rec_norm)
+        ):
+            rank += max(points - 5, 1)
             matched.append(field_name)
         else:
             unmatched.append(field_name)
@@ -141,9 +167,12 @@ def estimate_cost(
         # Validate matched source rows strictly (never silently repair bad rows).
         _validate_cost_record(record)
 
-        # Do not substitute an incompatible treatment_type (e.g., IPD for OPD request).
+        # Do not substitute an incompatible treatment_type (e.g., IPD for OPD request),
+        # while allowing documented aliases (opd <-> consultation, surgery <-> ipd).
         if req_type_norm and record.treatment_type is not None:
-            if _normalize(record.treatment_type) != req_type_norm:
+            if not _treatment_types_compatible(
+                req_type_norm, _normalize(record.treatment_type)
+            ):
                 continue
 
         rank, matched_fields, unmatched_fields, exact_hospital = _score_candidate(
