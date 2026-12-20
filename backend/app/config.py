@@ -66,6 +66,42 @@ class Settings:
             email.lower() for email in _parse_origins(os.getenv("ADMIN_EMAILS"))
         )
     )
+    # AI/ML providers (Groq -> OpenRouter text; Gemini -> OpenRouter opt-in vision)
+    groq_api_key: str | None = field(
+        default_factory=lambda: (os.getenv("GROQ_API_KEY") or "").strip() or None
+    )
+    groq_model: str = field(
+        default_factory=lambda: os.getenv("GROQ_MODEL", "llama-3.3-70b-versatile").strip()
+    )
+    openrouter_api_key: str | None = field(
+        default_factory=lambda: (os.getenv("OPENROUTER_API_KEY") or "").strip() or None
+    )
+    openrouter_model: str = field(
+        default_factory=lambda: os.getenv(
+            "OPENROUTER_MODEL", "meta-llama/llama-3.3-70b-instruct:free"
+        ).strip()
+    )
+    openrouter_vision_model: str = field(
+        default_factory=lambda: os.getenv(
+            "OPENROUTER_VISION_MODEL", "google/gemini-2.0-flash-001"
+        ).strip()
+    )
+    gemini_api_key: str | None = field(
+        default_factory=lambda: (os.getenv("GEMINI_API_KEY") or "").strip() or None
+    )
+    gemini_vision_model: str = field(
+        default_factory=lambda: os.getenv("GEMINI_VISION_MODEL", "gemini-2.5-flash").strip()
+    )
+    llm_provider_order: tuple[str, ...] = field(
+        default_factory=lambda: tuple(
+            p.lower() for p in _parse_origins(os.getenv("LLM_PROVIDER_ORDER", "groq,openrouter"))
+        )
+    )
+    vision_provider_order: tuple[str, ...] = field(
+        default_factory=lambda: tuple(
+            p.lower() for p in _parse_origins(os.getenv("VISION_PROVIDER_ORDER", "gemini,openrouter"))
+        )
+    )
 
     def __post_init__(self) -> None:
         if "*" in self.cors_origins and self.cors_allow_credentials:

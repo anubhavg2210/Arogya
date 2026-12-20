@@ -1,1001 +1,1801 @@
-city_tier,hospital_category,specialty,treatment_type,room_category,has_insurance,stay_days,num_tests,total_cost_inr
-2,govt,Gynecology,consultation,OPD,1,0,0,250
-2,private,Ophthalmology,consultation,OPD,1,0,0,650
-2,private,Ophthalmology,consultation,OPD,0,0,1,1660
-1,corporate,Ophthalmology,diagnostic,OPD,1,0,8,17220
-1,govt,Cardiology,diagnostic,OPD,1,0,2,1200
-1,private,Cardiology,hospitalization,Private,0,3,4,36380
-2,private,Orthopedics,surgery,ICU,0,6,2,266720
-1,private,Pulmonology,consultation,OPD,1,0,1,2510
-2,private,Cardiology,procedure,OPD,0,0,1,38260
-2,govt,ENT,surgery,Semi-Private,1,7,2,28710
-3,govt,Cardiology,consultation,OPD,0,0,2,1160
-1,private,Ophthalmology,hospitalization,Semi-Private,1,5,4,39500
-2,trust,Ophthalmology,diagnostic,OPD,0,0,2,1220
-2,private,Cardiology,consultation,OPD,1,0,1,3050
-2,trust,Gastroenterology,procedure,Semi-Private,1,1,4,18080
-3,private,Pulmonology,consultation,OPD,1,0,0,650
-3,private,Gynecology,hospitalization,Private,1,6,5,49290
-3,trust,ENT,consultation,OPD,0,0,0,280
-3,trust,Orthopedics,procedure,OPD,1,0,2,11960
-3,private,Gynecology,consultation,OPD,1,0,1,1620
-1,corporate,Cardiology,hospitalization,Semi-Private,0,4,3,56210
-1,corporate,Ophthalmology,hospitalization,ICU,0,7,5,227510
-1,private,Pulmonology,diagnostic,OPD,0,0,2,3670
-1,trust,ENT,procedure,OPD,0,0,0,10670
-1,corporate,Pulmonology,consultation,OPD,1,0,1,3990
-1,govt,Gastroenterology,consultation,OPD,0,0,0,340
-1,private,Pulmonology,diagnostic,OPD,0,0,5,7990
-2,corporate,Cardiology,consultation,OPD,0,0,1,4210
-1,govt,Gastroenterology,consultation,OPD,1,0,0,360
-3,govt,Cardiology,consultation,OPD,0,0,1,700
-3,private,ENT,consultation,OPD,0,0,0,630
-2,govt,Ophthalmology,consultation,OPD,0,0,2,760
-3,govt,Gastroenterology,consultation,OPD,1,0,2,880
-2,private,Pulmonology,consultation,OPD,0,0,0,740
-3,govt,Cardiology,hospitalization,General,0,1,4,2920
-1,corporate,ENT,procedure,OPD,1,0,4,44150
-2,trust,Gynecology,consultation,OPD,0,0,0,440
-1,private,Gynecology,procedure,General,0,1,4,29440
-3,govt,ENT,procedure,OPD,1,0,0,3830
-3,govt,General Medicine,diagnostic,OPD,0,0,3,590
-3,private,Orthopedics,surgery,ICU,1,5,3,232290
-1,corporate,General Medicine,diagnostic,OPD,0,0,5,6890
-1,private,Gynecology,procedure,OPD,0,0,0,21280
-1,private,Gynecology,consultation,OPD,1,0,0,1050
-3,govt,Gastroenterology,procedure,OPD,1,0,0,5140
-3,trust,General Medicine,procedure,General,1,1,2,6600
-3,private,Orthopedics,hospitalization,Semi-Private,1,2,4,14880
-3,private,ENT,hospitalization,Private,0,9,4,61840
-1,corporate,Ophthalmology,hospitalization,ICU,1,7,3,273110
-1,govt,Gastroenterology,consultation,OPD,0,0,0,350
-1,corporate,ENT,consultation,OPD,0,0,0,1280
-1,govt,Gynecology,diagnostic,OPD,0,0,4,1830
-3,govt,Orthopedics,consultation,OPD,0,0,0,180
-3,govt,Cardiology,procedure,OPD,0,0,3,10490
-2,private,Ophthalmology,hospitalization,General,1,2,2,8400
-1,govt,Pulmonology,procedure,General,1,1,2,7320
-2,trust,Gynecology,procedure,OPD,0,0,3,11850
-2,corporate,Gynecology,diagnostic,OPD,0,0,3,6160
-1,corporate,Pulmonology,procedure,OPD,1,0,3,35230
-3,private,General Medicine,surgery,Private,0,4,2,79120
-3,private,Gynecology,consultation,OPD,1,0,0,610
-1,private,Cardiology,procedure,Private,1,1,3,63190
-1,private,Orthopedics,hospitalization,ICU,0,7,4,162280
-1,corporate,Gastroenterology,consultation,OPD,1,0,1,4880
-2,private,Pulmonology,hospitalization,Private,0,7,6,69380
-3,trust,General Medicine,surgery,General,1,4,4,36870
-3,trust,ENT,diagnostic,OPD,1,0,2,1010
-1,trust,Cardiology,consultation,OPD,1,0,1,1790
-2,govt,Ophthalmology,diagnostic,OPD,0,0,1,410
-3,govt,Orthopedics,hospitalization,General,1,6,5,7140
-1,private,Ophthalmology,procedure,Private,1,1,3,36630
-1,trust,Ophthalmology,surgery,ICU,0,7,6,107120
-1,private,Orthopedics,consultation,OPD,1,0,2,3830
-1,trust,Pulmonology,consultation,OPD,1,0,1,1440
-1,corporate,Ophthalmology,diagnostic,OPD,1,0,1,2640
-2,corporate,Pulmonology,consultation,OPD,1,0,2,5690
-1,govt,ENT,consultation,OPD,1,0,0,240
-1,private,ENT,procedure,OPD,1,0,4,25640
-2,private,Cardiology,surgery,Semi-Private,0,3,4,312590
-2,corporate,Ophthalmology,diagnostic,OPD,0,0,1,1900
-2,private,Cardiology,surgery,Private,0,4,6,328710
-3,govt,Ophthalmology,surgery,General,1,2,5,14160
-3,govt,Pulmonology,procedure,General,0,1,2,5090
-2,corporate,Gastroenterology,procedure,Private,1,2,0,59050
-1,private,Gastroenterology,procedure,General,0,2,1,30820
-2,trust,Gynecology,diagnostic,OPD,0,0,5,3290
-1,govt,ENT,consultation,OPD,0,0,0,240
-3,trust,Gastroenterology,diagnostic,OPD,1,0,2,1480
-2,govt,Pulmonology,procedure,OPD,0,0,4,6200
-1,corporate,Gynecology,diagnostic,OPD,1,0,5,12220
-1,corporate,General Medicine,consultation,OPD,0,0,0,790
-2,private,Gynecology,hospitalization,Semi-Private,1,6,5,40690
-1,private,Gynecology,consultation,OPD,1,0,0,990
-3,trust,Gastroenterology,consultation,OPD,1,0,0,440
-2,trust,Orthopedics,diagnostic,OPD,0,0,2,1350
-1,private,Orthopedics,consultation,OPD,0,0,2,3420
-1,trust,Ophthalmology,procedure,Private,0,1,3,19180
-1,private,Ophthalmology,diagnostic,OPD,0,0,4,4520
-2,corporate,ENT,procedure,OPD,1,0,1,29500
-1,govt,Orthopedics,diagnostic,OPD,0,0,3,1400
-1,trust,Gynecology,surgery,Semi-Private,0,4,6,66600
-2,corporate,Ophthalmology,consultation,OPD,1,0,0,1240
-1,govt,Orthopedics,consultation,OPD,1,0,1,730
-2,govt,Cardiology,procedure,OPD,0,0,2,13150
-2,trust,Cardiology,procedure,Semi-Private,1,2,1,26660
-3,private,Orthopedics,hospitalization,Semi-Private,1,5,3,27170
-2,private,Gynecology,consultation,OPD,0,0,1,1710
-2,govt,Pulmonology,diagnostic,OPD,1,0,2,840
-1,private,Gastroenterology,diagnostic,OPD,0,0,6,10800
-2,trust,Pulmonology,diagnostic,OPD,1,0,5,3180
-3,private,Orthopedics,surgery,Semi-Private,1,5,4,171660
-2,trust,Gastroenterology,surgery,Semi-Private,0,3,5,69810
-3,govt,Orthopedics,hospitalization,General,1,4,2,4220
-2,govt,Cardiology,procedure,OPD,0,0,3,11550
-3,govt,Gynecology,diagnostic,OPD,0,0,3,920
-2,govt,ENT,hospitalization,Private,0,4,4,10390
-3,private,Pulmonology,hospitalization,Private,1,4,4,34590
-3,trust,Gastroenterology,hospitalization,Semi-Private,1,4,5,14270
-2,trust,ENT,hospitalization,General,0,2,4,6450
-1,corporate,Ophthalmology,diagnostic,OPD,0,0,6,10930
-3,govt,Orthopedics,consultation,OPD,0,0,0,190
-1,corporate,Cardiology,procedure,OPD,0,0,3,80060
-3,private,Cardiology,procedure,Private,1,2,0,47950
-3,private,Ophthalmology,hospitalization,ICU,0,5,2,80810
-2,govt,Gynecology,hospitalization,General,1,5,2,6800
-2,private,Orthopedics,consultation,OPD,0,0,0,810
-1,govt,Ophthalmology,procedure,General,0,1,3,11240
-2,govt,General Medicine,consultation,OPD,0,0,0,110
-2,corporate,Gastroenterology,hospitalization,Semi-Private,1,5,4,55820
-3,govt,Ophthalmology,surgery,General,0,4,5,15230
-1,private,Pulmonology,procedure,General,0,2,3,29290
-1,private,Orthopedics,hospitalization,Private,0,5,3,48350
-2,trust,ENT,procedure,Semi-Private,0,1,0,12080
-1,private,Pulmonology,surgery,Semi-Private,0,2,3,142640
-1,corporate,Pulmonology,procedure,Private,0,1,3,43770
-3,govt,Pulmonology,hospitalization,General,0,4,3,4620
-3,private,Ophthalmology,hospitalization,Semi-Private,0,6,3,27730
-1,govt,Pulmonology,surgery,General,0,6,4,52650
-1,trust,Orthopedics,procedure,ICU,1,2,0,45320
-2,trust,Gynecology,procedure,OPD,1,0,0,12240
-1,private,Cardiology,consultation,OPD,0,0,0,1320
-1,corporate,Ophthalmology,procedure,Private,0,2,4,69250
-2,corporate,Orthopedics,surgery,Private,1,3,4,270490
-1,private,Pulmonology,consultation,OPD,1,0,2,4190
-3,private,Cardiology,surgery,Private,1,5,4,269030
-1,govt,ENT,consultation,OPD,0,0,0,240
-1,corporate,Pulmonology,surgery,Private,1,6,3,311120
-3,trust,General Medicine,consultation,OPD,0,0,0,180
-1,corporate,Pulmonology,consultation,OPD,1,0,0,1780
-2,govt,Cardiology,procedure,General,1,1,4,14790
-1,corporate,Gynecology,procedure,ICU,0,1,3,73270
-2,trust,Gastroenterology,consultation,OPD,1,0,1,1190
-1,trust,Pulmonology,diagnostic,OPD,0,0,2,1650
-2,trust,Cardiology,hospitalization,Private,0,5,3,26740
-2,corporate,Ophthalmology,diagnostic,OPD,1,0,3,5280
-1,private,Gynecology,diagnostic,OPD,1,0,7,11440
-1,corporate,Cardiology,diagnostic,OPD,0,0,3,10100
-1,govt,Pulmonology,surgery,Private,0,4,5,58210
-3,private,Gynecology,procedure,OPD,0,0,1,15500
-1,private,Cardiology,diagnostic,OPD,0,0,2,4080
-1,trust,Ophthalmology,hospitalization,Private,0,9,4,45920
-2,private,Gynecology,consultation,OPD,1,0,1,1860
-3,govt,General Medicine,hospitalization,General,1,4,2,4460
-1,private,Ophthalmology,diagnostic,OPD,1,0,3,3780
-2,private,Cardiology,hospitalization,Private,1,2,1,22080
-1,private,Gastroenterology,procedure,OPD,1,0,4,30330
-1,private,Gynecology,surgery,Private,1,5,3,160450
-1,private,Orthopedics,consultation,OPD,0,0,1,2470
-3,govt,Cardiology,consultation,OPD,0,0,0,270
-1,corporate,Pulmonology,consultation,OPD,0,0,0,1500
-1,corporate,Pulmonology,procedure,Private,1,2,2,64750
-1,corporate,Gastroenterology,hospitalization,Semi-Private,0,8,4,101280
-2,trust,Cardiology,diagnostic,OPD,1,0,3,2940
-1,govt,Cardiology,procedure,OPD,0,0,2,13800
-2,private,General Medicine,consultation,OPD,1,0,0,380
-2,private,Cardiology,consultation,OPD,0,0,0,1060
-3,private,Gastroenterology,surgery,Private,0,8,4,155560
-3,trust,General Medicine,diagnostic,OPD,0,0,4,1330
-3,trust,Pulmonology,procedure,OPD,0,0,0,6670
-1,trust,Cardiology,procedure,OPD,0,0,4,30150
-3,private,Orthopedics,diagnostic,OPD,0,0,4,4660
-1,private,General Medicine,hospitalization,Private,0,4,2,40660
-2,govt,ENT,surgery,General,0,10,4,29050
-1,trust,Ophthalmology,surgery,General,0,6,4,50450
-1,govt,Ophthalmology,diagnostic,OPD,0,0,4,1570
-3,private,Pulmonology,consultation,OPD,0,0,2,2910
-1,private,Ophthalmology,consultation,OPD,0,0,0,810
-2,private,Pulmonology,hospitalization,Private,0,5,2,40270
-2,trust,Pulmonology,consultation,OPD,1,0,2,1640
-1,corporate,ENT,consultation,OPD,1,0,0,1550
-3,govt,Orthopedics,surgery,General,0,7,3,53670
-1,corporate,General Medicine,surgery,Private,0,2,5,142800
-2,private,Gastroenterology,consultation,OPD,1,0,2,3680
-3,private,ENT,diagnostic,OPD,0,0,8,7060
-2,govt,Ophthalmology,procedure,OPD,1,0,1,6280
-3,govt,Gynecology,consultation,OPD,0,0,0,190
-3,private,Cardiology,diagnostic,OPD,0,0,2,3190
-3,govt,Ophthalmology,consultation,OPD,0,0,1,400
-3,private,Ophthalmology,consultation,OPD,0,0,0,540
-3,govt,Orthopedics,diagnostic,OPD,1,0,5,1610
-1,govt,Orthopedics,diagnostic,OPD,0,0,5,2460
-1,corporate,Gastroenterology,procedure,Private,0,1,4,69040
-3,trust,Ophthalmology,consultation,OPD,1,0,0,320
-1,private,Gastroenterology,consultation,OPD,0,0,0,1170
-2,private,ENT,surgery,General,1,4,6,72930
-2,private,Cardiology,procedure,OPD,0,0,4,42880
-2,corporate,Orthopedics,diagnostic,OPD,1,0,4,8240
-3,govt,Orthopedics,diagnostic,OPD,1,0,2,650
-2,govt,Pulmonology,consultation,OPD,0,0,0,230
-2,private,Gastroenterology,hospitalization,Semi-Private,1,4,5,30930
-1,trust,ENT,hospitalization,General,0,3,5,10580
-1,corporate,ENT,diagnostic,OPD,0,0,1,2140
-2,govt,Pulmonology,diagnostic,OPD,0,0,3,1230
-3,govt,General Medicine,procedure,OPD,0,0,4,2950
-1,govt,Ophthalmology,consultation,OPD,0,0,1,590
-2,trust,Cardiology,diagnostic,OPD,1,0,3,3270
-2,govt,Gastroenterology,diagnostic,OPD,1,0,6,2710
-1,corporate,Gynecology,procedure,Semi-Private,0,1,2,53470
-2,private,General Medicine,hospitalization,Private,0,2,1,16210
-1,trust,Pulmonology,diagnostic,OPD,0,0,1,1020
-1,private,Pulmonology,diagnostic,OPD,0,0,4,6140
-2,trust,Gynecology,consultation,OPD,1,0,1,1080
-2,trust,Cardiology,diagnostic,OPD,1,0,3,3080
-3,govt,Gastroenterology,consultation,OPD,1,0,0,220
-1,corporate,Cardiology,hospitalization,ICU,0,7,3,268060
-2,govt,Gynecology,hospitalization,ICU,0,5,4,30110
-2,govt,ENT,surgery,General,0,3,6,27770
-1,corporate,General Medicine,procedure,OPD,1,0,3,26670
-2,private,Cardiology,consultation,OPD,1,0,0,1050
-2,private,General Medicine,hospitalization,Private,1,6,4,52200
-2,corporate,Orthopedics,hospitalization,Private,1,4,3,55210
-1,corporate,Gynecology,hospitalization,Private,0,3,3,50170
-2,private,Cardiology,procedure,OPD,0,0,1,39220
-1,private,Pulmonology,hospitalization,Private,1,4,2,51150
-3,private,Gynecology,surgery,Semi-Private,0,6,5,85410
-3,trust,Gynecology,procedure,General,1,2,0,11320
-1,private,Gastroenterology,consultation,OPD,0,0,0,950
-2,private,Pulmonology,hospitalization,Semi-Private,0,2,3,14900
-1,govt,Gastroenterology,consultation,OPD,1,0,0,320
-1,private,ENT,hospitalization,Private,0,7,5,68830
-1,govt,Gastroenterology,procedure,OPD,1,0,3,8410
-2,corporate,ENT,procedure,OPD,1,0,4,33140
-3,trust,Gastroenterology,diagnostic,OPD,1,0,2,1290
-1,trust,Pulmonology,surgery,General,0,4,3,74510
-1,trust,Ophthalmology,procedure,Private,0,2,4,30970
-1,corporate,Ophthalmology,diagnostic,OPD,0,0,4,6890
-1,govt,Ophthalmology,procedure,OPD,1,0,2,7980
-3,trust,General Medicine,procedure,OPD,1,0,4,6450
-1,private,Gynecology,procedure,OPD,0,0,3,30180
-2,govt,Orthopedics,diagnostic,OPD,0,0,8,2800
-2,private,Orthopedics,procedure,OPD,0,0,4,25000
-2,private,Gastroenterology,consultation,OPD,0,0,1,2290
-3,govt,ENT,consultation,OPD,0,0,0,190
-1,trust,General Medicine,diagnostic,OPD,1,0,4,1850
-2,trust,Orthopedics,surgery,Semi-Private,0,5,5,104100
-2,trust,General Medicine,procedure,OPD,0,0,2,6250
-2,govt,ENT,diagnostic,OPD,1,0,7,2180
-3,private,ENT,surgery,Private,0,5,4,83470
-1,private,Ophthalmology,hospitalization,Semi-Private,0,3,3,21380
-1,trust,Cardiology,diagnostic,OPD,0,0,2,2260
-2,govt,Gynecology,hospitalization,General,0,5,3,6600
-1,private,ENT,procedure,OPD,1,0,3,23660
-1,corporate,Orthopedics,hospitalization,Semi-Private,0,9,7,112170
-2,govt,Gynecology,diagnostic,OPD,0,0,7,2320
-1,private,Orthopedics,hospitalization,ICU,1,2,1,50520
-3,govt,Gastroenterology,consultation,OPD,0,0,2,990
-1,govt,Gynecology,procedure,OPD,0,0,2,7890
-2,private,Gastroenterology,hospitalization,Private,1,2,1,19880
-1,corporate,Gynecology,surgery,Private,1,2,3,193490
-1,corporate,Ophthalmology,hospitalization,Semi-Private,0,4,3,43250
-3,govt,ENT,consultation,OPD,0,0,0,160
-1,trust,Orthopedics,diagnostic,OPD,0,0,2,1930
-2,trust,General Medicine,diagnostic,OPD,0,0,7,2670
-2,trust,Cardiology,procedure,Semi-Private,1,2,1,32970
-2,trust,Pulmonology,diagnostic,OPD,0,0,3,2480
-2,private,ENT,surgery,Private,0,6,6,116070
-2,private,Cardiology,hospitalization,Private,0,2,2,19790
-2,govt,Pulmonology,hospitalization,General,0,4,5,6200
-1,private,Orthopedics,procedure,OPD,0,0,0,27890
-2,private,Gynecology,surgery,Private,0,4,6,112590
-1,private,Cardiology,procedure,OPD,0,0,3,52380
-1,private,General Medicine,surgery,Private,1,9,5,145530
-2,corporate,Ophthalmology,diagnostic,OPD,0,0,4,6690
-2,private,Pulmonology,consultation,OPD,0,0,0,810
-1,corporate,Orthopedics,surgery,Private,0,9,5,405790
-2,private,ENT,procedure,OPD,1,0,0,16250
-1,private,Orthopedics,consultation,OPD,1,0,1,2620
-2,private,Orthopedics,consultation,OPD,1,0,0,850
-2,private,Orthopedics,consultation,OPD,0,0,0,770
-3,trust,Pulmonology,consultation,OPD,0,0,2,1460
-2,trust,Gynecology,consultation,OPD,0,0,2,1590
-3,trust,Ophthalmology,procedure,OPD,1,0,3,11540
-3,govt,Ophthalmology,diagnostic,OPD,1,0,2,620
-2,govt,ENT,diagnostic,OPD,0,0,6,1550
-3,trust,Ophthalmology,procedure,OPD,1,0,1,10340
-1,govt,Gastroenterology,hospitalization,General,1,2,3,4560
-1,private,Orthopedics,hospitalization,Private,0,2,2,23220
-2,corporate,Pulmonology,diagnostic,OPD,0,0,2,4180
-1,corporate,Gastroenterology,hospitalization,Private,1,5,3,83570
-2,private,Ophthalmology,procedure,Semi-Private,0,2,3,33900
-2,private,Gastroenterology,surgery,Semi-Private,1,4,2,148930
-2,govt,General Medicine,consultation,OPD,0,0,1,290
-2,govt,ENT,diagnostic,OPD,0,0,6,1940
-2,private,Pulmonology,diagnostic,OPD,0,0,8,9600
-2,trust,General Medicine,surgery,General,0,4,3,40180
-3,trust,Orthopedics,procedure,ICU,0,1,0,16490
-2,private,ENT,consultation,OPD,1,0,0,680
-2,govt,Gastroenterology,surgery,General,0,2,2,37420
-2,govt,Gynecology,consultation,OPD,0,0,1,600
-3,private,Cardiology,hospitalization,Semi-Private,0,4,4,29500
-3,govt,Ophthalmology,consultation,OPD,0,0,0,190
-1,private,Gynecology,surgery,Private,0,7,2,162760
-1,private,Gastroenterology,consultation,OPD,1,0,0,1360
-2,trust,Pulmonology,procedure,Private,0,1,1,13630
-1,corporate,Gastroenterology,diagnostic,OPD,0,0,5,14210
-1,private,Orthopedics,consultation,OPD,0,0,0,940
-1,govt,Ophthalmology,hospitalization,General,0,3,5,5380
-2,private,Ophthalmology,surgery,ICU,0,3,6,97880
-2,trust,Cardiology,diagnostic,OPD,0,0,3,3170
-3,private,Ophthalmology,hospitalization,Private,0,3,5,20730
-2,trust,Ophthalmology,diagnostic,OPD,0,0,4,2380
-1,private,ENT,surgery,Semi-Private,0,2,3,90460
-2,trust,Cardiology,consultation,OPD,0,0,0,640
-3,govt,Cardiology,consultation,OPD,0,0,1,720
-2,govt,Pulmonology,procedure,Private,1,2,3,11960
-1,govt,ENT,procedure,OPD,0,0,1,6700
-1,trust,General Medicine,consultation,OPD,0,0,0,240
-2,govt,Gynecology,hospitalization,General,0,5,5,7340
-1,trust,Ophthalmology,diagnostic,OPD,0,0,6,3650
-1,trust,General Medicine,diagnostic,OPD,0,0,5,2290
-2,govt,Ophthalmology,hospitalization,General,0,3,3,4250
-1,trust,Ophthalmology,diagnostic,OPD,0,0,2,1560
-3,govt,Orthopedics,hospitalization,General,0,4,4,4770
-3,govt,Ophthalmology,surgery,General,1,3,3,14000
-2,private,Cardiology,diagnostic,OPD,0,0,4,6840
-2,corporate,Ophthalmology,procedure,Private,0,2,4,55740
-2,govt,ENT,surgery,General,1,4,5,23530
-3,govt,Ophthalmology,consultation,OPD,1,0,0,170
-2,private,ENT,diagnostic,OPD,1,0,5,5720
-2,private,Pulmonology,hospitalization,Semi-Private,0,4,2,26610
-1,corporate,General Medicine,diagnostic,OPD,1,0,5,6190
-2,trust,Cardiology,diagnostic,OPD,0,0,3,3020
-1,corporate,Cardiology,consultation,OPD,1,0,0,2210
-3,private,ENT,procedure,Private,0,2,1,26880
-3,trust,General Medicine,procedure,OPD,1,0,4,6360
-3,govt,Ophthalmology,diagnostic,OPD,0,0,2,480
-3,private,Cardiology,procedure,Semi-Private,1,1,0,35890
-1,corporate,Pulmonology,procedure,Private,0,1,4,53730
-1,private,Gynecology,hospitalization,Private,1,4,3,41040
-1,govt,General Medicine,procedure,OPD,1,0,3,4720
-2,trust,General Medicine,procedure,OPD,1,0,2,6250
-3,trust,Pulmonology,hospitalization,General,0,4,5,10740
-2,trust,Gastroenterology,procedure,OPD,1,0,1,11640
-1,trust,Gynecology,consultation,OPD,0,0,1,1340
-3,trust,Cardiology,procedure,OPD,0,0,2,20100
-2,private,Gastroenterology,procedure,Private,0,1,1,29340
-1,corporate,Gastroenterology,diagnostic,OPD,0,0,1,3430
-3,govt,ENT,consultation,OPD,0,0,1,420
-3,trust,Ophthalmology,consultation,OPD,1,0,0,290
-1,govt,Pulmonology,procedure,General,0,1,2,7600
-2,corporate,Cardiology,consultation,OPD,0,0,0,1620
-1,trust,General Medicine,surgery,General,1,3,3,49970
-3,trust,Gastroenterology,consultation,OPD,0,0,1,1120
-1,govt,Cardiology,diagnostic,OPD,0,0,5,2950
-3,govt,Gastroenterology,diagnostic,OPD,1,0,5,1800
-2,private,Gastroenterology,procedure,Private,1,1,3,37400
-3,govt,Pulmonology,hospitalization,General,0,3,5,4330
-3,private,Orthopedics,consultation,OPD,0,0,1,1530
-1,corporate,General Medicine,diagnostic,OPD,1,0,8,11590
-1,private,General Medicine,hospitalization,ICU,0,3,2,70610
-2,govt,Pulmonology,surgery,General,0,5,3,39230
-2,govt,Cardiology,consultation,OPD,0,0,0,360
-1,private,Orthopedics,consultation,OPD,1,0,0,1090
-3,trust,Gastroenterology,consultation,OPD,0,0,1,1110
-1,trust,Gynecology,consultation,OPD,0,0,1,1310
-1,corporate,General Medicine,consultation,OPD,0,0,1,2300
-1,private,ENT,procedure,OPD,1,0,3,23770
-3,govt,Cardiology,consultation,OPD,1,0,1,580
-1,private,General Medicine,consultation,OPD,0,0,0,540
-2,private,Gynecology,surgery,Private,0,6,4,119400
-1,private,ENT,surgery,General,0,4,3,95200
-2,govt,Gastroenterology,procedure,OPD,0,0,0,6750
-3,private,General Medicine,diagnostic,OPD,0,0,3,1580
-2,govt,Gastroenterology,hospitalization,General,1,6,5,8540
-1,corporate,Ophthalmology,procedure,Private,1,2,4,72400
-2,govt,Cardiology,diagnostic,OPD,0,0,2,1080
-3,trust,Ophthalmology,procedure,General,0,1,1,11920
-1,govt,Ophthalmology,consultation,OPD,0,0,0,260
-2,private,General Medicine,consultation,OPD,0,0,1,1070
-1,corporate,Gynecology,consultation,OPD,1,0,1,3440
-1,corporate,Orthopedics,diagnostic,OPD,1,0,4,9120
-1,corporate,Cardiology,procedure,OPD,1,0,4,90570
-1,govt,Cardiology,hospitalization,General,0,5,2,9360
-1,corporate,ENT,consultation,OPD,1,0,2,5410
-1,corporate,Orthopedics,procedure,Semi-Private,1,2,2,73760
-1,govt,Pulmonology,consultation,OPD,0,0,0,300
-1,private,Orthopedics,hospitalization,Private,1,1,3,16110
-1,private,Orthopedics,diagnostic,OPD,1,0,5,8360
-2,govt,Pulmonology,procedure,OPD,0,0,1,5070
-2,private,ENT,consultation,OPD,0,0,0,620
-2,private,Orthopedics,hospitalization,Private,0,1,3,11520
-1,private,ENT,diagnostic,OPD,0,0,8,9500
-1,trust,Orthopedics,hospitalization,Semi-Private,0,7,5,32390
-2,private,Cardiology,procedure,General,0,2,3,47520
-2,govt,Gynecology,diagnostic,OPD,1,0,6,2170
-2,private,Pulmonology,procedure,OPD,0,0,1,15300
-3,trust,General Medicine,consultation,OPD,0,0,0,180
-1,private,ENT,procedure,OPD,0,0,0,20390
-1,private,Orthopedics,consultation,OPD,0,0,0,820
-2,corporate,Ophthalmology,procedure,ICU,1,2,3,89120
-3,trust,ENT,consultation,OPD,1,0,1,670
-1,govt,ENT,consultation,OPD,0,0,0,210
-2,private,Gynecology,hospitalization,ICU,1,1,4,22650
-3,govt,Pulmonology,consultation,OPD,0,0,0,220
-3,govt,Ophthalmology,procedure,OPD,0,0,2,5790
-1,govt,Gynecology,diagnostic,OPD,1,0,4,1780
-2,private,Gastroenterology,diagnostic,OPD,0,0,1,1920
-1,govt,ENT,procedure,General,0,1,0,7820
-3,private,Pulmonology,procedure,ICU,0,2,3,43990
-1,govt,ENT,consultation,OPD,0,0,0,280
-3,govt,Pulmonology,surgery,ICU,1,7,3,60590
-1,corporate,Orthopedics,surgery,Private,0,9,5,414850
-1,corporate,General Medicine,consultation,OPD,0,0,1,1910
-2,corporate,Orthopedics,surgery,Private,1,4,3,292790
-3,private,Gastroenterology,procedure,OPD,1,0,0,16300
-1,trust,Gastroenterology,consultation,OPD,0,0,0,610
-1,corporate,Pulmonology,consultation,OPD,1,0,1,4370
-1,govt,Pulmonology,hospitalization,ICU,0,3,2,24900
-1,trust,General Medicine,surgery,Semi-Private,0,4,4,49050
-1,corporate,Pulmonology,consultation,OPD,0,0,0,1540
-1,private,General Medicine,consultation,OPD,1,0,1,1260
-2,corporate,Orthopedics,consultation,OPD,1,0,1,3500
-2,private,Cardiology,hospitalization,Private,1,2,3,23910
-1,corporate,Cardiology,hospitalization,Private,1,5,2,86350
-1,trust,Cardiology,diagnostic,OPD,0,0,5,6160
-1,private,Ophthalmology,hospitalization,Private,1,7,6,73220
-1,private,ENT,consultation,OPD,1,0,1,1970
-1,trust,Cardiology,consultation,OPD,1,0,0,680
-2,private,Cardiology,diagnostic,OPD,0,0,7,10980
-2,trust,General Medicine,procedure,OPD,1,0,2,6280
-1,govt,Gynecology,surgery,General,0,4,6,34780
-3,govt,Pulmonology,consultation,OPD,1,0,1,520
-2,trust,Cardiology,consultation,OPD,1,0,0,620
-1,corporate,Gynecology,surgery,ICU,1,4,6,344070
-1,private,Ophthalmology,diagnostic,OPD,1,0,2,2750
-2,govt,Gynecology,procedure,OPD,0,0,0,5100
-1,trust,Ophthalmology,hospitalization,Semi-Private,0,4,5,18180
-3,trust,Gastroenterology,procedure,OPD,1,0,3,11060
-3,private,General Medicine,consultation,OPD,0,0,0,350
-3,private,ENT,consultation,OPD,1,0,2,2280
-2,corporate,General Medicine,hospitalization,ICU,0,3,2,84240
-1,private,Pulmonology,hospitalization,ICU,1,4,5,106990
-1,govt,Cardiology,hospitalization,General,1,4,4,10550
-3,govt,Gastroenterology,procedure,OPD,1,0,3,7040
-1,private,Ophthalmology,consultation,OPD,0,0,0,800
-1,corporate,Gynecology,hospitalization,ICU,1,1,3,45090
-3,private,Cardiology,hospitalization,Semi-Private,0,2,3,15520
-1,private,Cardiology,consultation,OPD,1,0,1,3210
-2,private,Pulmonology,hospitalization,Semi-Private,1,4,5,31800
-1,corporate,Orthopedics,consultation,OPD,0,0,0,1500
-1,govt,Orthopedics,hospitalization,General,0,5,5,9470
-2,govt,Orthopedics,consultation,OPD,0,0,0,230
-3,govt,Pulmonology,diagnostic,OPD,0,0,2,630
-3,govt,Orthopedics,diagnostic,OPD,1,0,4,1130
-3,private,ENT,surgery,Semi-Private,1,3,2,64310
-2,govt,General Medicine,procedure,OPD,1,0,2,3170
-2,private,Gynecology,diagnostic,OPD,1,0,3,3710
-1,private,Ophthalmology,procedure,OPD,0,0,2,31880
-2,private,Gynecology,diagnostic,OPD,1,0,1,1670
-3,trust,Gynecology,diagnostic,OPD,0,0,7,3350
-1,govt,ENT,hospitalization,Semi-Private,0,6,5,13800
-2,private,Gastroenterology,hospitalization,Semi-Private,1,3,2,20690
-2,corporate,ENT,diagnostic,OPD,0,0,5,7520
-2,trust,Pulmonology,procedure,General,0,1,2,11510
-2,private,General Medicine,hospitalization,Private,1,7,4,64640
-2,trust,Pulmonology,diagnostic,OPD,0,0,3,2160
-1,govt,Cardiology,procedure,OPD,1,0,3,17060
-2,trust,General Medicine,consultation,OPD,1,0,0,210
-2,corporate,Gastroenterology,consultation,OPD,0,0,0,1440
-1,trust,General Medicine,diagnostic,OPD,1,0,3,1760
-1,corporate,General Medicine,procedure,Semi-Private,1,1,3,34110
-2,corporate,Ophthalmology,consultation,OPD,1,0,1,3000
-3,private,ENT,consultation,OPD,1,0,1,1410
-1,corporate,Gynecology,consultation,OPD,1,0,1,4020
-1,corporate,Gynecology,hospitalization,Private,1,4,5,78860
-3,corporate,Pulmonology,hospitalization,ICU,1,4,5,112430
-1,trust,General Medicine,consultation,OPD,1,0,0,260
-1,corporate,Orthopedics,diagnostic,OPD,0,0,5,12390
-2,private,Orthopedics,surgery,General,0,5,5,167900
-2,govt,Gynecology,procedure,OPD,0,0,0,6030
-1,private,Gynecology,procedure,Private,1,2,4,53470
-1,govt,Cardiology,procedure,Semi-Private,0,2,2,19990
-2,govt,Orthopedics,procedure,General,1,2,0,8380
-3,private,Gastroenterology,consultation,OPD,1,0,0,840
-2,govt,Gynecology,procedure,OPD,0,0,2,6250
-2,govt,General Medicine,hospitalization,General,0,7,6,9300
-2,govt,Orthopedics,consultation,OPD,1,0,1,530
-1,corporate,Gynecology,hospitalization,ICU,1,2,4,82570
-2,trust,Ophthalmology,surgery,General,0,4,3,29340
-1,private,Orthopedics,hospitalization,Semi-Private,0,6,6,43470
-3,trust,General Medicine,procedure,Private,0,1,1,8900
-2,trust,Ophthalmology,diagnostic,OPD,1,0,4,2470
-1,corporate,ENT,hospitalization,Private,1,5,2,80390
-2,private,Gastroenterology,diagnostic,OPD,0,0,3,3900
-3,trust,Orthopedics,consultation,OPD,0,0,0,310
-2,trust,General Medicine,consultation,OPD,0,0,0,210
-3,govt,ENT,procedure,OPD,0,0,0,4690
-2,private,Gastroenterology,consultation,OPD,0,0,0,950
-3,private,Orthopedics,consultation,OPD,1,0,1,1670
-1,govt,Gynecology,hospitalization,General,0,4,4,7450
-1,govt,ENT,hospitalization,Semi-Private,0,3,4,6400
-2,govt,ENT,consultation,OPD,0,0,1,480
-3,trust,Pulmonology,surgery,General,1,2,5,56940
-1,private,ENT,consultation,OPD,0,0,0,790
-3,govt,Pulmonology,consultation,OPD,0,0,2,860
-3,trust,Gastroenterology,procedure,ICU,1,1,0,18410
-2,trust,Gastroenterology,hospitalization,ICU,0,6,4,68660
-2,govt,Ophthalmology,surgery,General,0,5,5,19560
-3,private,ENT,diagnostic,OPD,0,0,8,6790
-2,govt,Ophthalmology,procedure,Semi-Private,0,2,2,11280
-2,corporate,ENT,consultation,OPD,0,0,0,950
-1,private,General Medicine,procedure,Private,0,2,4,30470
-2,private,Ophthalmology,surgery,Private,0,8,5,121220
-3,trust,Orthopedics,diagnostic,OPD,1,0,1,750
-1,corporate,Gynecology,surgery,Semi-Private,0,3,3,193200
-3,govt,Gastroenterology,consultation,OPD,0,0,1,560
-3,private,Ophthalmology,consultation,OPD,0,0,1,1450
-1,private,Ophthalmology,diagnostic,OPD,0,0,8,9450
-1,private,Orthopedics,surgery,ICU,0,3,5,267940
-3,private,Pulmonology,surgery,Private,0,5,3,136890
-1,govt,Cardiology,consultation,OPD,1,0,0,390
-1,private,Gynecology,consultation,OPD,0,0,0,890
-1,corporate,General Medicine,consultation,OPD,0,0,1,1930
-3,trust,Gynecology,procedure,General,0,2,4,13970
-1,govt,Cardiology,surgery,General,0,3,4,98570
-1,trust,Pulmonology,diagnostic,OPD,1,0,8,7280
-2,trust,Orthopedics,consultation,OPD,1,0,0,440
-2,corporate,ENT,hospitalization,Private,0,5,2,68800
-1,private,Gynecology,consultation,OPD,0,0,1,1900
-2,private,Gastroenterology,consultation,OPD,0,0,0,860
-2,corporate,General Medicine,hospitalization,Private,0,6,4,68050
-2,private,Ophthalmology,hospitalization,Private,0,2,4,17720
-2,corporate,General Medicine,consultation,OPD,0,0,0,630
-1,govt,Gynecology,procedure,ICU,0,1,3,14630
-2,trust,Orthopedics,diagnostic,OPD,1,0,1,890
-2,govt,Orthopedics,surgery,ICU,1,2,4,60810
-2,govt,Gastroenterology,diagnostic,OPD,0,0,1,560
-1,trust,Ophthalmology,surgery,General,0,7,4,44860
-2,corporate,Pulmonology,hospitalization,ICU,1,1,1,35620
-1,private,Cardiology,diagnostic,OPD,0,0,7,14780
-1,private,General Medicine,consultation,OPD,1,0,1,1410
-1,govt,Orthopedics,hospitalization,ICU,0,7,3,51720
-1,govt,Cardiology,consultation,OPD,0,0,2,1640
-1,private,ENT,consultation,OPD,0,0,2,3500
-1,private,Gynecology,surgery,Private,0,3,5,123220
-1,trust,ENT,surgery,General,0,5,4,54470
-3,govt,Pulmonology,surgery,General,0,5,2,30380
-3,private,General Medicine,hospitalization,Private,0,2,1,12550
-3,private,Orthopedics,hospitalization,Private,1,4,2,28080
-2,private,Gastroenterology,surgery,Semi-Private,0,3,6,115030
-2,govt,Gastroenterology,procedure,OPD,0,0,0,6120
-2,private,General Medicine,surgery,Semi-Private,0,3,6,78140
-2,corporate,Gastroenterology,hospitalization,ICU,1,1,3,38710
-1,govt,ENT,procedure,General,0,2,0,7760
-1,private,Cardiology,surgery,Private,0,5,4,420340
-2,private,Ophthalmology,surgery,Private,0,4,6,86460
-1,corporate,ENT,procedure,OPD,0,0,3,34830
-3,private,Orthopedics,procedure,OPD,1,0,0,17710
-2,govt,General Medicine,consultation,OPD,0,0,1,340
-1,trust,Pulmonology,surgery,Semi-Private,1,5,3,96450
-2,trust,ENT,consultation,OPD,0,0,0,330
-2,govt,General Medicine,consultation,OPD,1,0,0,120
-3,trust,Orthopedics,hospitalization,Private,0,5,3,21030
-2,corporate,Gastroenterology,consultation,OPD,0,0,1,3250
-3,private,General Medicine,procedure,OPD,1,0,2,9450
-3,trust,Cardiology,consultation,OPD,0,0,0,440
-1,corporate,Ophthalmology,hospitalization,Semi-Private,0,4,2,45660
-3,trust,Cardiology,consultation,OPD,0,0,2,2140
-2,govt,Ophthalmology,procedure,OPD,1,0,4,7560
-2,corporate,Gastroenterology,surgery,Private,0,4,6,223050
-1,govt,Gastroenterology,surgery,General,0,8,6,43620
-2,govt,Orthopedics,procedure,OPD,1,0,1,6330
-2,trust,Pulmonology,consultation,OPD,0,0,1,1080
-1,private,Pulmonology,procedure,Private,1,2,4,41810
-2,trust,Gastroenterology,diagnostic,OPD,1,0,3,2680
-2,private,Cardiology,surgery,Private,1,4,3,385200
-2,private,Orthopedics,consultation,OPD,0,0,0,720
-1,govt,Ophthalmology,consultation,OPD,1,0,0,230
-2,private,Ophthalmology,procedure,OPD,0,0,4,25100
-1,corporate,General Medicine,procedure,OPD,1,0,4,27740
-1,govt,ENT,procedure,General,1,2,1,7790
-1,trust,Ophthalmology,diagnostic,OPD,0,0,4,2800
-2,private,Cardiology,hospitalization,Private,0,4,4,47720
-1,corporate,ENT,procedure,OPD,0,0,4,32420
-1,govt,Cardiology,procedure,OPD,1,0,0,12650
-3,private,Gynecology,surgery,Private,0,9,4,117730
-3,govt,Gastroenterology,hospitalization,General,1,7,6,8820
-2,corporate,ENT,hospitalization,Private,1,3,4,49040
-1,govt,Pulmonology,consultation,OPD,0,0,0,310
-1,corporate,Gynecology,consultation,OPD,0,0,2,4770
-1,corporate,ENT,surgery,Semi-Private,1,7,3,215680
-3,govt,Cardiology,consultation,OPD,1,0,2,1040
-2,govt,Orthopedics,hospitalization,General,0,3,4,5390
-2,corporate,Gynecology,diagnostic,OPD,0,0,2,3710
-2,trust,Orthopedics,procedure,OPD,0,0,1,11880
-2,govt,Gastroenterology,diagnostic,OPD,1,0,4,1860
-1,govt,Pulmonology,procedure,OPD,0,0,1,6290
-1,corporate,Pulmonology,diagnostic,OPD,1,0,2,5970
-2,trust,Ophthalmology,diagnostic,OPD,1,0,2,1100
-2,govt,Cardiology,surgery,General,0,7,3,99650
-1,corporate,General Medicine,procedure,OPD,1,0,1,19030
-3,private,Pulmonology,surgery,Private,0,4,5,120040
-1,govt,ENT,hospitalization,General,0,4,4,5720
-1,private,Gynecology,diagnostic,OPD,1,0,3,4780
-2,private,General Medicine,hospitalization,Semi-Private,0,3,5,17870
-3,govt,Gynecology,procedure,General,0,1,3,5790
-2,private,Cardiology,consultation,OPD,1,0,0,1180
-2,private,Ophthalmology,diagnostic,OPD,1,0,6,6360
-1,private,Gastroenterology,diagnostic,OPD,1,0,1,2200
-2,private,Cardiology,consultation,OPD,1,0,0,1250
-3,govt,Orthopedics,consultation,OPD,0,0,1,490
-1,trust,General Medicine,consultation,OPD,0,0,0,270
-1,corporate,Gastroenterology,procedure,OPD,0,0,0,38260
-1,private,Pulmonology,hospitalization,ICU,0,4,5,92910
-1,corporate,General Medicine,procedure,OPD,0,0,4,23300
-2,private,Gynecology,hospitalization,Semi-Private,1,4,4,26950
-1,trust,Gynecology,consultation,OPD,0,0,1,1220
-1,trust,Orthopedics,surgery,Private,1,5,5,157040
-3,trust,Orthopedics,procedure,OPD,0,0,3,10550
-1,govt,Ophthalmology,hospitalization,General,0,2,3,2930
-1,corporate,Gynecology,diagnostic,OPD,0,0,2,5320
-1,private,Gastroenterology,diagnostic,OPD,0,0,2,4320
-1,govt,Orthopedics,consultation,OPD,1,0,0,290
-2,private,ENT,consultation,OPD,1,0,0,600
-2,private,Gastroenterology,hospitalization,Private,1,4,3,39210
-1,corporate,Cardiology,procedure,OPD,0,0,2,74370
-3,private,Cardiology,hospitalization,Semi-Private,0,5,3,29600
-2,govt,Gastroenterology,surgery,General,1,2,5,32380
-2,trust,Pulmonology,consultation,OPD,0,0,1,1160
-2,govt,Gastroenterology,procedure,OPD,0,0,1,6820
-3,govt,Ophthalmology,diagnostic,OPD,1,0,2,500
-1,corporate,Orthopedics,hospitalization,Private,0,4,3,72360
-1,govt,General Medicine,procedure,ICU,0,2,0,19030
-1,private,Cardiology,consultation,OPD,1,0,2,5550
-3,private,Gastroenterology,surgery,Semi-Private,0,2,4,93280
-3,govt,Gastroenterology,procedure,OPD,0,0,4,6390
-1,trust,Gastroenterology,diagnostic,OPD,0,0,7,6920
-2,govt,General Medicine,diagnostic,OPD,0,0,4,770
-2,private,Ophthalmology,surgery,Private,1,8,6,120340
-1,corporate,Ophthalmology,consultation,OPD,0,0,1,2910
-1,trust,Ophthalmology,procedure,OPD,0,0,0,16400
-1,corporate,General Medicine,hospitalization,Private,1,2,4,38000
-2,private,Gynecology,consultation,OPD,1,0,1,2210
-1,corporate,Gastroenterology,hospitalization,Private,0,6,5,99520
-2,corporate,Ophthalmology,hospitalization,Semi-Private,0,6,3,53290
-2,private,Cardiology,hospitalization,General,0,9,7,52390
-1,private,ENT,procedure,Private,0,2,4,38980
-1,private,Ophthalmology,hospitalization,Semi-Private,1,2,3,16830
-2,private,Gastroenterology,hospitalization,Private,0,7,5,71280
-2,private,Pulmonology,procedure,Semi-Private,0,1,2,21480
-1,private,Ophthalmology,consultation,OPD,1,0,0,750
-1,govt,Gynecology,consultation,OPD,0,0,0,300
-1,corporate,Gynecology,hospitalization,Private,0,4,2,61530
-1,private,General Medicine,diagnostic,OPD,0,0,2,1790
-1,trust,Ophthalmology,procedure,OPD,1,0,2,16030
-3,govt,Cardiology,procedure,OPD,0,0,4,9730
-1,corporate,Pulmonology,diagnostic,OPD,0,0,3,6590
-3,private,ENT,surgery,ICU,0,7,5,160210
-1,private,Pulmonology,procedure,OPD,0,0,1,18290
-1,private,Ophthalmology,hospitalization,Private,1,6,6,56750
-1,private,General Medicine,diagnostic,OPD,0,0,5,4490
-2,govt,Ophthalmology,procedure,Semi-Private,0,1,1,8480
-2,private,ENT,procedure,Semi-Private,1,1,3,23560
-1,corporate,Cardiology,consultation,OPD,1,0,0,1980
-1,trust,Orthopedics,surgery,General,0,3,5,126070
-2,trust,ENT,consultation,OPD,0,0,1,910
-3,govt,Orthopedics,consultation,OPD,0,0,0,230
-3,govt,Pulmonology,surgery,General,1,3,3,31720
-2,govt,Gynecology,procedure,General,0,1,3,7950
-2,private,Orthopedics,diagnostic,OPD,1,0,2,2910
-2,govt,Gastroenterology,surgery,General,1,2,4,37050
-3,govt,Ophthalmology,consultation,OPD,0,0,2,680
-1,trust,Cardiology,consultation,OPD,0,0,0,790
-3,govt,ENT,hospitalization,General,0,3,2,2910
-1,private,Gynecology,consultation,OPD,0,0,0,930
-3,trust,Ophthalmology,hospitalization,General,0,6,5,10560
-1,trust,Ophthalmology,surgery,General,0,2,6,42440
-3,trust,Ophthalmology,consultation,OPD,1,0,2,1330
-3,govt,General Medicine,consultation,OPD,1,0,0,100
-3,private,Gynecology,surgery,ICU,1,7,3,170440
-2,private,General Medicine,diagnostic,OPD,0,0,7,4900
-1,trust,General Medicine,surgery,Private,0,6,5,71290
-1,corporate,Gynecology,consultation,OPD,1,0,0,1770
-1,corporate,Gynecology,procedure,Semi-Private,1,1,0,41700
-2,trust,Gastroenterology,surgery,Private,0,4,3,71250
-1,trust,Ophthalmology,surgery,General,0,2,3,35940
-3,govt,Gastroenterology,hospitalization,General,0,4,3,4340
-2,private,Ophthalmology,surgery,ICU,0,4,6,111440
-2,corporate,Orthopedics,procedure,OPD,0,0,0,30550
-3,govt,Ophthalmology,hospitalization,General,0,1,1,1040
-1,private,Gynecology,surgery,Semi-Private,1,4,2,135330
-2,corporate,Gastroenterology,hospitalization,Private,1,4,3,63310
-1,trust,Orthopedics,consultation,OPD,0,0,1,1250
-1,private,Gynecology,diagnostic,OPD,0,0,5,6850
-1,corporate,Cardiology,consultation,OPD,1,0,0,2370
-2,trust,General Medicine,diagnostic,OPD,0,0,5,1810
-3,trust,General Medicine,consultation,OPD,1,0,1,470
-1,trust,Gastroenterology,diagnostic,OPD,1,0,7,7100
-3,govt,Gynecology,consultation,OPD,0,0,0,200
-3,trust,Gastroenterology,consultation,OPD,0,0,0,450
-2,govt,Orthopedics,consultation,OPD,0,0,1,610
-2,private,Orthopedics,consultation,OPD,1,0,0,890
-1,govt,Gynecology,diagnostic,OPD,1,0,2,880
-3,govt,Gynecology,procedure,ICU,0,1,2,9800
-3,govt,Gynecology,diagnostic,OPD,0,0,6,1710
-3,private,Cardiology,diagnostic,OPD,1,0,5,6770
-1,private,ENT,surgery,Semi-Private,0,5,6,99360
-3,govt,Gynecology,diagnostic,OPD,0,0,2,680
-2,private,General Medicine,procedure,OPD,0,0,3,10860
-2,govt,ENT,surgery,General,1,9,2,26300
-2,govt,Ophthalmology,diagnostic,OPD,1,0,4,1240
-2,govt,ENT,surgery,General,1,3,6,26190
-1,govt,Pulmonology,diagnostic,OPD,0,0,4,1660
-1,govt,Pulmonology,hospitalization,General,0,8,3,11850
-2,trust,Gastroenterology,hospitalization,General,0,4,5,11680
-3,govt,Gynecology,procedure,General,0,1,2,6810
-1,govt,Orthopedics,diagnostic,OPD,0,0,4,1990
-1,private,General Medicine,procedure,Private,1,2,0,33310
-1,govt,ENT,diagnostic,OPD,0,0,3,1070
-2,govt,Pulmonology,surgery,ICU,0,6,2,61080
-3,private,General Medicine,consultation,OPD,0,0,1,900
-2,private,General Medicine,surgery,ICU,0,2,3,94350
-1,govt,Ophthalmology,surgery,General,0,5,6,26550
-3,govt,Orthopedics,consultation,OPD,0,0,1,500
-1,corporate,ENT,diagnostic,OPD,1,0,2,4630
-1,private,Cardiology,diagnostic,OPD,1,0,2,4850
-3,trust,Cardiology,consultation,OPD,0,0,0,520
-1,corporate,Gynecology,procedure,OPD,1,0,2,45500
-2,govt,Orthopedics,procedure,General,1,1,3,7610
-1,private,Gastroenterology,procedure,OPD,0,0,4,25840
-1,corporate,Gastroenterology,procedure,OPD,0,0,3,48380
-1,trust,Gastroenterology,procedure,Private,0,1,2,22520
-1,private,Pulmonology,surgery,Private,1,8,5,209220
-1,private,General Medicine,diagnostic,OPD,1,0,4,3170
-2,trust,Cardiology,diagnostic,OPD,0,0,5,4760
-2,trust,Ophthalmology,consultation,OPD,1,0,0,410
-2,govt,ENT,hospitalization,Semi-Private,0,4,4,8560
-2,govt,Cardiology,surgery,Semi-Private,1,6,6,103390
-2,private,Gastroenterology,consultation,OPD,0,0,0,890
-1,corporate,Ophthalmology,diagnostic,OPD,0,0,1,2220
-1,govt,Orthopedics,surgery,General,1,6,6,70080
-2,govt,Pulmonology,diagnostic,OPD,0,0,4,1560
-3,private,Pulmonology,hospitalization,Private,0,4,3,28450
-3,govt,Orthopedics,consultation,OPD,0,0,2,940
-1,trust,Orthopedics,consultation,OPD,0,0,0,610
-1,private,Ophthalmology,diagnostic,OPD,1,0,2,3070
-1,private,Pulmonology,hospitalization,ICU,0,2,2,44680
-1,private,General Medicine,surgery,Semi-Private,0,5,2,108120
-1,corporate,Gastroenterology,hospitalization,ICU,0,5,5,197800
-2,private,Gastroenterology,diagnostic,OPD,1,0,3,4860
-1,private,ENT,surgery,ICU,0,3,2,154410
-3,trust,Pulmonology,consultation,OPD,0,0,1,960
-1,corporate,Gynecology,procedure,OPD,0,0,0,36940
-1,private,Cardiology,surgery,Private,0,5,4,412570
-2,govt,Gastroenterology,procedure,OPD,0,0,3,7570
-1,corporate,Gynecology,diagnostic,OPD,1,0,7,14050
-2,private,Gynecology,consultation,OPD,0,0,0,790
-1,corporate,Orthopedics,diagnostic,OPD,1,0,4,10280
-3,govt,General Medicine,procedure,OPD,1,0,0,2150
-2,corporate,General Medicine,surgery,Semi-Private,0,4,3,139210
-2,private,Orthopedics,diagnostic,OPD,1,0,2,3330
-3,govt,Gastroenterology,surgery,General,0,4,3,33460
-1,corporate,Pulmonology,consultation,OPD,1,0,1,4200
-1,private,Gastroenterology,diagnostic,OPD,0,0,5,9430
-2,trust,Ophthalmology,procedure,OPD,0,0,0,11820
-1,corporate,Ophthalmology,surgery,Private,1,9,6,251930
-2,corporate,Ophthalmology,procedure,Private,1,2,0,56140
-1,private,Gastroenterology,surgery,Private,0,6,3,189280
-2,private,General Medicine,diagnostic,OPD,1,0,1,920
-1,private,Cardiology,surgery,Private,1,4,2,366780
-1,govt,ENT,hospitalization,General,1,5,3,7270
-1,corporate,General Medicine,hospitalization,Private,1,5,2,84740
-2,corporate,Gynecology,surgery,Private,0,6,4,219240
-1,govt,Orthopedics,diagnostic,OPD,1,0,1,640
-3,govt,Gastroenterology,consultation,OPD,0,0,0,240
-1,private,Cardiology,consultation,OPD,0,0,0,1300
-2,corporate,Gynecology,consultation,OPD,1,0,1,3170
-1,private,Gastroenterology,consultation,OPD,0,0,2,4250
-2,govt,Pulmonology,hospitalization,General,0,4,5,6220
-2,trust,Cardiology,procedure,OPD,0,0,3,23060
-1,private,Pulmonology,diagnostic,OPD,1,0,1,1940
-3,trust,Pulmonology,procedure,Private,0,1,2,10420
-2,govt,Orthopedics,hospitalization,General,0,5,2,6730
-2,trust,Cardiology,hospitalization,General,1,3,2,9860
-2,private,Gastroenterology,diagnostic,OPD,0,0,4,4940
-2,corporate,Gastroenterology,hospitalization,Private,1,1,1,16530
-2,govt,Gastroenterology,hospitalization,General,0,7,4,11020
-3,govt,General Medicine,procedure,OPD,0,0,4,3300
-1,corporate,General Medicine,consultation,OPD,0,0,2,3500
-3,govt,General Medicine,hospitalization,Semi-Private,1,1,2,1700
-1,trust,Pulmonology,hospitalization,Semi-Private,1,9,5,38290
-1,corporate,ENT,surgery,Private,1,5,3,197700
-3,govt,Pulmonology,procedure,OPD,0,0,0,3840
-1,corporate,Ophthalmology,surgery,Private,1,2,3,139210
-3,private,Gynecology,diagnostic,OPD,0,0,5,5130
-2,govt,Gynecology,procedure,OPD,0,0,4,7630
-2,private,Gastroenterology,procedure,OPD,0,0,2,22080
-1,govt,ENT,consultation,OPD,0,0,2,860
-2,corporate,ENT,procedure,Private,1,1,1,40340
-2,corporate,Gastroenterology,procedure,OPD,0,0,0,31250
-2,govt,Ophthalmology,diagnostic,OPD,0,0,7,2080
-2,govt,Orthopedics,hospitalization,Semi-Private,0,2,1,3650
-1,trust,Gastroenterology,procedure,OPD,1,0,2,16060
-1,govt,ENT,consultation,OPD,0,0,2,910
-1,trust,Gastroenterology,procedure,OPD,0,0,1,13720
-3,govt,Ophthalmology,diagnostic,OPD,0,0,2,570
-1,trust,Pulmonology,consultation,OPD,0,0,0,520
-1,corporate,Gastroenterology,diagnostic,OPD,0,0,2,5980
-1,govt,General Medicine,procedure,General,0,1,3,5510
-3,govt,Gastroenterology,hospitalization,General,0,3,3,3730
-1,private,ENT,hospitalization,Semi-Private,0,4,2,26220
-2,govt,Gastroenterology,surgery,General,0,5,2,41290
-2,govt,Orthopedics,surgery,General,0,4,3,49580
-2,govt,Gastroenterology,surgery,General,0,3,6,31270
-1,private,General Medicine,hospitalization,Private,1,3,5,30200
-2,govt,Cardiology,diagnostic,OPD,0,0,4,2140
-1,corporate,ENT,surgery,ICU,0,2,2,188660
-2,corporate,Pulmonology,hospitalization,Private,0,2,3,31490
-1,private,Cardiology,procedure,ICU,1,1,0,78250
-2,private,ENT,surgery,Semi-Private,0,6,6,82500
-2,govt,Cardiology,diagnostic,OPD,0,0,4,2200
-3,govt,Gynecology,procedure,OPD,0,0,0,5320
-1,corporate,Cardiology,consultation,OPD,0,0,0,1830
-3,govt,Gynecology,consultation,OPD,1,0,0,200
-1,corporate,Orthopedics,diagnostic,OPD,0,0,4,9200
-1,trust,Gastroenterology,surgery,General,1,2,3,72780
-3,trust,Pulmonology,diagnostic,OPD,1,0,4,2400
-1,private,Gastroenterology,procedure,Semi-Private,1,2,3,49200
-1,trust,Orthopedics,consultation,OPD,1,0,2,2530
-2,govt,Gynecology,consultation,OPD,1,0,1,560
-3,private,General Medicine,consultation,OPD,1,0,0,400
-1,trust,General Medicine,consultation,OPD,0,0,1,720
-3,govt,Gastroenterology,procedure,OPD,1,0,0,5770
-2,trust,General Medicine,hospitalization,General,0,8,5,17080
-2,govt,Gynecology,hospitalization,ICU,0,6,6,36270
-1,govt,Gastroenterology,hospitalization,General,1,2,4,5140
-2,govt,Pulmonology,consultation,OPD,1,0,1,710
-2,govt,Gynecology,consultation,OPD,1,0,1,610
-2,corporate,Ophthalmology,consultation,OPD,1,0,1,2560
-3,private,Pulmonology,diagnostic,OPD,0,0,3,3500
-1,govt,Pulmonology,diagnostic,OPD,0,0,6,2770
-1,corporate,Gastroenterology,surgery,Private,1,4,5,277930
-2,trust,Cardiology,consultation,OPD,1,0,2,2600
-2,trust,Ophthalmology,consultation,OPD,0,0,2,1410
-2,private,General Medicine,consultation,OPD,0,0,0,400
-2,private,Gynecology,hospitalization,Private,0,3,2,26530
-3,govt,Gynecology,hospitalization,General,0,6,5,7250
-2,trust,ENT,consultation,OPD,0,0,0,380
-3,trust,Pulmonology,procedure,Semi-Private,0,2,0,9920
-1,corporate,Orthopedics,hospitalization,Semi-Private,1,2,2,29450
-1,govt,Pulmonology,diagnostic,OPD,0,0,3,1390
-1,private,Cardiology,procedure,Private,0,1,1,50600
-2,corporate,Gynecology,diagnostic,OPD,0,0,3,5510
-2,trust,General Medicine,consultation,OPD,0,0,0,220
-2,trust,General Medicine,consultation,OPD,1,0,0,220
-1,corporate,Cardiology,diagnostic,OPD,0,0,2,7440
-1,govt,Pulmonology,diagnostic,OPD,0,0,6,2560
-3,trust,Pulmonology,consultation,OPD,1,0,1,920
-1,govt,General Medicine,surgery,General,0,4,5,26630
-2,private,Cardiology,consultation,OPD,0,0,0,1050
-1,govt,Orthopedics,procedure,General,0,1,0,9410
-3,private,ENT,procedure,OPD,0,0,0,12070
-1,corporate,Gynecology,hospitalization,Semi-Private,1,3,3,43490
-2,govt,Orthopedics,procedure,General,0,2,0,8600
-3,govt,ENT,hospitalization,General,0,7,4,5920
-2,corporate,General Medicine,hospitalization,Private,1,9,7,110620
-1,corporate,Cardiology,procedure,OPD,1,0,2,83520
-2,private,Orthopedics,consultation,OPD,0,0,0,770
-2,private,Gastroenterology,consultation,OPD,1,0,2,3760
-2,corporate,Gastroenterology,hospitalization,General,0,3,2,22500
-1,private,Cardiology,consultation,OPD,1,0,1,3480
-3,private,General Medicine,consultation,OPD,0,0,0,350
-2,corporate,Cardiology,consultation,OPD,1,0,0,1650
-3,private,Gynecology,surgery,ICU,1,7,6,163120
-3,corporate,Gynecology,consultation,OPD,1,0,0,1030
-2,govt,General Medicine,consultation,OPD,0,0,1,340
-2,govt,General Medicine,diagnostic,OPD,0,0,2,520
-2,govt,Cardiology,surgery,General,0,5,4,90890
-2,trust,Gynecology,procedure,ICU,1,1,3,19160
-3,govt,Gastroenterology,diagnostic,OPD,0,0,3,990
-1,private,Gynecology,hospitalization,Semi-Private,1,2,4,18620
-2,govt,Gastroenterology,surgery,General,0,6,3,37120
-2,trust,Gastroenterology,procedure,OPD,0,0,2,12160
-1,govt,Orthopedics,consultation,OPD,0,0,1,750
-2,private,Pulmonology,diagnostic,OPD,1,0,8,10280
-2,govt,ENT,consultation,OPD,0,0,1,530
-3,govt,Gynecology,consultation,OPD,1,0,0,190
-1,private,Ophthalmology,procedure,General,0,2,0,30410
-3,govt,Ophthalmology,diagnostic,OPD,1,0,3,830
-2,govt,Gastroenterology,procedure,General,1,2,3,8400
-1,private,Cardiology,hospitalization,Semi-Private,1,4,5,44400
-3,trust,Cardiology,surgery,Semi-Private,1,5,6,151500
-3,govt,ENT,diagnostic,OPD,1,0,6,1500
-2,govt,Pulmonology,consultation,OPD,0,0,1,690
-2,private,General Medicine,hospitalization,Private,1,5,5,43500
-1,corporate,Gastroenterology,diagnostic,OPD,0,0,6,18260
-3,private,Orthopedics,procedure,OPD,1,0,1,19340
-2,private,Ophthalmology,diagnostic,OPD,0,0,7,6110
-2,private,Gynecology,hospitalization,Semi-Private,0,5,5,32970
-1,govt,Orthopedics,consultation,OPD,0,0,0,280
-2,trust,Orthopedics,consultation,OPD,1,0,0,430
-3,govt,General Medicine,procedure,OPD,0,0,0,2450
-1,corporate,Pulmonology,procedure,ICU,0,2,0,98800
-1,corporate,General Medicine,consultation,OPD,0,0,0,720
-1,private,Gynecology,procedure,OPD,0,0,2,26810
-1,private,Ophthalmology,hospitalization,ICU,1,5,2,125410
-1,corporate,Gastroenterology,diagnostic,OPD,0,0,1,3740
-2,private,Cardiology,diagnostic,OPD,1,0,5,9340
-3,private,General Medicine,diagnostic,OPD,0,0,6,3780
-1,corporate,Orthopedics,hospitalization,ICU,0,5,3,153970
-1,private,Pulmonology,hospitalization,Private,1,5,5,61000
-1,corporate,Ophthalmology,hospitalization,Private,0,8,4,115000
-1,corporate,General Medicine,hospitalization,ICU,0,5,5,176560
-3,govt,Cardiology,hospitalization,General,0,8,5,10800
-2,corporate,Cardiology,hospitalization,Private,1,5,4,86400
-2,govt,Orthopedics,procedure,OPD,0,0,1,7910
-1,trust,Gynecology,diagnostic,OPD,1,0,2,1740
-2,corporate,General Medicine,hospitalization,ICU,1,5,5,162750
-3,govt,General Medicine,surgery,Semi-Private,1,7,5,24190
-1,private,Ophthalmology,hospitalization,Semi-Private,0,7,4,47310
-3,private,ENT,diagnostic,OPD,0,0,1,1030
-2,private,General Medicine,consultation,OPD,1,0,2,1890
-1,corporate,Ophthalmology,surgery,ICU,1,7,3,382700
-2,govt,Gynecology,diagnostic,OPD,0,0,2,880
-3,trust,Gynecology,surgery,General,0,3,2,40650
-1,trust,Gastroenterology,hospitalization,Semi-Private,0,3,2,14280
-2,corporate,Ophthalmology,surgery,Private,0,6,4,135160
-1,private,Orthopedics,diagnostic,OPD,1,0,7,11220
-3,private,Orthopedics,consultation,OPD,0,0,0,700
-3,trust,General Medicine,hospitalization,Semi-Private,1,4,5,12420
-3,private,General Medicine,consultation,OPD,0,0,0,330
-1,trust,General Medicine,procedure,Semi-Private,0,2,2,14780
-3,govt,Gynecology,procedure,OPD,1,0,3,5780
-3,govt,Gastroenterology,consultation,OPD,1,0,0,260
-1,trust,Gastroenterology,diagnostic,OPD,0,0,7,6760
-1,private,Gastroenterology,procedure,OPD,0,0,1,24920
-1,govt,Gynecology,consultation,OPD,1,0,0,310
-1,corporate,ENT,procedure,Private,1,1,3,46120
-2,corporate,Orthopedics,diagnostic,OPD,0,0,2,4430
-1,corporate,Cardiology,hospitalization,Semi-Private,0,2,4,30600
-2,corporate,Orthopedics,diagnostic,OPD,1,0,4,7660
-2,corporate,General Medicine,consultation,OPD,1,0,1,1870
-1,govt,Cardiology,procedure,General,1,1,3,17850
-1,corporate,General Medicine,diagnostic,OPD,1,0,4,5400
-3,govt,Gynecology,procedure,OPD,0,0,2,5020
-3,trust,Pulmonology,surgery,Semi-Private,0,7,5,75830
-2,private,Ophthalmology,consultation,OPD,1,0,0,680
-1,private,Cardiology,consultation,OPD,1,0,0,1580
-1,private,General Medicine,hospitalization,Private,1,4,5,45360
-2,corporate,Gastroenterology,diagnostic,OPD,0,0,5,11300
-1,trust,Ophthalmology,diagnostic,OPD,1,0,1,990
-1,govt,Ophthalmology,diagnostic,OPD,0,0,5,1890
-3,govt,Cardiology,surgery,General,0,2,3,68960
-3,govt,Ophthalmology,hospitalization,General,0,3,5,3610
-2,govt,General Medicine,consultation,OPD,1,0,2,530
-1,private,Ophthalmology,procedure,OPD,1,0,1,25660
-2,trust,Ophthalmology,hospitalization,Semi-Private,0,9,6,27800
-2,corporate,Ophthalmology,hospitalization,Semi-Private,1,2,1,17670
-2,govt,Orthopedics,consultation,OPD,0,0,1,660
-2,private,ENT,consultation,OPD,0,0,0,660
-2,govt,General Medicine,surgery,General,1,4,5,22350
-2,govt,Ophthalmology,consultation,OPD,1,0,1,490
-2,corporate,Gastroenterology,surgery,Private,1,5,5,254260
-1,private,Gastroenterology,consultation,OPD,1,0,0,1250
-2,private,Gynecology,hospitalization,Private,0,3,4,26460
-2,trust,General Medicine,diagnostic,OPD,1,0,3,1160
-1,trust,Pulmonology,hospitalization,Semi-Private,0,7,5,34400
-2,trust,Ophthalmology,hospitalization,Semi-Private,0,5,3,15090
-2,govt,Cardiology,surgery,General,0,3,2,80970
-3,private,Gastroenterology,diagnostic,OPD,1,0,1,1620
-1,corporate,Pulmonology,surgery,ICU,1,3,2,347760
-1,govt,ENT,consultation,OPD,1,0,0,220
-1,private,Orthopedics,surgery,ICU,0,5,6,312000
-2,govt,Orthopedics,hospitalization,General,0,3,2,4410
-3,private,Cardiology,hospitalization,Semi-Private,0,1,2,8050
-3,govt,Gynecology,surgery,General,0,6,3,26010
-2,trust,General Medicine,consultation,OPD,1,0,2,880
-3,govt,Gastroenterology,diagnostic,OPD,0,0,1,470
-1,corporate,Pulmonology,procedure,OPD,0,0,4,35670
-2,govt,Ophthalmology,diagnostic,OPD,0,0,3,930
-3,private,Pulmonology,hospitalization,Private,0,4,2,31760
-1,trust,General Medicine,diagnostic,OPD,0,0,1,650
-3,govt,Orthopedics,hospitalization,Semi-Private,0,9,6,16660
-2,corporate,Gynecology,surgery,Private,0,4,6,189540
-2,govt,Ophthalmology,diagnostic,OPD,1,0,4,1240
-3,trust,Pulmonology,hospitalization,General,1,6,5,14560
-1,private,Ophthalmology,surgery,Semi-Private,0,6,4,101790
-1,private,Gynecology,procedure,General,0,1,4,31710
-2,govt,Gynecology,surgery,General,1,10,4,34610
-1,private,Cardiology,consultation,OPD,0,0,0,1360
+city_tier,hospital_category,specialty,treatment_type,room_category,stay_days,num_tests,base_treatment_cost_inr,diagnostics_cost_inr,medicines_cost_inr,followup_cost_inr,total_cost_inr
+tier_1,govt,General Medicine,day_care,opd,0,3,2740,580,350,100,3770
+tier_2,corporate,Nephrology,ipd,general_ward,3,3,27680,8470,10860,1260,48270
+tier_1,private,Neurology,surgery,icu,4,8,393520,22620,20670,1860,438670
+tier_2,private,Ophthalmology,day_care,opd,0,1,26480,1320,1710,440,29950
+tier_3,govt,Pulmonology,surgery,semi_private,3,4,22400,680,1500,200,24780
+tier_2,private,Oncology,ipd,private,5,6,48010,17800,14700,1010,81520
+tier_2,private,Neurology,consultation,opd,0,2,1070,4870,670,680,7290
+tier_2,trust,Dermatology,day_care,opd,0,2,6560,990,930,210,8690
+tier_3,trust,Gastroenterology,diagnostic,opd,0,4,180,2110,0,0,2290
+tier_1,corporate,Emergency Medicine,ipd,icu,2,4,78320,14270,11100,1720,105410
+tier_2,trust,Pediatrics,ipd,icu,4,6,22250,2870,2660,210,27990
+tier_2,govt,Orthopedics,consultation,opd,0,0,170,0,100,110,380
+tier_1,trust,General Surgery,ipd,general_ward,3,3,7310,2620,4190,390,14510
+tier_3,private,Gastroenterology,ipd,private,5,4,26770,5440,5940,570,38720
+tier_1,trust,Urology,surgery,semi_private,2,3,66800,3330,4890,690,75710
+tier_2,govt,Psychiatry,diagnostic,opd,0,2,110,310,0,0,420
+tier_1,govt,Nephrology,day_care,opd,0,1,5740,360,580,220,6900
+tier_3,trust,Ophthalmology,surgery,general_ward,2,3,17130,1630,2100,310,21170
+tier_3,corporate,Orthopedics,day_care,opd,0,2,25090,3920,3100,740,32850
+tier_2,private,Neurology,diagnostic,opd,0,2,610,4920,0,0,5530
+tier_3,govt,Dermatology,diagnostic,opd,0,1,70,150,0,0,220
+tier_2,trust,Dermatology,diagnostic,opd,0,4,180,1870,0,0,2050
+tier_3,private,Nephrology,consultation,opd,0,1,640,1460,700,460,3260
+tier_2,trust,Gynecology,ipd,general_ward,2,3,5200,1860,1950,250,9260
+tier_2,govt,Emergency Medicine,ipd,icu,3,3,10900,900,1070,200,13070
+tier_2,govt,Gynecology,surgery,private,5,3,26980,750,1680,210,29620
+tier_1,private,General Medicine,ipd,icu,2,5,37420,5660,5140,510,48730
+tier_1,govt,Pulmonology,diagnostic,opd,0,4,130,1130,0,0,1260
+tier_1,corporate,Emergency Medicine,day_care,opd,0,1,31520,4340,4850,1410,42120
+tier_2,govt,Urology,ipd,general_ward,3,4,3130,1030,1030,180,5370
+tier_1,private,Cardiology,ipd,semi_private,5,3,38290,8480,14970,1210,62950
+tier_2,govt,Neurology,ipd,general_ward,6,3,5360,1150,1900,220,8630
+tier_3,private,Ophthalmology,day_care,opd,0,3,20400,3140,1090,410,25040
+tier_2,govt,Dentistry,day_care,opd,0,1,3400,180,210,100,3890
+tier_3,private,Cardiology,ipd,semi_private,5,4,24490,6980,9970,740,42180
+tier_3,trust,Psychiatry,ipd,general_ward,3,1,4690,410,1830,250,7180
+tier_3,private,ENT,ipd,private,1,3,8590,2640,2430,430,14090
+tier_2,trust,General Medicine,ipd,semi_private,1,2,3560,920,1420,170,6070
+tier_2,govt,Neurology,ipd,icu,4,3,14000,1210,1220,200,16630
+tier_2,corporate,Urology,consultation,opd,0,1,1200,2610,740,760,5310
+tier_1,govt,General Surgery,surgery,icu,4,3,48050,910,2420,320,51700
+tier_2,private,Nephrology,diagnostic,opd,0,4,530,7780,0,0,8310
+tier_2,govt,ENT,ipd,general_ward,3,3,2700,620,850,130,4300
+tier_2,private,Ophthalmology,surgery,semi_private,2,2,52560,2460,6050,920,61990
+tier_2,corporate,Gynecology,ipd,private,2,4,31430,8870,6070,1010,47380
+tier_3,private,Dentistry,day_care,opd,0,0,12230,0,1020,320,13570
+tier_2,private,General Medicine,consultation,opd,0,2,450,1760,240,280,2730
+tier_1,govt,Urology,diagnostic,opd,0,1,150,350,0,0,500
+tier_1,trust,Neurology,ipd,icu,5,4,43120,5820,6630,540,56110
+tier_2,trust,Urology,ipd,general_ward,3,4,6400,3500,3100,340,13340
+tier_3,trust,Oncology,consultation,opd,0,0,400,0,450,280,1130
+tier_2,govt,Oncology,consultation,opd,0,0,220,0,170,180,570
+tier_1,corporate,Pulmonology,ipd,icu,2,5,71750,14810,10700,1330,98590
+tier_2,private,ENT,consultation,opd,0,0,500,0,310,400,1210
+tier_2,corporate,Oncology,diagnostic,opd,0,3,1100,12970,0,0,14070
+tier_1,corporate,General Surgery,surgery,private,5,4,272840,10960,28720,2030,314550
+tier_2,private,Nephrology,day_care,opd,0,3,19610,5300,2280,630,27820
+tier_2,trust,Dentistry,consultation,opd,0,1,250,480,60,150,940
+tier_3,private,Psychiatry,consultation,opd,0,1,580,760,340,430,2110
+tier_3,corporate,Gynecology,consultation,opd,0,0,950,0,570,550,2070
+tier_3,corporate,Urology,ipd,private,4,4,41460,8530,9090,940,60020
+tier_3,trust,Cardiology,surgery,semi_private,4,4,95100,2870,5690,530,104190
+tier_2,govt,General Medicine,diagnostic,opd,0,4,60,680,0,0,740
+tier_2,govt,Gastroenterology,day_care,opd,0,2,5400,460,340,140,6340
+tier_3,corporate,Emergency Medicine,day_care,opd,0,2,19310,3880,2710,930,26830
+tier_3,govt,Dentistry,day_care,opd,0,1,2610,150,200,80,3040
+tier_3,govt,Dermatology,consultation,opd,0,2,130,250,50,80,510
+tier_1,govt,Nephrology,ipd,general_ward,3,4,4170,1630,1220,260,7280
+tier_3,govt,Orthopedics,consultation,opd,0,0,160,0,40,100,300
+tier_2,trust,Ophthalmology,day_care,opd,0,1,10540,590,810,230,12170
+tier_2,trust,Gynecology,ipd,semi_private,2,4,6530,2640,2140,290,11600
+tier_1,trust,Oncology,ipd,semi_private,6,3,23610,4170,10360,670,38810
+tier_1,govt,Pediatrics,consultation,opd,0,2,170,430,40,100,740
+tier_2,trust,Neurology,ipd,icu,5,4,32490,4500,4870,420,42280
+tier_3,corporate,Nephrology,consultation,opd,0,1,1090,2520,870,710,5190
+tier_3,trust,ENT,day_care,opd,0,2,6350,890,670,180,8090
+tier_1,private,Urology,consultation,opd,0,1,1110,2300,750,680,4840
+tier_1,private,Ophthalmology,surgery,semi_private,1,1,64530,1750,5870,1180,73330
+tier_1,govt,Psychiatry,ipd,general_ward,5,1,4540,240,1620,210,6610
+tier_1,private,Pulmonology,consultation,opd,0,0,990,0,390,540,1920
+tier_3,govt,Urology,surgery,semi_private,5,5,23160,910,1470,210,25750
+tier_1,trust,General Medicine,ipd,general_ward,3,4,5910,2280,3330,250,11770
+tier_1,private,Pulmonology,ipd,general_ward,4,3,18930,5400,10210,810,35350
+tier_2,private,Urology,surgery,general_ward,2,2,115170,3190,9500,1110,128970
+tier_1,private,Dermatology,diagnostic,opd,0,1,470,1540,0,0,2010
+tier_2,corporate,Neurology,consultation,opd,0,1,1730,4540,1300,1070,8640
+tier_1,trust,General Surgery,surgery,general_ward,1,5,60330,4790,4290,650,70060
+tier_3,govt,Oncology,day_care,opd,0,1,8890,320,500,150,9860
+tier_2,govt,Pediatrics,consultation,opd,0,0,120,0,30,80,230
+tier_3,private,Pediatrics,ipd,private,3,3,17840,2580,3570,390,24380
+tier_2,govt,Gynecology,consultation,opd,0,2,150,490,60,100,800
+tier_2,corporate,Emergency Medicine,ipd,icu,3,3,78570,8290,12200,1310,100370
+tier_1,corporate,ENT,ipd,private,1,3,22500,7670,5470,1050,36690
+tier_3,trust,General Surgery,surgery,icu,3,3,59430,1510,4120,390,65450
+tier_3,govt,ENT,day_care,opd,0,1,2970,160,220,80,3430
+tier_1,private,Ophthalmology,diagnostic,opd,0,1,420,1750,0,0,2170
+tier_2,private,Gynecology,surgery,private,5,2,111320,2810,13500,970,128600
+tier_2,corporate,Cardiology,diagnostic,opd,0,1,1090,3350,0,0,4440
+tier_2,private,Cardiology,ipd,semi_private,5,4,28820,7460,9740,940,46960
+tier_2,govt,Dermatology,consultation,opd,0,0,140,0,60,100,300
+tier_3,private,Cardiology,ipd,icu,2,7,35490,10910,4790,780,51970
+tier_3,govt,Ophthalmology,consultation,opd,0,2,110,330,40,70,550
+tier_1,trust,Pediatrics,consultation,opd,0,2,300,1250,170,240,1960
+tier_2,private,General Medicine,ipd,private,1,2,11350,1910,3050,380,16690
+tier_1,corporate,Dentistry,diagnostic,opd,0,2,650,4300,0,0,4950
+tier_1,govt,Gastroenterology,day_care,opd,0,2,5920,620,450,170,7160
+tier_3,corporate,Emergency Medicine,surgery,private,2,5,165790,10720,12420,1560,190490
+tier_2,trust,Oncology,ipd,private,2,5,12310,6290,4220,450,23270
+tier_3,govt,Emergency Medicine,day_care,opd,0,4,3020,950,280,130,4380
+tier_3,govt,Ophthalmology,surgery,semi_private,1,1,9410,170,580,160,10320
+tier_2,private,Oncology,diagnostic,opd,0,3,580,8100,0,0,8680
+tier_1,private,Pulmonology,consultation,opd,0,2,850,3140,450,580,5020
+tier_3,private,Psychiatry,diagnostic,opd,0,3,390,2630,0,0,3020
+tier_3,private,Dermatology,day_care,opd,0,1,9940,920,1800,400,13060
+tier_2,trust,Dentistry,diagnostic,opd,0,2,140,960,0,0,1100
+tier_1,trust,Gynecology,consultation,opd,0,2,410,1470,210,260,2350
+tier_2,trust,Dermatology,day_care,opd,0,0,6100,0,960,230,7290
+tier_3,govt,Emergency Medicine,ipd,icu,2,6,7740,1570,540,150,10000
+tier_1,trust,Neurology,day_care,opd,0,1,16520,1410,1440,500,19870
+tier_1,private,General Medicine,ipd,private,1,3,14610,3580,4080,490,22760
+tier_2,govt,Pulmonology,diagnostic,opd,0,3,90,620,0,0,710
+tier_1,private,Nephrology,surgery,semi_private,4,7,197270,15590,17560,1660,232080
+tier_2,corporate,Pulmonology,day_care,opd,0,2,29100,4240,4120,860,38320
+tier_3,trust,Ophthalmology,consultation,opd,0,1,230,440,120,140,930
+tier_2,private,Cardiology,surgery,private,6,4,273020,8710,22020,1490,305240
+tier_2,trust,ENT,ipd,private,3,3,10550,1620,2500,270,14940
+tier_1,govt,Pulmonology,surgery,icu,6,3,56780,950,3820,310,61860
+tier_3,private,Nephrology,consultation,opd,0,0,660,0,340,450,1450
+tier_3,private,Emergency Medicine,ipd,private,2,4,17990,5880,3670,650,28190
+tier_2,trust,ENT,diagnostic,opd,0,2,170,1260,0,0,1430
+tier_1,corporate,Orthopedics,day_care,opd,0,2,42940,5930,4640,1250,54760
+tier_2,private,Dentistry,diagnostic,opd,0,3,330,3120,0,0,3450
+tier_1,trust,Oncology,day_care,opd,0,1,31660,1760,2080,520,36020
+tier_3,trust,Neurology,surgery,semi_private,6,5,74030,4320,6600,510,85460
+tier_3,trust,General Medicine,consultation,opd,0,0,160,0,80,110,350
+tier_1,trust,Dermatology,day_care,opd,0,1,8560,690,1330,290,10870
+tier_2,govt,General Medicine,diagnostic,opd,0,3,60,490,0,0,550
+tier_1,private,General Medicine,consultation,opd,0,1,610,1150,240,380,2380
+tier_2,govt,Cardiology,diagnostic,opd,0,3,150,1070,0,0,1220
+tier_2,corporate,Psychiatry,ipd,private,7,2,68760,3350,17990,1130,91230
+tier_2,private,Cardiology,ipd,icu,2,3,39730,6050,6530,870,53180
+tier_2,govt,Pulmonology,ipd,icu,2,4,8460,920,770,140,10290
+tier_1,trust,Pediatrics,ipd,semi_private,4,3,9590,1830,2950,300,14670
+tier_1,corporate,Neurology,diagnostic,opd,0,2,1230,9080,0,0,10310
+tier_1,govt,Oncology,day_care,opd,0,1,14590,580,820,240,16230
+tier_2,private,Neurology,surgery,icu,7,5,300510,12160,21380,1290,335340
+tier_3,trust,Psychiatry,consultation,opd,0,1,310,450,120,180,1060
+tier_2,corporate,General Surgery,ipd,private,1,4,21480,9440,5240,1080,37240
+tier_3,corporate,Pediatrics,ipd,private,4,3,30650,3970,8090,570,43280
+tier_3,trust,Urology,surgery,private,4,5,54290,3120,4110,470,61990
+tier_3,govt,Nephrology,diagnostic,opd,0,2,110,410,0,0,520
+tier_3,private,Emergency Medicine,ipd,private,2,3,18060,4390,4720,690,27860
+tier_3,trust,Dentistry,consultation,opd,0,1,190,390,50,120,750
+tier_1,govt,Oncology,diagnostic,opd,0,4,210,2320,0,0,2530
+tier_2,trust,Urology,surgery,semi_private,2,5,49630,3920,4520,510,58580
+tier_2,private,Pediatrics,ipd,private,3,3,20720,2980,5220,450,29370
+tier_1,corporate,Ophthalmology,day_care,opd,0,2,47300,5450,2920,940,56610
+tier_1,trust,Emergency Medicine,surgery,private,5,4,89240,4470,9040,860,103610
+tier_1,trust,Dentistry,diagnostic,opd,0,2,200,1320,0,0,1520
+tier_1,govt,Cardiology,surgery,icu,7,4,116050,1850,4450,430,122780
+tier_2,govt,Ophthalmology,consultation,opd,0,0,160,0,60,110,330
+tier_1,private,Dentistry,diagnostic,opd,0,1,400,1420,0,0,1820
+tier_1,trust,Neurology,consultation,opd,0,2,640,3490,350,390,4870
+tier_2,corporate,Psychiatry,consultation,opd,0,0,1080,0,830,770,2680
+tier_1,govt,Dermatology,day_care,opd,0,2,4090,450,350,150,5040
+tier_2,private,Ophthalmology,surgery,private,1,2,48120,2420,5020,870,56430
+tier_2,govt,Pediatrics,diagnostic,opd,0,1,70,180,0,0,250
+tier_2,private,Dentistry,day_care,opd,0,1,15880,980,1210,350,18420
+tier_1,govt,Pediatrics,consultation,opd,0,0,150,0,60,100,310
+tier_1,trust,ENT,ipd,general_ward,3,3,7850,2170,3060,310,13390
+tier_3,trust,Cardiology,diagnostic,opd,0,4,200,2830,0,0,3030
+tier_1,govt,Oncology,day_care,opd,0,2,13930,1070,770,270,16040
+tier_2,trust,Urology,diagnostic,opd,0,3,220,2280,0,0,2500
+tier_1,corporate,Urology,diagnostic,opd,0,2,1060,6830,0,0,7890
+tier_1,govt,Gastroenterology,day_care,opd,0,1,6190,320,410,170,7090
+tier_2,private,Urology,surgery,semi_private,5,2,113670,3660,13630,1150,132110
+tier_1,private,Pulmonology,day_care,opd,0,2,25790,3570,3320,570,33250
+tier_3,private,ENT,diagnostic,opd,0,1,260,860,0,0,1120
+tier_1,govt,General Surgery,diagnostic,opd,0,2,130,570,0,0,700
+tier_1,govt,Urology,diagnostic,opd,0,4,140,1430,0,0,1570
+tier_1,govt,Gynecology,consultation,opd,0,0,210,0,60,140,410
+tier_3,private,Oncology,day_care,opd,0,1,32840,2010,2680,650,38180
+tier_1,govt,Psychiatry,ipd,general_ward,7,2,5640,450,2070,200,8360
+tier_1,corporate,General Surgery,diagnostic,opd,0,1,920,2760,0,0,3680
+tier_1,trust,Pediatrics,consultation,opd,0,1,310,620,170,200,1300
+tier_3,private,ENT,day_care,opd,0,2,13030,1930,1400,370,16730
+tier_1,private,General Medicine,diagnostic,opd,0,3,330,3840,0,0,4170
+tier_1,trust,Psychiatry,diagnostic,opd,0,2,280,1190,0,0,1470
+tier_3,private,ENT,diagnostic,opd,0,2,260,1840,0,0,2100
+tier_1,trust,Dentistry,day_care,opd,0,1,8450,670,760,240,10120
+tier_2,corporate,Gynecology,ipd,semi_private,4,4,34570,7920,9060,940,52490
+tier_1,private,Pediatrics,diagnostic,opd,0,1,370,1230,0,0,1600
+tier_3,private,General Surgery,ipd,private,1,4,10580,4410,2370,520,17880
+tier_2,trust,Gynecology,diagnostic,opd,0,3,170,1800,0,0,1970
+tier_3,corporate,Dermatology,day_care,opd,0,2,17470,2880,2520,570,23440
+tier_2,corporate,Ophthalmology,diagnostic,opd,0,3,580,7040,0,0,7620
+tier_3,trust,Orthopedics,ipd,semi_private,4,4,7350,2210,2850,270,12680
+tier_2,govt,Nephrology,diagnostic,opd,0,3,130,850,0,0,980
+tier_3,private,Pulmonology,consultation,opd,0,2,550,1830,340,350,3070
+tier_2,private,General Surgery,ipd,private,4,3,28240,3900,6660,600,39400
+tier_3,corporate,Dermatology,consultation,opd,0,0,790,0,600,550,1940
+tier_2,corporate,Gastroenterology,consultation,opd,0,2,1340,5060,690,820,7910
+tier_3,private,Cardiology,diagnostic,opd,0,5,520,7800,0,0,8320
+tier_2,trust,Psychiatry,diagnostic,opd,0,2,200,950,0,0,1150
+tier_3,govt,Psychiatry,ipd,general_ward,3,3,1910,360,700,120,3090
+tier_2,private,Urology,surgery,private,4,4,117650,6990,12360,1200,138200
+tier_3,private,Dermatology,consultation,opd,0,1,550,910,380,330,2170
+tier_2,corporate,Orthopedics,day_care,opd,0,0,31820,0,3820,850,36490
+tier_2,trust,Cardiology,surgery,semi_private,8,5,139080,4920,11970,670,156640
+tier_2,govt,Orthopedics,surgery,icu,4,6,49680,1490,1920,290,53380
+tier_3,trust,Dentistry,diagnostic,opd,0,1,110,410,0,0,520
+tier_1,trust,Dermatology,consultation,opd,0,0,400,0,220,260,880
+tier_3,govt,Orthopedics,ipd,general_ward,4,2,2820,390,900,120,4230
+tier_2,private,ENT,surgery,private,2,3,58850,3340,6480,700,69370
+tier_2,private,Psychiatry,consultation,opd,0,0,760,0,510,480,1750
+tier_2,govt,Neurology,surgery,semi_private,9,7,51180,2680,3650,320,57830
+tier_2,corporate,General Surgery,surgery,icu,2,7,213000,15470,15220,1560,245250
+tier_1,govt,Gynecology,consultation,opd,0,2,210,500,60,140,910
+tier_2,corporate,Pediatrics,ipd,private,1,4,17630,6440,4080,700,28850
+tier_2,private,Nephrology,ipd,icu,5,4,65690,7930,11000,790,85410
+tier_3,trust,Neurology,ipd,icu,7,6,39380,5900,4580,370,50230
+tier_3,private,Pulmonology,consultation,opd,0,1,610,1070,500,370,2550
+tier_2,trust,Gastroenterology,diagnostic,opd,0,3,230,2020,0,0,2250
+tier_2,corporate,Oncology,ipd,general_ward,4,6,38160,24870,22320,1700,87050
+tier_2,private,Pulmonology,diagnostic,opd,0,2,380,2730,0,0,3110
+tier_2,govt,Orthopedics,diagnostic,opd,0,3,110,710,0,0,820
+tier_3,corporate,Pediatrics,consultation,opd,0,2,620,2760,300,440,4120
+tier_2,govt,Emergency Medicine,ipd,icu,1,5,6730,1660,530,200,9120
+tier_1,trust,General Medicine,consultation,opd,0,1,280,550,150,180,1160
+tier_3,govt,Neurology,ipd,general_ward,2,3,2920,1000,650,160,4730
+tier_1,govt,Urology,surgery,semi_private,1,5,35950,1830,1300,360,39440
+tier_1,trust,Pediatrics,diagnostic,opd,0,1,180,640,0,0,820
+tier_2,govt,Emergency Medicine,ipd,icu,3,4,11570,1290,1170,200,14230
+tier_2,private,Urology,consultation,opd,0,2,730,3290,440,530,4990
+tier_3,trust,Orthopedics,ipd,semi_private,5,2,10200,1130,3120,280,14730
+tier_3,corporate,Cardiology,consultation,opd,0,0,1340,0,770,880,2990
+tier_3,govt,General Medicine,consultation,opd,0,2,70,240,30,50,390
+tier_3,corporate,ENT,surgery,private,1,2,79520,2820,6650,1140,90130
+tier_3,govt,Emergency Medicine,ipd,general_ward,3,2,3320,460,840,160,4780
+tier_2,govt,Psychiatry,ipd,private,6,1,9500,160,1330,160,11150
+tier_1,govt,Pediatrics,day_care,opd,0,1,3160,260,390,120,3930
+tier_3,govt,Nephrology,day_care,opd,0,2,3560,490,310,130,4490
+tier_1,govt,Orthopedics,diagnostic,opd,0,1,150,300,0,0,450
+tier_1,trust,Psychiatry,consultation,opd,0,0,480,0,330,340,1150
+tier_3,private,Nephrology,ipd,icu,3,6,37140,8510,5180,680,51510
+tier_2,trust,Nephrology,ipd,general_ward,4,5,7620,4570,4160,370,16720
+tier_2,corporate,Orthopedics,day_care,opd,0,1,34860,2440,3590,910,41800
+tier_2,private,Pediatrics,ipd,icu,4,4,54280,3760,4950,420,63410
+tier_1,govt,Neurology,diagnostic,opd,0,5,200,2550,0,0,2750
+tier_1,trust,General Medicine,ipd,semi_private,1,2,5670,1300,1710,240,8920
+tier_2,govt,Neurology,consultation,opd,0,1,240,370,90,150,850
+tier_2,trust,Oncology,ipd,general_ward,4,3,9740,3540,6240,470,19990
+tier_1,trust,Gynecology,diagnostic,opd,0,4,240,3470,0,0,3710
+tier_2,private,Cardiology,consultation,opd,0,2,1160,4590,890,660,7300
+tier_3,corporate,Cardiology,diagnostic,opd,0,2,800,5640,0,0,6440
+tier_1,govt,Urology,day_care,opd,0,1,8410,340,430,200,9380
+tier_2,private,Urology,day_care,opd,0,1,28740,1690,2280,570,33280
+tier_1,trust,Pulmonology,consultation,opd,0,0,390,0,220,270,880
+tier_2,govt,Dentistry,diagnostic,opd,0,2,80,290,0,0,370
+tier_3,private,General Medicine,diagnostic,opd,0,3,200,2310,0,0,2510
+tier_2,corporate,Urology,diagnostic,opd,0,1,780,2760,0,0,3540
+tier_2,corporate,Dentistry,consultation,opd,0,1,810,1650,370,510,3340
+tier_3,trust,Emergency Medicine,ipd,icu,4,3,20930,1990,2580,310,25810
+tier_2,govt,Dermatology,diagnostic,opd,0,3,90,560,0,0,650
+tier_1,trust,Dermatology,consultation,opd,0,2,380,1480,200,260,2320
+tier_3,trust,Urology,day_care,opd,0,3,10360,1920,850,230,13360
+tier_1,trust,Urology,diagnostic,opd,0,3,300,3450,0,0,3750
+tier_3,private,Dentistry,day_care,opd,0,1,10890,910,960,300,13060
+tier_2,trust,ENT,consultation,opd,0,1,300,580,200,190,1270
+tier_2,govt,Oncology,consultation,opd,0,2,300,890,190,170,1550
+tier_1,private,Gastroenterology,consultation,opd,0,0,970,0,490,640,2100
+tier_2,govt,Orthopedics,surgery,general_ward,2,4,30440,1080,1210,270,33000
+tier_1,corporate,Pediatrics,consultation,opd,0,2,990,4220,480,770,6460
+tier_1,govt,Gynecology,consultation,opd,0,1,220,320,100,130,770
+tier_1,corporate,General Medicine,consultation,opd,0,0,920,0,520,540,1980
+tier_3,trust,Pulmonology,diagnostic,opd,0,1,150,580,0,0,730
+tier_1,corporate,Ophthalmology,consultation,opd,0,2,1340,5140,440,870,7790
+tier_2,private,Gastroenterology,surgery,private,5,3,117820,5070,14310,1010,138210
+tier_1,trust,Nephrology,ipd,general_ward,5,2,11680,2020,5910,480,20090
+tier_3,govt,Urology,ipd,general_ward,4,4,2740,860,970,130,4700
+tier_2,corporate,Orthopedics,surgery,icu,2,5,268330,10920,14200,1700,295150
+tier_3,private,Pediatrics,day_care,opd,0,0,7220,0,1170,290,8680
+tier_1,private,General Surgery,diagnostic,opd,0,3,530,5210,0,0,5740
+tier_1,govt,Nephrology,diagnostic,opd,0,5,150,1900,0,0,2050
+tier_1,govt,Dermatology,diagnostic,opd,0,1,110,250,0,0,360
+tier_1,trust,Emergency Medicine,day_care,opd,0,3,10130,3460,1730,430,15750
+tier_3,private,Dentistry,diagnostic,opd,0,3,240,2430,0,0,2670
+tier_3,corporate,Ophthalmology,diagnostic,opd,0,4,460,7150,0,0,7610
+tier_2,corporate,Pediatrics,diagnostic,opd,0,2,420,3500,0,0,3920
+tier_3,private,Gastroenterology,diagnostic,opd,0,4,380,5230,0,0,5610
+tier_1,govt,Pediatrics,consultation,opd,0,1,180,220,50,100,550
+tier_1,corporate,Dentistry,consultation,opd,0,1,1230,2190,470,720,4610
+tier_2,trust,Pediatrics,ipd,icu,4,3,26200,1450,3020,240,30910
+tier_2,private,Pediatrics,consultation,opd,0,0,490,0,330,340,1160
+tier_1,govt,General Surgery,diagnostic,opd,0,1,120,260,0,0,380
+tier_1,trust,Orthopedics,diagnostic,opd,0,1,240,810,0,0,1050
+tier_3,corporate,Psychiatry,consultation,opd,0,1,990,1350,580,590,3510
+tier_2,govt,General Surgery,consultation,opd,0,1,170,210,60,120,560
+tier_1,govt,ENT,surgery,general_ward,2,2,17540,510,1350,250,19650
+tier_3,private,Pulmonology,diagnostic,opd,0,5,310,5200,0,0,5510
+tier_1,private,Emergency Medicine,ipd,semi_private,2,3,22540,7010,6280,1050,36880
+tier_3,govt,Nephrology,ipd,semi_private,2,5,3420,1180,700,150,5450
+tier_1,trust,Orthopedics,diagnostic,opd,0,3,280,2720,0,0,3000
+tier_1,govt,Psychiatry,diagnostic,opd,0,2,150,490,0,0,640
+tier_3,trust,General Surgery,diagnostic,opd,0,2,170,1040,0,0,1210
+tier_1,trust,Orthopedics,ipd,general_ward,2,2,7600,2140,2890,410,13040
+tier_3,govt,Pediatrics,consultation,opd,0,1,90,140,30,70,330
+tier_2,trust,Gastroenterology,consultation,opd,0,2,330,1390,180,240,2140
+tier_1,trust,Orthopedics,ipd,semi_private,5,4,13280,3470,5020,410,22180
+tier_3,trust,General Surgery,ipd,general_ward,2,4,4510,2180,1810,250,8750
+tier_1,trust,Pulmonology,surgery,icu,4,6,96570,5760,7580,580,110490
+tier_1,govt,Nephrology,surgery,semi_private,6,5,55610,1810,3630,410,61460
+tier_3,private,Neurology,ipd,icu,6,7,66440,14150,8870,770,90230
+tier_3,corporate,Emergency Medicine,ipd,private,3,2,34690,4880,8240,1100,48910
+tier_3,private,Dentistry,consultation,opd,0,1,450,690,110,270,1520
+tier_1,corporate,Gastroenterology,diagnostic,opd,0,1,1010,2900,0,0,3910
+tier_2,corporate,Nephrology,ipd,private,5,3,58320,7930,14530,1300,82080
+tier_2,govt,Psychiatry,ipd,general_ward,4,3,3200,460,1050,160,4870
+tier_2,govt,Pediatrics,day_care,opd,0,1,2580,160,280,80,3100
+tier_2,corporate,General Medicine,consultation,opd,0,1,670,1720,260,420,3070
+tier_1,trust,Dentistry,diagnostic,opd,0,1,180,640,0,0,820
+tier_2,trust,Emergency Medicine,ipd,private,4,4,16330,2960,3430,410,23130
+tier_2,private,Pediatrics,ipd,private,1,2,11980,1980,2240,460,16660
+tier_3,govt,Neurology,consultation,opd,0,2,200,660,70,120,1050
+tier_2,private,General Surgery,surgery,private,4,4,122560,5080,12540,940,141120
+tier_2,private,Orthopedics,consultation,opd,0,1,790,1330,360,440,2920
+tier_3,private,Oncology,diagnostic,opd,0,3,570,6730,0,0,7300
+tier_3,trust,Nephrology,day_care,opd,0,2,8110,1250,1100,250,10710
+tier_2,private,Neurology,surgery,semi_private,7,5,222920,12100,22200,1310,258530
+tier_1,private,Urology,surgery,private,2,3,175130,5620,11770,1440,193960
+tier_2,private,ENT,ipd,semi_private,3,3,13290,4060,4180,510,22040
+tier_1,govt,Dentistry,day_care,opd,0,1,4260,200,300,120,4880
+tier_2,govt,Orthopedics,day_care,opd,0,2,5140,510,370,140,6160
+tier_3,private,Ophthalmology,surgery,private,2,1,42600,900,4920,690,49110
+tier_2,private,Neurology,ipd,semi_private,2,4,17590,9850,5350,880,33670
+tier_3,private,Gastroenterology,day_care,opd,0,1,20090,1180,1500,490,23260
+tier_2,govt,Emergency Medicine,ipd,icu,2,5,7580,1380,810,190,9960
+tier_1,govt,General Medicine,consultation,opd,0,0,130,0,60,80,270
+tier_1,corporate,Dermatology,consultation,opd,0,1,1140,2630,670,890,5330
+tier_2,trust,Oncology,ipd,icu,5,6,32570,7470,7910,460,48410
+tier_3,govt,Neurology,day_care,opd,0,1,5740,350,340,130,6560
+tier_1,private,Cardiology,ipd,semi_private,5,4,43330,11440,14500,1140,70410
+tier_2,private,Gynecology,ipd,semi_private,5,4,20430,5670,8720,660,35480
+tier_2,govt,Urology,diagnostic,opd,0,3,110,850,0,0,960
+tier_1,private,Pediatrics,ipd,private,3,2,30150,2810,5730,640,39330
+tier_1,private,Cardiology,surgery,private,5,6,377480,16640,23780,1840,419740
+tier_3,corporate,Orthopedics,day_care,opd,0,0,24500,0,2930,660,28090
+tier_2,corporate,Pediatrics,ipd,general_ward,5,4,22660,6800,11720,640,41820
+tier_2,private,Cardiology,consultation,opd,0,0,980,0,910,620,2510
+tier_1,corporate,Emergency Medicine,ipd,private,3,3,56050,10930,14380,1720,83080
+tier_3,corporate,Cardiology,consultation,opd,0,1,1400,2890,950,770,6010
+tier_2,private,Pediatrics,consultation,opd,0,2,520,2010,150,320,3000
+tier_2,private,General Surgery,surgery,general_ward,2,2,90490,3090,7430,1000,102010
+tier_3,trust,Ophthalmology,day_care,opd,0,2,9570,1040,610,190,11410
+tier_2,corporate,Ophthalmology,diagnostic,opd,0,4,590,8940,0,0,9530
+tier_2,private,Cardiology,ipd,icu,2,4,44110,7970,6410,940,59430
+tier_1,trust,Pulmonology,ipd,icu,5,5,45050,3890,5640,390,54970
+tier_2,govt,Dermatology,consultation,opd,0,1,160,180,60,100,500
+tier_3,trust,Gynecology,consultation,opd,0,2,220,1040,170,180,1610
+tier_2,govt,Neurology,ipd,icu,3,4,12010,1610,1060,220,14900
+tier_2,govt,Ophthalmology,surgery,general_ward,1,1,11670,200,780,220,12870
+tier_1,govt,Pediatrics,diagnostic,opd,0,4,90,900,0,0,990
+tier_2,trust,Ophthalmology,day_care,opd,0,2,12380,1140,810,220,14550
+tier_3,private,Oncology,consultation,opd,0,1,860,2050,1150,600,4660
+tier_3,trust,Dermatology,consultation,opd,0,2,240,940,110,150,1440
+tier_2,govt,Pulmonology,ipd,general_ward,4,3,3330,660,1110,150,5250
+tier_1,corporate,Orthopedics,surgery,icu,3,5,412990,16710,19900,2150,451750
+tier_1,private,Cardiology,ipd,private,2,2,31800,5600,8120,1190,46710
+tier_1,govt,Oncology,consultation,opd,0,1,360,540,150,210,1260
+tier_1,private,Cardiology,consultation,opd,0,0,1340,0,1030,910,3280
+tier_1,private,ENT,ipd,private,1,1,14390,1670,3780,680,20520
+tier_3,govt,Gastroenterology,diagnostic,opd,0,1,90,210,0,0,300
+tier_2,corporate,ENT,consultation,opd,0,1,890,1930,600,580,4000
+tier_1,private,Pediatrics,consultation,opd,0,1,660,1390,190,440,2680
+tier_2,trust,Gastroenterology,ipd,general_ward,2,2,5890,1480,1840,340,9550
+tier_2,private,Oncology,day_care,opd,0,2,51880,4950,3400,900,61130
+tier_2,private,Dentistry,consultation,opd,0,1,460,1000,170,310,1940
+tier_3,corporate,Dentistry,consultation,opd,0,1,710,1330,150,430,2620
+tier_1,private,Oncology,day_care,opd,0,3,60970,10570,4890,1090,77520
+tier_2,trust,Emergency Medicine,day_care,opd,0,1,8100,850,1040,320,10310
+tier_1,govt,Psychiatry,day_care,opd,0,0,2680,0,420,190,3290
+tier_2,corporate,General Medicine,consultation,opd,0,0,670,0,400,450,1520
+tier_3,corporate,Dentistry,diagnostic,opd,0,2,410,2220,0,0,2630
+tier_1,trust,ENT,surgery,private,2,2,43810,1460,3650,520,49440
+tier_1,private,General Medicine,ipd,private,2,2,20540,2320,4800,470,28130
+tier_1,private,General Surgery,surgery,icu,4,3,215710,4850,16600,1350,238510
+tier_2,private,Dermatology,consultation,opd,0,0,600,0,220,410,1230
+tier_2,private,Dermatology,consultation,opd,0,2,580,2440,280,370,3670
+tier_2,corporate,Pediatrics,day_care,opd,0,1,15830,1880,2850,610,21170
+tier_3,govt,Psychiatry,diagnostic,opd,0,2,80,300,0,0,380
+tier_2,trust,Oncology,consultation,opd,0,1,470,1320,600,340,2730
+tier_1,trust,General Surgery,consultation,opd,0,2,490,1590,210,270,2560
+tier_3,govt,Gynecology,ipd,general_ward,3,2,2200,300,620,120,3240
+tier_3,private,Pediatrics,consultation,opd,0,1,370,800,170,260,1600
+tier_2,govt,Gastroenterology,ipd,general_ward,2,5,2380,1350,690,170,4590
+tier_3,trust,Neurology,diagnostic,opd,0,5,230,4680,0,0,4910
+tier_2,corporate,Neurology,ipd,icu,3,7,75850,28380,11140,1510,116880
+tier_2,private,General Surgery,surgery,private,4,5,109320,7430,12230,970,129950
+tier_3,private,Cardiology,surgery,semi_private,8,5,207690,8640,20150,1100,237580
+tier_3,govt,Pulmonology,day_care,opd,0,1,3250,170,270,100,3790
+tier_1,trust,Pediatrics,consultation,opd,0,0,280,0,180,220,680
+tier_2,corporate,Psychiatry,day_care,opd,0,1,15490,1800,3640,910,21840
+tier_2,corporate,Psychiatry,diagnostic,opd,0,1,710,1710,0,0,2420
+tier_3,corporate,ENT,consultation,opd,0,2,770,2910,440,500,4620
+tier_1,corporate,Cardiology,ipd,private,5,5,83660,20700,22720,1910,128990
+tier_1,govt,Dermatology,consultation,opd,0,1,190,220,50,140,600
+tier_2,corporate,Orthopedics,surgery,private,3,6,251040,14410,15960,1730,283140
+tier_2,govt,ENT,ipd,semi_private,2,1,3190,170,590,140,4090
+tier_2,corporate,Gastroenterology,surgery,private,3,3,198690,6740,16070,1700,223200
+tier_2,govt,Psychiatry,diagnostic,opd,0,1,120,190,0,0,310
+tier_2,corporate,General Surgery,surgery,private,1,5,181970,11510,10160,1540,205180
+tier_2,govt,Orthopedics,ipd,general_ward,3,2,3110,510,850,160,4630
+tier_2,private,Neurology,diagnostic,opd,0,5,570,13150,0,0,13720
+tier_2,private,Oncology,consultation,opd,0,0,1030,0,1190,750,2970
+tier_1,corporate,Nephrology,ipd,icu,2,5,74430,18410,10840,1540,105220
+tier_1,trust,Urology,surgery,general_ward,3,3,74400,3070,6140,760,84370
+tier_2,govt,Orthopedics,surgery,semi_private,5,5,34510,1280,2290,230,38310
+tier_1,govt,General Medicine,day_care,opd,0,1,3010,190,400,90,3690
+tier_2,trust,General Surgery,surgery,private,4,3,49640,1940,6530,480,58590
+tier_3,trust,Pulmonology,consultation,opd,0,2,260,1040,120,170,1590
+tier_2,private,General Medicine,diagnostic,opd,0,1,260,870,0,0,1130
+tier_1,govt,Emergency Medicine,ipd,general_ward,4,4,5980,1580,1790,270,9620
+tier_1,private,Orthopedics,surgery,private,5,5,224810,9990,18430,1430,254660
+tier_1,private,Gastroenterology,day_care,opd,0,3,29070,5090,2900,780,37840
+tier_2,trust,General Surgery,surgery,semi_private,3,2,52460,1430,4760,460,59110
+tier_2,govt,General Medicine,day_care,opd,0,3,2410,430,250,70,3160
+tier_3,corporate,Neurology,consultation,opd,0,1,1410,3200,1030,820,6460
+tier_2,private,Dermatology,day_care,opd,0,0,14020,0,2030,510,16560
+tier_2,private,Nephrology,ipd,icu,5,3,72100,5080,10220,810,88210
+tier_1,govt,General Medicine,consultation,opd,0,1,150,230,40,80,500
+tier_2,trust,ENT,ipd,general_ward,2,2,4690,1240,1670,250,7850
+tier_3,trust,ENT,surgery,general_ward,3,4,23420,1970,2950,340,28680
+tier_3,private,Ophthalmology,consultation,opd,0,0,450,0,310,320,1080
+tier_2,corporate,Dermatology,consultation,opd,0,0,1000,0,380,660,2040
+tier_3,private,Gastroenterology,ipd,semi_private,3,3,14790,3760,4560,550,23660
+tier_1,private,General Surgery,consultation,opd,0,0,1060,0,740,610,2410
+tier_2,trust,Nephrology,day_care,opd,0,3,8310,2690,1180,330,12510
+tier_1,corporate,Gastroenterology,diagnostic,opd,0,2,970,6420,0,0,7390
+tier_3,corporate,Emergency Medicine,ipd,private,2,3,29630,7770,6890,1060,45350
+tier_1,govt,Pulmonology,day_care,opd,0,3,5750,850,510,160,7270
+tier_2,corporate,Pediatrics,day_care,opd,0,2,16750,3210,2860,590,23410
+tier_3,govt,Gastroenterology,consultation,opd,0,2,130,380,70,110,690
+tier_1,govt,Pulmonology,surgery,semi_private,4,6,33760,1580,2690,290,38320
+tier_2,private,Gynecology,day_care,opd,0,2,20960,2700,1840,470,25970
+tier_3,corporate,Nephrology,day_care,opd,0,1,26100,2130,3390,890,32510
+tier_1,private,Dermatology,diagnostic,opd,0,2,480,2710,0,0,3190
+tier_2,trust,Dentistry,consultation,opd,0,0,230,0,70,170,470
+tier_2,trust,Oncology,day_care,opd,0,2,25110,2450,1810,340,29710
+tier_3,govt,Pediatrics,diagnostic,opd,0,4,50,500,0,0,550
+tier_3,corporate,General Medicine,diagnostic,opd,0,5,340,5090,0,0,5430
+tier_3,trust,Urology,consultation,opd,0,2,290,1330,150,200,1970
+tier_2,corporate,Cardiology,diagnostic,opd,0,4,1000,13830,0,0,14830
+tier_3,trust,Psychiatry,ipd,private,5,1,10500,400,2570,260,13730
+tier_3,corporate,Pediatrics,ipd,semi_private,2,4,13380,4440,4960,600,23380
+tier_2,govt,Gynecology,consultation,opd,0,1,160,240,50,100,550
+tier_3,trust,Nephrology,consultation,opd,0,2,300,1440,180,230,2150
+tier_1,private,General Surgery,consultation,opd,0,2,930,3430,340,630,5330
+tier_2,govt,Orthopedics,diagnostic,opd,0,2,100,540,0,0,640
+tier_2,corporate,General Medicine,ipd,semi_private,5,5,32310,7890,13050,600,53850
+tier_2,private,Psychiatry,consultation,opd,0,1,790,950,520,500,2760
+tier_2,govt,Oncology,ipd,icu,6,7,20100,2690,2680,240,25710
+tier_3,trust,Cardiology,consultation,opd,0,1,390,820,280,260,1750
+tier_1,corporate,ENT,consultation,opd,0,2,1350,4790,690,790,7620
+tier_2,corporate,Pulmonology,ipd,icu,4,4,97410,7690,12760,1000,118860
+tier_2,corporate,Orthopedics,diagnostic,opd,0,3,790,7610,0,0,8400
+tier_3,private,Pediatrics,consultation,opd,0,0,400,0,170,250,820
+tier_2,trust,Pediatrics,ipd,semi_private,1,2,4450,870,1170,220,6710
+tier_1,private,Nephrology,ipd,general_ward,5,5,24560,11770,13400,990,50720
+tier_1,trust,ENT,surgery,general_ward,2,2,36810,1650,4400,550,43410
+tier_2,private,Neurology,consultation,opd,0,1,1090,2090,890,670,4740
+tier_3,govt,Orthopedics,ipd,private,4,4,5570,860,890,130,7450
+tier_3,govt,Pediatrics,day_care,opd,0,1,1830,140,230,70,2270
+tier_1,private,ENT,consultation,opd,0,2,800,2640,320,550,4310
+tier_1,govt,Nephrology,ipd,icu,2,5,10950,2000,1250,230,14430
+tier_3,trust,Oncology,ipd,semi_private,5,5,12750,4820,5600,390,23560
+tier_2,trust,Orthopedics,consultation,opd,0,1,410,700,240,230,1580
+tier_1,trust,General Medicine,day_care,opd,0,3,6360,1690,1280,190,9520
+tier_2,govt,Neurology,ipd,general_ward,6,5,5420,2080,1900,220,9620
+tier_1,trust,ENT,consultation,opd,0,0,320,0,120,240,680
+tier_1,trust,General Surgery,diagnostic,opd,0,1,260,850,0,0,1110
+tier_3,corporate,Dentistry,day_care,opd,0,1,19640,1250,1960,520,23370
+tier_2,private,Emergency Medicine,ipd,icu,5,5,68130,9980,8420,810,87340
+tier_2,trust,Gastroenterology,diagnostic,opd,0,2,230,1370,0,0,1600
+tier_3,govt,Dermatology,consultation,opd,0,0,130,0,40,80,250
+tier_1,private,Pulmonology,ipd,private,6,2,50450,3330,13210,820,67810
+tier_3,govt,Pediatrics,diagnostic,opd,0,3,60,430,0,0,490
+tier_1,trust,Ophthalmology,surgery,general_ward,2,2,29260,1350,3690,510,34810
+tier_2,trust,Pediatrics,consultation,opd,0,2,210,950,100,150,1410
+tier_2,trust,General Surgery,surgery,icu,5,4,76960,2490,5910,470,85830
+tier_2,private,General Surgery,surgery,semi_private,2,2,100170,2650,8270,940,112030
+tier_1,govt,Urology,ipd,semi_private,4,3,6500,1060,1470,230,9260
+tier_2,private,Dentistry,day_care,opd,0,0,14750,0,1510,380,16640
+tier_2,govt,Psychiatry,consultation,opd,0,1,200,170,50,130,550
+tier_2,govt,ENT,ipd,general_ward,3,1,2600,220,820,140,3780
+tier_1,corporate,Psychiatry,ipd,private,5,1,67410,1910,17190,1520,88030
+tier_3,trust,Psychiatry,diagnostic,opd,0,1,170,400,0,0,570
+tier_2,corporate,Gastroenterology,diagnostic,opd,0,3,680,7480,0,0,8160
+tier_2,private,Pediatrics,ipd,semi_private,1,3,8230,3120,2180,470,14000
+tier_3,private,ENT,day_care,opd,0,1,13130,980,1450,320,15880
+tier_1,corporate,Gynecology,diagnostic,opd,0,1,890,2370,0,0,3260
+tier_3,private,Nephrology,surgery,private,6,4,149190,5250,14860,920,170220
+tier_1,corporate,Gynecology,diagnostic,opd,0,2,930,5270,0,0,6200
+tier_1,govt,Gynecology,surgery,general_ward,2,3,26480,890,1520,310,29200
+tier_3,trust,Urology,surgery,private,2,5,46190,3220,3620,420,53450
+tier_2,govt,General Surgery,surgery,general_ward,6,3,26430,610,2580,240,29860
+tier_3,govt,Oncology,diagnostic,opd,0,6,110,2020,0,0,2130
+tier_2,private,General Surgery,consultation,opd,0,0,820,0,470,420,1710
+tier_1,govt,Cardiology,ipd,semi_private,4,3,8160,1440,2020,280,11900
+tier_1,govt,Ophthalmology,diagnostic,opd,0,2,120,530,0,0,650
+tier_2,private,Pulmonology,ipd,semi_private,3,5,15620,6560,6060,610,28850
+tier_1,corporate,Psychiatry,consultation,opd,0,0,1560,0,670,1000,3230
+tier_2,private,Urology,diagnostic,opd,0,3,500,4990,0,0,5490
+tier_1,private,Oncology,surgery,icu,9,5,530050,18960,55720,2020,606750
+tier_2,govt,Pulmonology,ipd,general_ward,5,4,3880,880,1290,150,6200
+tier_3,trust,Orthopedics,diagnostic,opd,0,3,170,1540,0,0,1710
+tier_3,corporate,General Surgery,ipd,private,4,4,44070,6780,9470,820,61140
+tier_1,corporate,Neurology,consultation,opd,0,0,2330,0,2060,1380,5770
+tier_2,trust,Gastroenterology,diagnostic,opd,0,1,220,710,0,0,930
+tier_1,trust,Oncology,diagnostic,opd,0,5,400,8190,0,0,8590
+tier_2,trust,Orthopedics,surgery,icu,3,6,95080,4620,5020,470,105190
+tier_2,govt,ENT,day_care,opd,0,0,3970,0,240,110,4320
+tier_2,trust,Gynecology,diagnostic,opd,0,1,190,590,0,0,780
+tier_2,private,Ophthalmology,diagnostic,opd,0,3,390,3800,0,0,4190
+tier_1,corporate,Dentistry,day_care,opd,0,0,31200,0,2580,790,34570
+tier_3,govt,Gynecology,diagnostic,opd,0,4,80,750,0,0,830
+tier_2,govt,Pulmonology,diagnostic,opd,0,5,100,1190,0,0,1290
+tier_1,private,Orthopedics,surgery,private,7,5,218250,8480,22080,1360,250170
+tier_3,private,General Medicine,diagnostic,opd,0,1,180,640,0,0,820
+tier_3,trust,Orthopedics,diagnostic,opd,0,1,160,590,0,0,750
+tier_1,trust,Dermatology,diagnostic,opd,0,1,270,750,0,0,1020
+tier_2,private,Oncology,ipd,semi_private,5,4,31440,10320,14750,1020,57530
+tier_1,private,Psychiatry,consultation,opd,0,1,940,1190,330,710,3170
+tier_3,private,ENT,ipd,general_ward,3,1,8850,850,4240,400,14340
+tier_1,corporate,Psychiatry,consultation,opd,0,1,1620,2210,840,1070,5740
+tier_2,govt,Gynecology,diagnostic,opd,0,2,90,430,0,0,520
+tier_1,trust,General Medicine,diagnostic,opd,0,4,170,2580,0,0,2750
+tier_3,private,Gynecology,surgery,private,4,2,81980,2350,8420,770,93520
+tier_1,corporate,Urology,ipd,private,1,2,30500,6220,6740,1620,45080
+tier_2,corporate,Gastroenterology,consultation,opd,0,0,1190,0,610,830,2630
+tier_1,corporate,Nephrology,ipd,icu,5,5,142600,17810,20300,1820,182530
+tier_2,trust,Orthopedics,ipd,private,1,3,6640,1950,1500,340,10430
+tier_2,private,Psychiatry,diagnostic,opd,0,3,420,3270,0,0,3690
+tier_3,private,Psychiatry,consultation,opd,0,0,540,0,410,390,1340
+tier_2,corporate,General Medicine,consultation,opd,0,2,730,3240,280,400,4650
+tier_3,govt,Dermatology,diagnostic,opd,0,3,70,380,0,0,450
+tier_1,private,General Surgery,diagnostic,opd,0,1,560,1620,0,0,2180
+tier_3,trust,Dentistry,day_care,opd,0,0,5150,0,460,140,5750
+tier_1,corporate,Urology,ipd,semi_private,4,3,44120,10410,16200,1430,72160
+tier_3,govt,Urology,diagnostic,opd,0,1,100,200,0,0,300
+tier_1,corporate,Cardiology,consultation,opd,0,0,2130,0,1540,1420,5090
+tier_1,private,Urology,diagnostic,opd,0,4,690,9350,0,0,10040
+tier_2,govt,Gastroenterology,consultation,opd,0,0,190,0,80,120,390
+tier_3,govt,Gynecology,consultation,opd,0,1,140,160,30,80,410
+tier_2,private,Dermatology,diagnostic,opd,0,1,360,1150,0,0,1510
+tier_1,corporate,Cardiology,surgery,private,7,7,569420,32850,46380,2910,651560
+tier_3,private,Pulmonology,day_care,opd,0,1,12750,1140,1760,400,16050
+tier_3,private,Dermatology,diagnostic,opd,0,4,280,3210,0,0,3490
+tier_3,trust,General Medicine,ipd,icu,3,4,14010,1370,1930,140,17450
+tier_2,private,Oncology,ipd,general_ward,3,3,21360,7560,8640,1040,38600
+tier_1,private,Oncology,ipd,general_ward,2,2,22100,6690,9960,1300,40050
+tier_2,trust,Urology,ipd,general_ward,1,3,5170,2620,1470,340,9600
+tier_2,corporate,Cardiology,diagnostic,opd,0,2,1020,7710,0,0,8730
+tier_1,govt,Dermatology,consultation,opd,0,2,190,510,90,130,920
+tier_1,private,Psychiatry,diagnostic,opd,0,1,650,1190,0,0,1840
+tier_3,corporate,Nephrology,day_care,opd,0,3,24090,7450,2820,820,35180
+tier_3,corporate,Ophthalmology,diagnostic,opd,0,1,430,1780,0,0,2210
+tier_3,trust,Psychiatry,consultation,opd,0,0,320,0,180,200,700
+tier_3,govt,Psychiatry,diagnostic,opd,0,3,90,470,0,0,560
+tier_3,trust,Dentistry,consultation,opd,0,0,200,0,50,120,370
+tier_1,private,Psychiatry,consultation,opd,0,0,1080,0,340,660,2080
+tier_3,private,General Medicine,day_care,opd,0,0,7220,0,1450,250,8920
+tier_2,private,Gynecology,surgery,private,3,4,89130,5340,9450,1010,104930
+tier_2,govt,Emergency Medicine,ipd,private,3,4,6080,1170,1060,200,8510
+tier_2,private,General Medicine,diagnostic,opd,0,2,240,1840,0,0,2080
+tier_2,trust,Dentistry,day_care,opd,0,2,7520,900,710,180,9310
+tier_2,trust,Psychiatry,consultation,opd,0,1,330,530,170,250,1280
+tier_2,private,Dentistry,day_care,opd,0,2,13200,2210,1310,390,17110
+tier_3,trust,Gastroenterology,consultation,opd,0,2,330,1170,110,190,1800
+tier_1,trust,Gynecology,diagnostic,opd,0,1,240,880,0,0,1120
+tier_2,govt,Neurology,day_care,opd,0,3,6590,1200,370,170,8330
+tier_3,govt,Gastroenterology,day_care,opd,0,1,3880,210,240,100,4430
+tier_3,govt,Dentistry,day_care,opd,0,0,2550,0,170,70,2790
+tier_2,govt,Emergency Medicine,ipd,general_ward,1,5,2850,1480,490,190,5010
+tier_2,trust,Orthopedics,surgery,icu,2,4,91940,3150,3650,440,99180
+tier_3,private,Orthopedics,surgery,private,3,4,130240,5180,7570,820,143810
+tier_2,trust,Nephrology,diagnostic,opd,0,3,240,2550,0,0,2790
+tier_2,private,Dermatology,diagnostic,opd,0,4,370,4350,0,0,4720
+tier_2,trust,Gastroenterology,ipd,semi_private,4,4,10150,2600,3860,330,16940
+tier_3,govt,Pulmonology,surgery,icu,2,6,30700,1010,1040,170,32920
+tier_1,govt,Dermatology,diagnostic,opd,0,4,110,900,0,0,1010
+tier_2,private,Psychiatry,diagnostic,opd,0,1,460,1000,0,0,1460
+tier_3,trust,Psychiatry,day_care,opd,0,1,3810,340,910,200,5260
+tier_1,trust,Ophthalmology,consultation,opd,0,1,390,770,170,260,1590
+tier_2,trust,Neurology,diagnostic,opd,0,4,320,3940,0,0,4260
+tier_1,trust,Gynecology,surgery,semi_private,4,2,58350,1480,6960,560,67350
+tier_2,govt,General Surgery,surgery,icu,3,6,34640,1230,1640,220,37730
+tier_3,trust,Gastroenterology,surgery,semi_private,3,6,41170,3690,3820,410,49090
+tier_2,corporate,Pediatrics,ipd,private,2,2,22170,3500,6000,740,32410
+tier_2,private,Neurology,day_care,opd,0,3,26900,7300,2800,770,37770
+tier_2,trust,Cardiology,diagnostic,opd,0,5,290,4490,0,0,4780
+tier_2,private,Neurology,ipd,general_ward,3,3,18690,7840,6590,980,34100
+tier_2,private,Pediatrics,ipd,general_ward,2,2,7840,1940,3400,450,13630
+tier_2,govt,Gynecology,consultation,opd,0,0,150,0,50,100,300
+tier_3,trust,Ophthalmology,diagnostic,opd,0,2,160,920,0,0,1080
+tier_2,trust,Ophthalmology,surgery,private,1,3,27020,1760,1920,410,31110
+tier_2,corporate,Ophthalmology,diagnostic,opd,0,1,640,2020,0,0,2660
+tier_2,trust,Cardiology,day_care,opd,0,3,22630,2820,1480,340,27270
+tier_3,trust,Nephrology,ipd,semi_private,2,4,6870,2530,2330,300,12030
+tier_1,private,General Surgery,day_care,opd,0,2,30700,3390,2930,680,37700
+tier_2,private,Cardiology,diagnostic,opd,0,4,610,8720,0,0,9330
+tier_1,private,Dentistry,day_care,opd,0,1,19400,1500,1910,440,23250
+tier_1,trust,Gastroenterology,surgery,general_ward,5,4,58760,3570,8100,640,71070
+tier_2,private,Gynecology,day_care,opd,0,1,19880,1190,1860,520,23450
+tier_2,trust,Gastroenterology,day_care,opd,0,3,11360,2110,1030,270,14770
+tier_2,trust,Neurology,diagnostic,opd,0,2,240,2150,0,0,2390
+tier_2,private,Gastroenterology,day_care,opd,0,1,24520,1450,2250,620,28840
+tier_1,corporate,Nephrology,consultation,opd,0,2,2030,7670,1050,1180,11930
+tier_3,govt,Dentistry,diagnostic,opd,0,2,50,290,0,0,340
+tier_2,trust,General Medicine,diagnostic,opd,0,1,120,400,0,0,520
+tier_3,private,Gynecology,day_care,opd,0,2,16710,2260,1600,420,20990
+tier_1,trust,General Surgery,surgery,private,1,2,59050,1440,3610,630,64730
+tier_1,private,Ophthalmology,consultation,opd,0,2,840,3200,370,500,4910
+tier_3,corporate,Psychiatry,day_care,opd,0,1,12080,1220,2410,770,16480
+tier_3,corporate,General Medicine,ipd,private,1,2,11640,2500,3780,490,18410
+tier_3,trust,Ophthalmology,consultation,opd,0,2,220,1030,140,160,1550
+tier_2,govt,Nephrology,ipd,icu,5,3,16740,820,1690,200,19450
+tier_2,govt,Ophthalmology,day_care,opd,0,1,6920,230,270,110,7530
+tier_3,private,Orthopedics,ipd,semi_private,1,4,10200,4960,2670,530,18360
+tier_1,govt,Nephrology,day_care,opd,0,2,5460,660,530,210,6860
+tier_1,trust,Nephrology,surgery,semi_private,7,5,109940,5150,10940,740,126770
+tier_3,corporate,Pulmonology,ipd,private,5,5,48890,7600,10140,830,67460
+tier_2,govt,General Surgery,surgery,general_ward,5,2,23620,490,2130,240,26480
+tier_2,private,Neurology,ipd,icu,5,6,62550,13700,10610,1000,87860
+tier_1,private,Emergency Medicine,day_care,opd,0,3,20710,6800,2810,940,31260
+tier_3,govt,ENT,diagnostic,opd,0,4,70,630,0,0,700
+tier_1,trust,Orthopedics,surgery,general_ward,6,4,89220,4170,10820,710,104920
+tier_3,trust,Orthopedics,ipd,semi_private,2,3,5600,1800,1650,280,9330
+tier_3,govt,Gynecology,consultation,opd,0,0,130,0,40,80,250
+tier_1,govt,Neurology,diagnostic,opd,0,2,190,1100,0,0,1290
+tier_2,trust,Pulmonology,diagnostic,opd,0,2,210,1270,0,0,1480
+tier_2,govt,Cardiology,ipd,semi_private,4,3,7320,1210,1460,210,10200
+tier_2,corporate,ENT,ipd,private,2,1,22690,1930,5780,780,31180
+tier_3,corporate,Urology,consultation,opd,0,2,1000,4710,680,710,7100
+tier_3,corporate,Psychiatry,day_care,opd,0,0,11910,0,2400,660,14970
+tier_2,private,Urology,day_care,opd,0,2,30350,3460,1900,640,36350
+tier_2,corporate,Nephrology,consultation,opd,0,1,1310,3040,1130,940,6420
+tier_1,trust,Gynecology,surgery,private,2,5,60030,4030,5010,610,69680
+tier_2,govt,Urology,consultation,opd,0,0,180,0,60,130,370
+tier_3,private,Gastroenterology,consultation,opd,0,1,600,1130,290,400,2420
+tier_2,corporate,Nephrology,surgery,private,6,7,247160,20870,26030,2210,296270
+tier_3,private,Emergency Medicine,surgery,icu,5,3,148580,4060,12340,1080,166060
+tier_1,govt,Pulmonology,ipd,icu,3,5,13350,1590,1220,210,16370
+tier_3,trust,General Surgery,consultation,opd,0,1,270,530,240,170,1210
+tier_2,private,Pediatrics,diagnostic,opd,0,4,330,4160,0,0,4490
+tier_2,govt,Urology,diagnostic,opd,0,4,100,1000,0,0,1100
+tier_2,trust,Gynecology,consultation,opd,0,0,280,0,160,220,660
+tier_2,govt,Pediatrics,consultation,opd,0,2,120,290,40,80,530
+tier_1,corporate,Gynecology,day_care,opd,0,1,40220,2580,4140,1150,48090
+tier_1,trust,Oncology,ipd,icu,6,7,60160,11160,10820,590,82730
+tier_1,private,Pediatrics,diagnostic,opd,0,4,380,5670,0,0,6050
+tier_3,govt,General Surgery,diagnostic,opd,0,4,80,630,0,0,710
+tier_2,private,Gastroenterology,consultation,opd,0,2,820,2940,320,430,4510
+tier_3,private,Psychiatry,diagnostic,opd,0,1,330,960,0,0,1290
+tier_1,trust,Gastroenterology,diagnostic,opd,0,4,260,3670,0,0,3930
+tier_1,private,Emergency Medicine,surgery,private,3,6,203760,13180,15650,1630,234220
+tier_2,corporate,Oncology,surgery,icu,5,6,470050,26690,39010,2220,537970
+tier_3,trust,Gynecology,surgery,general_ward,5,3,33360,1370,4870,340,39940
+tier_1,private,Oncology,diagnostic,opd,0,2,770,7050,0,0,7820
+tier_2,corporate,Urology,surgery,private,2,3,207990,7010,13470,1860,230330
+tier_3,govt,Orthopedics,surgery,general_ward,6,3,28090,620,2170,220,31100
+tier_2,trust,Cardiology,consultation,opd,0,1,520,1030,320,300,2170
+tier_1,trust,Oncology,surgery,semi_private,4,5,151200,8200,14300,960,174660
+tier_3,govt,Gynecology,ipd,general_ward,4,2,2400,350,740,100,3590
+tier_1,trust,Orthopedics,day_care,opd,0,0,13360,0,1570,400,15330
+tier_1,private,Dermatology,day_care,opd,0,0,16750,0,2690,600,20040
+tier_2,private,General Surgery,surgery,private,6,5,111290,7640,17940,1010,137880
+tier_3,corporate,Psychiatry,diagnostic,opd,0,2,590,2790,0,0,3380
+tier_3,corporate,Oncology,surgery,semi_private,4,4,316660,12860,27130,2050,358700
+tier_1,private,Pediatrics,diagnostic,opd,0,3,410,4530,0,0,4940
+tier_2,private,Pulmonology,diagnostic,opd,0,3,440,3690,0,0,4130
+tier_1,trust,Pediatrics,diagnostic,opd,0,4,210,2880,0,0,3090
+tier_3,private,Cardiology,surgery,semi_private,7,5,188230,9140,16450,1110,214930
+tier_1,govt,Urology,diagnostic,opd,0,3,130,1120,0,0,1250
+tier_2,private,Gastroenterology,consultation,opd,0,0,730,0,290,490,1510
+tier_2,trust,Emergency Medicine,day_care,opd,0,4,7630,3260,1180,340,12410
+tier_3,trust,Pulmonology,surgery,semi_private,4,3,44510,1310,5250,360,51430
+tier_3,corporate,General Surgery,diagnostic,opd,0,3,570,5720,0,0,6290
+tier_3,trust,Urology,diagnostic,opd,0,1,210,600,0,0,810
+tier_2,trust,Nephrology,consultation,opd,0,1,370,860,390,280,1900
+tier_2,corporate,Neurology,diagnostic,opd,0,3,990,11410,0,0,12400
+tier_1,private,General Medicine,diagnostic,opd,0,5,360,5780,0,0,6140
+tier_2,private,Psychiatry,day_care,opd,0,1,9600,930,1940,590,13060
+tier_3,private,Gastroenterology,surgery,private,5,4,104440,5000,10890,830,121160
+tier_3,private,Pediatrics,ipd,private,2,4,12940,3050,2910,380,19280
+tier_2,govt,Dentistry,day_care,opd,0,2,3390,340,190,90,4010
+tier_3,private,Cardiology,consultation,opd,0,0,780,0,590,510,1880
+tier_3,govt,Dentistry,diagnostic,opd,0,1,60,110,0,0,170
+tier_1,trust,Emergency Medicine,ipd,icu,3,3,29070,3690,3840,530,37130
+tier_1,private,Oncology,diagnostic,opd,0,4,850,13090,0,0,13940
+tier_1,govt,Urology,consultation,opd,0,1,270,350,70,170,860
+tier_3,govt,Emergency Medicine,ipd,icu,1,5,4830,1210,490,150,6680
+tier_2,trust,Psychiatry,day_care,opd,0,1,4650,420,890,280,6240
+tier_2,trust,Oncology,day_care,opd,0,3,25950,4160,1860,390,32360
+tier_2,govt,Orthopedics,diagnostic,opd,0,4,120,980,0,0,1100
+tier_1,trust,General Surgery,surgery,general_ward,4,2,69570,1740,7900,670,79880
+tier_2,govt,Dermatology,diagnostic,opd,0,4,80,820,0,0,900
+tier_2,corporate,Gastroenterology,day_care,opd,0,1,35940,2350,4050,890,43230
+tier_2,corporate,Nephrology,ipd,icu,5,4,110170,12560,16420,1360,140510
+tier_2,private,Pediatrics,consultation,opd,0,1,520,1100,270,330,2220
+tier_2,govt,Psychiatry,ipd,general_ward,4,1,3250,200,990,170,4610
+tier_1,trust,General Medicine,consultation,opd,0,0,260,0,150,150,560
+tier_1,private,Ophthalmology,day_care,opd,0,3,29220,4990,1890,580,36680
+tier_3,trust,Cardiology,day_care,opd,0,3,17760,2330,950,300,21340
+tier_1,govt,Gynecology,diagnostic,opd,0,4,120,970,0,0,1090
+tier_1,private,Gynecology,ipd,private,5,4,46770,7160,10210,860,65000
+tier_2,private,ENT,consultation,opd,0,1,570,1240,270,380,2460
+tier_1,corporate,Psychiatry,ipd,private,6,1,72680,2000,18790,1460,94930
+tier_1,govt,Psychiatry,ipd,semi_private,6,3,8020,780,1900,210,10910
+tier_2,govt,General Surgery,diagnostic,opd,0,1,90,220,0,0,310
+tier_2,private,General Medicine,ipd,icu,2,5,29580,4780,3880,390,38630
+tier_1,corporate,General Medicine,ipd,semi_private,5,2,47480,3810,15930,790,68010
+tier_2,corporate,General Surgery,surgery,private,2,2,184560,4790,12970,1660,203980
+tier_3,corporate,Dermatology,consultation,opd,0,1,810,1490,370,530,3200
+tier_2,govt,ENT,consultation,opd,0,1,140,180,60,90,470
+tier_1,govt,Dentistry,day_care,opd,0,2,4280,430,330,120,5160
+tier_1,trust,General Medicine,diagnostic,opd,0,1,170,610,0,0,780
+tier_3,corporate,Psychiatry,consultation,opd,0,0,1090,0,460,650,2200
+tier_2,trust,Psychiatry,diagnostic,opd,0,3,190,1560,0,0,1750
+tier_2,corporate,Ophthalmology,day_care,opd,0,2,42780,4360,2840,790,50770
+tier_3,corporate,Psychiatry,ipd,private,6,2,54310,2470,13330,960,71070
+tier_1,trust,Oncology,diagnostic,opd,0,6,360,11290,0,0,11650
+tier_3,trust,Cardiology,ipd,general_ward,2,3,6780,2540,2330,320,11970
+tier_2,govt,Dentistry,diagnostic,opd,0,1,80,180,0,0,260
+tier_2,govt,General Medicine,ipd,icu,4,5,10850,810,860,90,12610
+tier_2,private,Oncology,day_care,opd,0,3,47230,8590,4260,840,60920
+tier_2,govt,Emergency Medicine,surgery,icu,6,4,55370,1190,2410,290,59260
+tier_3,corporate,Ophthalmology,surgery,private,1,2,57560,3470,5680,1130,67840
+tier_2,govt,ENT,day_care,opd,0,1,4060,170,280,120,4630
+tier_2,trust,Ophthalmology,consultation,opd,0,0,290,0,180,200,670
+tier_2,trust,ENT,diagnostic,opd,0,4,160,2290,0,0,2450
+tier_3,govt,Pulmonology,ipd,general_ward,5,3,3010,580,1060,110,4760
+tier_3,govt,Neurology,diagnostic,opd,0,5,120,1830,0,0,1950
+tier_3,corporate,Orthopedics,ipd,general_ward,2,4,17550,6840,6020,870,31280
+tier_2,private,ENT,ipd,general_ward,3,2,11430,2270,5100,610,19410
+tier_2,govt,Nephrology,diagnostic,opd,0,5,130,1500,0,0,1630
+tier_2,govt,Pulmonology,day_care,opd,0,3,4640,610,340,120,5710
+tier_1,govt,Urology,diagnostic,opd,0,2,140,660,0,0,800
+tier_2,private,Oncology,day_care,opd,0,1,50810,2520,3770,780,57880
+tier_3,govt,Dentistry,consultation,opd,0,0,90,0,20,60,170
+tier_3,trust,Neurology,surgery,private,9,6,96160,5120,9710,530,111520
+tier_1,corporate,Dentistry,diagnostic,opd,0,1,640,1970,0,0,2610
+tier_2,corporate,Cardiology,surgery,private,8,4,432660,15580,45950,2150,496340
+tier_2,corporate,Nephrology,diagnostic,opd,0,3,810,8670,0,0,9480
+tier_1,trust,Emergency Medicine,ipd,general_ward,1,3,8160,2980,2400,550,14090
+tier_1,private,Cardiology,ipd,semi_private,4,4,33710,11030,13300,1210,59250
+tier_2,trust,Pulmonology,surgery,semi_private,3,4,52300,2640,4440,440,59820
+tier_3,trust,Gastroenterology,diagnostic,opd,0,1,190,610,0,0,800
+tier_3,corporate,Psychiatry,diagnostic,opd,0,3,560,4510,0,0,5070
+tier_1,govt,Emergency Medicine,ipd,icu,5,7,21170,3050,1630,260,26110
+tier_2,govt,Nephrology,ipd,general_ward,4,2,3460,640,1450,180,5730
+tier_2,private,Nephrology,ipd,icu,2,4,33020,7180,5600,800,46600
+tier_2,corporate,Ophthalmology,surgery,semi_private,2,1,83610,2270,9940,1420,97240
+tier_2,govt,General Surgery,consultation,opd,0,2,170,490,70,110,840
+tier_2,govt,Oncology,ipd,icu,5,6,19770,2910,1900,240,24820
+tier_1,private,Cardiology,ipd,icu,4,6,81010,17910,11660,1160,111740
+tier_3,private,Neurology,ipd,semi_private,3,3,18880,6720,5030,690,31320
+tier_2,private,Gynecology,day_care,opd,0,0,20580,0,2110,500,23190
+tier_2,corporate,Gynecology,diagnostic,opd,0,1,690,2150,0,0,2840
+tier_1,corporate,Dentistry,diagnostic,opd,0,2,650,4190,0,0,4840
+tier_2,govt,General Medicine,ipd,icu,4,6,10690,930,1040,90,12750
+tier_2,private,Emergency Medicine,ipd,private,1,2,14950,3360,3750,780,22840
+tier_2,trust,Urology,day_care,opd,0,1,12160,700,1010,270,14140
+tier_1,private,ENT,surgery,private,2,3,92910,5110,9590,1080,108690
+tier_3,govt,Orthopedics,surgery,general_ward,2,5,26340,1020,1080,200,28640
+tier_2,private,General Surgery,day_care,opd,0,1,23070,1180,2110,560,26920
+tier_3,corporate,Nephrology,ipd,private,6,4,54070,8730,15880,1050,79730
+tier_2,private,Gastroenterology,diagnostic,opd,0,4,410,5580,0,0,5990
+tier_1,govt,Ophthalmology,consultation,opd,0,0,200,0,60,130,390
+tier_1,trust,Orthopedics,surgery,general_ward,2,5,81930,4740,5410,630,92710
+tier_2,trust,ENT,day_care,opd,0,0,8590,0,880,200,9670
+tier_1,corporate,Dentistry,day_care,opd,0,2,32030,4440,2910,810,40190
+tier_2,govt,Dentistry,day_care,opd,0,0,3480,0,210,90,3780
+tier_2,trust,Oncology,day_care,opd,0,1,23970,1160,1640,390,27160
+tier_3,corporate,Cardiology,surgery,icu,6,8,535370,25050,27930,1830,590180
+tier_1,corporate,Gastroenterology,diagnostic,opd,0,4,1010,13910,0,0,14920
+tier_3,trust,Emergency Medicine,ipd,icu,3,7,17450,4640,2700,320,25110
+tier_3,private,Cardiology,surgery,private,3,4,200730,7020,9120,1060,217930
+tier_2,private,Neurology,ipd,semi_private,5,4,27100,9070,10140,920,47230
+tier_1,govt,ENT,surgery,semi_private,3,2,21270,530,1450,260,23510
+tier_2,govt,Gastroenterology,diagnostic,opd,0,5,120,1190,0,0,1310
+tier_3,private,ENT,consultation,opd,0,2,480,1790,240,310,2820
+tier_2,private,General Medicine,diagnostic,opd,0,5,280,3930,0,0,4210
+tier_2,private,Urology,ipd,private,2,2,20280,3510,4260,680,28730
+tier_3,govt,ENT,surgery,general_ward,2,4,11710,680,860,160,13410
+tier_3,trust,Dermatology,day_care,opd,0,2,5020,880,670,190,6760
+tier_1,trust,Emergency Medicine,day_care,opd,0,4,10050,3970,1760,440,16220
+tier_1,govt,Cardiology,diagnostic,opd,0,1,190,500,0,0,690
+tier_1,trust,Psychiatry,consultation,opd,0,1,460,630,270,320,1680
+tier_1,private,Dermatology,diagnostic,opd,0,3,470,3680,0,0,4150
+tier_2,govt,Pulmonology,ipd,icu,4,6,11160,1340,1180,140,13820
+tier_3,govt,Ophthalmology,consultation,opd,0,0,120,0,30,80,230
+tier_1,trust,Cardiology,surgery,semi_private,5,7,163750,9550,11040,950,185290
+tier_3,govt,Dentistry,consultation,opd,0,1,110,130,30,60,330
+tier_2,govt,Dentistry,consultation,opd,0,0,110,0,40,80,230
+tier_3,corporate,Urology,surgery,private,2,5,163680,10730,9210,1470,185090
+tier_1,govt,General Surgery,surgery,semi_private,2,4,30450,1230,1910,320,33910
+tier_1,corporate,Cardiology,surgery,private,8,4,602680,18220,45660,3140,669700
+tier_1,govt,General Medicine,diagnostic,opd,0,4,80,940,0,0,1020
+tier_2,govt,Cardiology,ipd,icu,2,3,10210,1120,920,220,12470
+tier_1,private,Orthopedics,ipd,private,4,3,42770,6390,8670,940,58770
+tier_2,govt,Orthopedics,surgery,general_ward,3,5,32210,1070,1630,240,35150
+tier_3,govt,Dentistry,day_care,opd,0,2,2570,290,170,80,3110
+tier_2,govt,General Medicine,diagnostic,opd,0,2,70,300,0,0,370
+tier_1,govt,Ophthalmology,day_care,opd,0,3,8100,810,350,160,9420
+tier_2,trust,Neurology,consultation,opd,0,1,470,1140,330,320,2260
+tier_2,corporate,Oncology,surgery,private,8,8,438250,35660,52840,2280,529030
+tier_1,govt,Dentistry,diagnostic,opd,0,2,100,420,0,0,520
+tier_1,trust,Orthopedics,ipd,semi_private,4,2,12110,2090,4390,420,19010
+tier_1,govt,Gynecology,surgery,general_ward,2,5,26420,1460,1540,310,29730
+tier_1,corporate,Pediatrics,ipd,private,2,3,37520,6130,7740,1000,52390
+tier_2,trust,Ophthalmology,surgery,general_ward,1,1,21990,610,2320,410,25330
+tier_1,private,Neurology,consultation,opd,0,2,1290,6450,1170,790,9700
+tier_3,trust,Pulmonology,surgery,semi_private,6,4,48000,1960,5560,380,55900
+tier_2,private,Gastroenterology,surgery,private,3,5,134470,7460,9200,950,152080
+tier_1,private,Emergency Medicine,surgery,icu,6,5,281660,10950,20870,1730,315210
+tier_3,trust,ENT,surgery,private,2,3,25070,1340,2700,300,29410
+tier_3,govt,Orthopedics,diagnostic,opd,0,3,80,590,0,0,670
+tier_1,corporate,General Medicine,diagnostic,opd,0,1,540,1720,0,0,2260
+tier_3,corporate,Urology,day_care,opd,0,1,33610,1910,2650,810,38980
+tier_1,private,Gastroenterology,diagnostic,opd,0,5,550,11480,0,0,12030
+tier_2,private,General Surgery,consultation,opd,0,2,670,2970,490,440,4570
+tier_2,private,Nephrology,day_care,opd,0,2,21280,3460,2500,640,27880
+tier_2,trust,Ophthalmology,consultation,opd,0,1,340,600,90,180,1210
+tier_1,private,Gynecology,consultation,opd,0,2,880,3560,440,560,5440
+tier_2,private,ENT,day_care,opd,0,2,15930,2330,1780,460,20500
+tier_1,private,Oncology,ipd,icu,6,6,118850,22620,21000,1250,163720
+tier_3,private,Dentistry,diagnostic,opd,0,1,240,820,0,0,1060
+tier_3,private,Dermatology,consultation,opd,0,2,460,1620,240,300,2620
+tier_2,govt,ENT,surgery,general_ward,3,3,17340,530,1240,170,19280
+tier_2,private,Gastroenterology,surgery,general_ward,5,3,113950,4280,14470,1010,133710
+tier_1,trust,Emergency Medicine,ipd,semi_private,3,3,11170,3690,3500,560,18920
+tier_1,trust,Urology,day_care,opd,0,1,17130,980,1480,380,19970
+tier_2,govt,Ophthalmology,consultation,opd,0,1,160,240,50,100,550
+tier_1,trust,Gastroenterology,consultation,opd,0,2,470,1910,340,320,3040
+tier_1,private,Orthopedics,consultation,opd,0,1,1000,1880,550,630,4060
+tier_2,trust,Cardiology,surgery,semi_private,5,5,120440,4960,9580,660,135640
+tier_2,private,Neurology,ipd,icu,3,7,44900,17910,7660,920,71390
+tier_2,govt,Ophthalmology,day_care,opd,0,2,6220,440,290,110,7060
+tier_1,private,Oncology,consultation,opd,0,1,1330,3570,1100,1000,7000
+tier_2,private,General Surgery,diagnostic,opd,0,1,400,1290,0,0,1690
+tier_3,corporate,Dermatology,diagnostic,opd,0,3,490,4350,0,0,4840
+tier_2,private,Urology,diagnostic,opd,0,4,470,6220,0,0,6690
+tier_2,corporate,Gynecology,ipd,private,3,2,36570,3650,8950,1010,50180
+tier_2,govt,Gynecology,surgery,general_ward,3,2,21250,460,1420,210,23340
+tier_3,trust,Urology,surgery,semi_private,3,4,50160,2370,3450,430,56410
+tier_1,govt,Psychiatry,consultation,opd,0,1,260,240,90,160,750
+tier_2,corporate,ENT,day_care,opd,0,1,25730,1790,3080,700,31300
+tier_2,private,Nephrology,consultation,opd,0,0,1010,0,630,570,2210
+tier_3,private,Psychiatry,ipd,private,5,2,27740,1480,6440,600,36260
+tier_3,govt,ENT,day_care,opd,0,2,3280,320,210,90,3900
+tier_2,corporate,Dentistry,consultation,opd,0,0,790,0,280,530,1600
+tier_3,govt,Psychiatry,ipd,general_ward,6,1,3310,120,1130,120,4680
+tier_3,trust,Gynecology,surgery,private,2,2,35000,1040,2720,350,39110
+tier_1,private,Psychiatry,ipd,semi_private,7,3,41930,4210,14020,880,61040
+tier_2,govt,Nephrology,diagnostic,opd,0,2,140,530,0,0,670
+tier_1,private,ENT,surgery,private,3,4,94080,6750,10580,990,112400
+tier_3,private,Neurology,consultation,opd,0,2,690,3850,460,550,5550
+tier_1,trust,ENT,ipd,private,2,3,11010,2550,2370,330,16260
+tier_2,govt,Oncology,ipd,semi_private,2,6,4450,2210,1280,250,8190
+tier_2,private,Orthopedics,consultation,opd,0,2,680,3060,510,480,4730
+tier_2,private,General Surgery,diagnostic,opd,0,2,440,2670,0,0,3110
+tier_2,govt,Pulmonology,day_care,opd,0,2,3960,440,300,120,4820
+tier_3,corporate,General Medicine,ipd,semi_private,2,2,15880,2240,5580,540,24240
+tier_3,corporate,Cardiology,consultation,opd,0,2,1200,6000,1150,900,9250
+tier_2,corporate,Nephrology,ipd,private,4,3,52050,8620,13870,1300,75840
+tier_3,corporate,Gynecology,day_care,opd,0,1,24710,1750,2720,650,29830
+tier_2,govt,Neurology,ipd,icu,7,7,20220,3220,1770,210,25420
+tier_2,private,Pediatrics,ipd,general_ward,3,3,9750,3020,4280,470,17520
+tier_1,govt,Neurology,ipd,icu,7,7,28850,4060,2980,260,36150
+tier_3,trust,Urology,consultation,opd,0,0,340,0,290,190,820
+tier_1,private,Dermatology,day_care,opd,0,2,20400,2680,2640,670,26390
+tier_1,trust,ENT,surgery,semi_private,2,3,34740,2290,4570,550,42150
+tier_3,govt,ENT,surgery,general_ward,3,3,12190,490,1120,150,13950
+tier_3,trust,Gynecology,surgery,general_ward,5,5,34520,2510,4700,380,42110
+tier_2,trust,Ophthalmology,day_care,opd,0,3,11510,1730,810,210,14260
+tier_3,private,Pediatrics,ipd,private,3,2,16460,1530,3400,370,21760
+tier_3,trust,Pediatrics,ipd,semi_private,5,3,7170,1230,2480,180,11060
+tier_2,corporate,General Medicine,ipd,private,3,3,33210,4240,8310,580,46340
+tier_3,corporate,Orthopedics,diagnostic,opd,0,4,550,7520,0,0,8070
+tier_1,corporate,Ophthalmology,day_care,opd,0,3,50800,6870,3230,930,61830
+tier_1,trust,Cardiology,ipd,icu,5,7,46250,9650,6910,550,63360
+tier_2,govt,Nephrology,ipd,general_ward,6,3,5460,870,1610,190,8130
+tier_2,govt,Emergency Medicine,ipd,icu,2,4,9810,1120,710,190,11830
+tier_2,govt,Cardiology,day_care,opd,0,2,10330,710,400,180,11620
+tier_2,corporate,Cardiology,consultation,opd,0,1,1730,3470,1120,1140,7460
+tier_2,trust,Pediatrics,diagnostic,opd,0,4,140,1800,0,0,1940
+tier_3,govt,Urology,ipd,general_ward,2,3,2400,620,620,130,3770
+tier_2,govt,Cardiology,surgery,semi_private,3,7,51440,2370,1740,370,55920
+tier_1,corporate,Neurology,ipd,icu,3,4,113920,20760,15620,1950,152250
+tier_3,private,Psychiatry,day_care,opd,0,0,6460,0,1510,460,8430
+tier_2,corporate,Gastroenterology,surgery,semi_private,6,5,177500,14000,21610,1560,214670
+tier_3,trust,Orthopedics,surgery,icu,5,5,82180,2730,5930,410,91250
+tier_1,private,Nephrology,ipd,icu,4,5,78680,12440,11270,1060,103450
+tier_2,private,Pulmonology,consultation,opd,0,2,620,2420,590,470,4100
+tier_1,trust,Psychiatry,diagnostic,opd,0,1,260,730,0,0,990
+tier_2,govt,Emergency Medicine,day_care,opd,0,1,4130,330,330,170,4960
+tier_1,trust,Ophthalmology,diagnostic,opd,0,1,230,720,0,0,950
+tier_1,trust,Pulmonology,consultation,opd,0,2,400,1590,290,270,2550
+tier_2,govt,Emergency Medicine,day_care,opd,0,3,3590,920,380,160,5050
+tier_2,corporate,Dentistry,diagnostic,opd,0,1,520,1520,0,0,2040
+tier_2,trust,Orthopedics,day_care,opd,0,0,10160,0,890,250,11300
+tier_2,govt,Dermatology,day_care,opd,0,2,2830,420,320,110,3680
+tier_2,corporate,Pediatrics,consultation,opd,0,1,800,1690,400,470,3360
+tier_3,trust,Psychiatry,day_care,opd,0,0,3440,0,740,220,4400
+tier_2,corporate,Urology,ipd,private,3,2,40360,5600,10790,1170,57920
+tier_2,trust,Dermatology,day_care,opd,0,1,6140,560,1000,220,7920
+tier_3,govt,Dermatology,diagnostic,opd,0,2,70,280,0,0,350
+tier_3,private,Pulmonology,diagnostic,opd,0,2,330,2270,0,0,2600
+tier_1,govt,Ophthalmology,consultation,opd,0,2,190,560,70,120,940
+tier_3,govt,Psychiatry,ipd,general_ward,7,1,3570,130,1300,120,5120
+tier_2,corporate,Dentistry,day_care,opd,0,2,25110,3210,2430,630,31380
+tier_1,govt,Ophthalmology,surgery,semi_private,2,2,14410,520,1280,260,16470
+tier_3,private,Urology,consultation,opd,0,1,670,1420,420,420,2930
+tier_1,corporate,Cardiology,consultation,opd,0,2,2430,7930,1960,1300,13620
+tier_1,corporate,Gastroenterology,consultation,opd,0,2,1540,6410,690,1070,9710
+tier_3,govt,Cardiology,diagnostic,opd,0,5,120,1670,0,0,1790
+tier_1,private,Urology,surgery,semi_private,1,2,135740,3660,7690,1570,148660
+tier_3,govt,ENT,consultation,opd,0,0,120,0,30,70,220
+tier_2,govt,General Surgery,surgery,private,4,4,30870,1020,1680,250,33820
+tier_1,trust,General Medicine,ipd,semi_private,1,3,4890,1630,1960,240,8720
+tier_1,govt,Dentistry,consultation,opd,0,1,180,240,50,100,570
+tier_2,private,Nephrology,ipd,semi_private,3,2,18100,3410,6470,760,28740
+tier_2,govt,Cardiology,surgery,icu,5,4,91020,1400,3200,320,95940
+tier_1,private,Pediatrics,ipd,private,5,2,41230,2620,9640,610,54100
+tier_1,corporate,Dermatology,diagnostic,opd,0,4,840,8960,0,0,9800
+tier_2,corporate,Psychiatry,ipd,private,7,1,60890,1730,16820,1070,80510
+tier_3,private,Urology,ipd,semi_private,1,4,9690,5240,2710,570,18210
+tier_1,private,Gastroenterology,consultation,opd,0,1,1040,2130,560,660,4390
+tier_2,corporate,General Surgery,ipd,private,3,2,40080,4220,10010,1010,55320
+tier_2,trust,Pulmonology,diagnostic,opd,0,5,190,3150,0,0,3340
+tier_1,trust,Dermatology,diagnostic,opd,0,2,230,1410,0,0,1640
+tier_2,private,Dentistry,consultation,opd,0,0,530,0,190,320,1040
+tier_2,govt,Nephrology,consultation,opd,0,2,200,540,130,140,1010
+tier_2,govt,Emergency Medicine,ipd,icu,5,5,16330,1630,1510,200,19670
+tier_3,trust,Dermatology,consultation,opd,0,1,220,460,120,150,950
+tier_3,trust,General Medicine,diagnostic,opd,0,3,110,1170,0,0,1280
+tier_1,govt,Gynecology,diagnostic,opd,0,2,130,510,0,0,640
+tier_3,govt,Ophthalmology,consultation,opd,0,1,120,170,20,70,380
+tier_1,corporate,Oncology,day_care,opd,0,3,93470,18390,8560,1710,122130
+tier_1,corporate,General Medicine,day_care,opd,0,2,22510,3980,4210,580,31280
+tier_2,corporate,Oncology,ipd,semi_private,5,5,48410,20260,23080,1620,93370
+tier_2,private,Gastroenterology,surgery,private,6,6,136880,8640,17940,1000,164460
+tier_2,corporate,Nephrology,diagnostic,opd,0,1,890,2670,0,0,3560
+tier_1,corporate,Gastroenterology,consultation,opd,0,0,1670,0,930,1090,3690
+tier_3,trust,Oncology,diagnostic,opd,0,6,260,5800,0,0,6060
+tier_2,private,Ophthalmology,diagnostic,opd,0,1,330,1270,0,0,1600
+tier_3,trust,Dermatology,diagnostic,opd,0,1,140,420,0,0,560
+tier_2,private,Cardiology,diagnostic,opd,0,1,600,2000,0,0,2600
+tier_1,private,Dentistry,diagnostic,opd,0,3,380,4350,0,0,4730
+tier_2,private,Pulmonology,day_care,opd,0,3,17170,4130,2130,530,23960
+tier_2,private,Urology,consultation,opd,0,1,860,1690,300,560,3410
+tier_2,private,Oncology,surgery,semi_private,5,8,206780,19990,24320,1570,252660
+tier_2,corporate,Psychiatry,diagnostic,opd,0,3,780,5470,0,0,6250
+tier_3,corporate,Dentistry,diagnostic,opd,0,3,390,4310,0,0,4700
+tier_3,trust,Cardiology,surgery,icu,3,6,119180,5740,5730,520,131170
+tier_2,trust,General Surgery,day_care,opd,0,2,10870,1390,1190,250,13700
+tier_1,trust,Oncology,diagnostic,opd,0,2,440,3410,0,0,3850
+tier_2,trust,Emergency Medicine,ipd,semi_private,2,5,8490,4090,2670,420,15670
+tier_1,trust,Urology,surgery,private,1,4,78480,3730,4370,670,87250
+tier_2,corporate,Gynecology,surgery,private,2,4,141930,7660,13430,1520,164540
+tier_3,govt,Urology,day_care,opd,0,1,4880,230,280,110,5500
+tier_1,private,Cardiology,diagnostic,opd,0,2,800,5930,0,0,6730
+tier_2,govt,Emergency Medicine,ipd,general_ward,4,5,4450,1690,1250,200,7590
+tier_1,trust,Ophthalmology,surgery,general_ward,1,3,29130,2520,2880,590,35120
+tier_3,corporate,Gynecology,ipd,private,4,4,38370,6550,7310,770,53000
+tier_2,corporate,Cardiology,surgery,private,7,7,408080,25570,35320,2360,471330
+tier_2,private,ENT,consultation,opd,0,2,620,2490,200,400,3710
+tier_2,corporate,Dermatology,diagnostic,opd,0,2,620,3220,0,0,3840
+tier_3,govt,Nephrology,surgery,icu,7,5,48260,1330,2590,240,52420
+tier_2,corporate,Emergency Medicine,day_care,opd,0,3,26310,7940,4400,1090,39740
+tier_3,govt,Nephrology,consultation,opd,0,2,170,480,60,110,820
+tier_1,govt,Psychiatry,diagnostic,opd,0,1,150,240,0,0,390
+tier_2,govt,Psychiatry,diagnostic,opd,0,3,110,460,0,0,570
+tier_2,private,Pediatrics,ipd,semi_private,2,2,10580,1910,3680,480,16650
+tier_2,corporate,Pulmonology,consultation,opd,0,2,1010,4210,840,680,6740
+tier_2,private,Gastroenterology,day_care,opd,0,3,22400,3860,1930,550,28740
+tier_1,corporate,Dermatology,day_care,opd,0,1,26490,2380,4110,990,33970
+tier_1,private,Dermatology,consultation,opd,0,2,840,2990,620,510,4960
+tier_2,govt,Ophthalmology,surgery,general_ward,2,1,9600,210,950,210,10970
+tier_3,govt,Nephrology,ipd,general_ward,2,3,2550,660,720,140,4070
+tier_1,trust,Gastroenterology,ipd,semi_private,4,2,14180,1650,4560,430,20820
+tier_2,trust,Dermatology,diagnostic,opd,0,3,190,1330,0,0,1520
+tier_3,trust,Oncology,ipd,general_ward,4,6,9630,5730,4820,400,20580
+tier_2,trust,Dentistry,day_care,opd,0,0,6620,0,760,190,7570
+tier_1,private,General Surgery,surgery,icu,3,5,177020,8470,12610,1320,199420
+tier_1,corporate,General Medicine,ipd,icu,4,6,101700,10870,11650,930,125150
+tier_3,private,Dermatology,consultation,opd,0,0,490,0,170,340,1000
+tier_1,govt,Neurology,day_care,opd,0,2,10340,1030,500,240,12110
+tier_3,corporate,Ophthalmology,surgery,private,1,3,65440,5310,6210,1240,78200
+tier_1,corporate,Orthopedics,day_care,opd,0,0,44950,0,5110,1330,51390
+tier_2,private,Gastroenterology,consultation,opd,0,1,710,1430,310,500,2950
+tier_2,private,Pulmonology,diagnostic,opd,0,4,360,5550,0,0,5910
+tier_3,corporate,Cardiology,ipd,semi_private,3,4,31670,10110,10670,1220,53670
+tier_1,private,Urology,day_care,opd,0,2,39710,4640,3170,790,48310
+tier_3,private,Pulmonology,diagnostic,opd,0,1,320,1040,0,0,1360
+tier_2,corporate,ENT,consultation,opd,0,2,990,4150,440,640,6220
+tier_2,trust,Gastroenterology,consultation,opd,0,0,400,0,170,230,800
+tier_2,corporate,Neurology,consultation,opd,0,0,1780,0,890,1050,3720
+tier_1,corporate,Nephrology,consultation,opd,0,1,1870,3690,1350,1280,8190
+tier_2,private,Gastroenterology,ipd,private,4,5,28720,7260,7010,670,43660
+tier_3,private,Emergency Medicine,ipd,icu,1,4,19710,5080,2630,640,28060
+tier_3,private,Oncology,day_care,opd,0,2,36920,4270,3050,660,44900
+tier_2,trust,Dentistry,day_care,opd,0,1,7350,510,590,190,8640
+tier_2,govt,Urology,surgery,general_ward,3,4,26640,1040,1570,260,29510
+tier_1,govt,Orthopedics,ipd,general_ward,3,3,4510,1050,1260,210,7030
+tier_3,private,Orthopedics,ipd,private,2,2,17920,2620,3650,550,24740
+tier_1,govt,ENT,day_care,opd,0,1,5390,250,420,140,6200
+tier_1,corporate,Pediatrics,ipd,private,5,3,65030,5940,14090,980,86040
+tier_3,private,Cardiology,ipd,icu,3,3,38370,4740,5830,770,49710
+tier_3,corporate,Dermatology,diagnostic,opd,0,1,500,1390,0,0,1890
+tier_2,corporate,General Surgery,day_care,opd,0,2,38960,4770,3220,860,47810
+tier_3,trust,Dermatology,diagnostic,opd,0,2,140,800,0,0,940
+tier_3,govt,Neurology,consultation,opd,0,0,200,0,80,130,410
+tier_2,corporate,Dermatology,day_care,opd,0,1,22330,1870,3600,790,28590
+tier_1,corporate,Psychiatry,day_care,opd,0,1,20730,1990,5110,1230,29060
+tier_1,corporate,Pediatrics,consultation,opd,0,1,1130,2280,630,690,4730
+tier_3,corporate,General Medicine,ipd,general_ward,3,5,10320,6290,5550,500,22660
+tier_1,corporate,Pulmonology,diagnostic,opd,0,5,850,16520,0,0,17370
+tier_3,private,Dentistry,diagnostic,opd,0,2,230,1510,0,0,1740
+tier_2,trust,Emergency Medicine,ipd,general_ward,1,5,5510,4830,1710,420,12470
+tier_3,corporate,General Surgery,diagnostic,opd,0,2,580,3180,0,0,3760
+tier_3,govt,Nephrology,ipd,semi_private,4,3,4430,690,1070,170,6360
+tier_2,private,Gastroenterology,ipd,private,5,4,37290,6320,9550,710,53870
+tier_3,trust,Oncology,ipd,icu,5,5,28460,4790,5490,360,39100
+tier_2,trust,Neurology,ipd,general_ward,2,5,6510,6330,2650,420,15910
+tier_3,private,ENT,day_care,opd,0,0,12970,0,1260,330,14560
+tier_1,private,Cardiology,day_care,opd,0,1,53830,3110,3390,1040,61370
+tier_3,private,Ophthalmology,surgery,semi_private,2,3,41480,3140,4560,690,49870
+tier_2,private,Oncology,diagnostic,opd,0,4,690,10300,0,0,10990
+tier_2,corporate,Orthopedics,surgery,private,7,4,286130,9700,30820,1860,328510
+tier_1,govt,Pediatrics,diagnostic,opd,0,3,90,570,0,0,660
+tier_2,private,Dentistry,diagnostic,opd,0,2,280,2040,0,0,2320
+tier_2,trust,Gynecology,ipd,private,4,4,12770,2500,2780,280,18330
+tier_2,corporate,Urology,day_care,opd,0,3,41810,7840,4050,920,54620
+tier_1,corporate,Pulmonology,consultation,opd,0,1,1550,3170,1150,910,6780
+tier_1,govt,Orthopedics,surgery,icu,2,6,66930,1810,1570,330,70640
+tier_2,private,Oncology,ipd,private,6,2,51320,5110,15610,980,73020
+tier_3,trust,General Surgery,ipd,semi_private,1,2,4500,930,1300,230,6960
+tier_3,corporate,Pulmonology,consultation,opd,0,2,830,3430,440,580,5280
+tier_3,corporate,Dentistry,consultation,opd,0,0,720,0,170,470,1360
+tier_2,trust,Gastroenterology,surgery,private,6,4,61220,3030,7660,470,72380
+tier_2,trust,Orthopedics,day_care,opd,0,2,10460,1430,1190,270,13350
+tier_1,private,Cardiology,consultation,opd,0,1,1350,2950,1200,840,6340
+tier_1,corporate,Gastroenterology,day_care,opd,0,3,53680,9690,5280,1330,69980
+tier_2,govt,Gastroenterology,consultation,opd,0,1,170,260,60,120,610
+tier_3,private,Psychiatry,ipd,general_ward,5,1,12190,790,5770,550,19300
+tier_3,private,Gynecology,diagnostic,opd,0,2,300,1920,0,0,2220
+tier_3,private,General Medicine,consultation,opd,0,1,320,730,180,210,1440
+tier_1,corporate,Dentistry,consultation,opd,0,1,1080,2230,470,600,4380
+tier_2,private,Pulmonology,surgery,private,2,3,110180,4010,9540,880,124610
+tier_3,govt,Psychiatry,diagnostic,opd,0,1,100,140,0,0,240
+tier_3,private,Gastroenterology,day_care,opd,0,2,18800,2170,1770,420,23160
+tier_2,private,Urology,ipd,private,3,3,22380,4780,6670,720,34550
+tier_2,govt,Oncology,ipd,general_ward,5,4,5670,1740,2070,220,9700
+tier_2,private,Pulmonology,ipd,private,4,3,26620,3990,7350,580,38540
+tier_1,corporate,ENT,consultation,opd,0,0,1220,0,610,770,2600
+tier_2,trust,Oncology,diagnostic,opd,0,2,330,2560,0,0,2890
+tier_1,private,Gastroenterology,diagnostic,opd,0,3,600,5700,0,0,6300
+tier_3,trust,Cardiology,diagnostic,opd,0,3,250,2490,0,0,2740
+tier_2,govt,Emergency Medicine,surgery,icu,3,6,46980,1820,1500,280,50580
+tier_2,trust,Nephrology,surgery,icu,4,5,109340,4330,5670,570,119910
+tier_3,trust,Neurology,ipd,general_ward,2,4,6010,3760,1850,350,11970
+tier_2,trust,ENT,consultation,opd,0,2,270,1000,140,180,1590
+tier_2,corporate,Cardiology,diagnostic,opd,0,5,950,17510,0,0,18460
+tier_1,govt,Dermatology,day_care,opd,0,0,4320,0,340,150,4810
+tier_1,private,Nephrology,diagnostic,opd,0,1,730,2300,0,0,3030
+tier_3,govt,General Medicine,consultation,opd,0,0,90,0,20,50,160
+tier_2,private,Dermatology,diagnostic,opd,0,2,370,1960,0,0,2330
+tier_2,private,Pulmonology,ipd,general_ward,3,5,12830,6540,5300,600,25270
+tier_2,trust,Psychiatry,ipd,general_ward,7,1,9280,490,4830,310,14910
+tier_2,trust,Ophthalmology,diagnostic,opd,0,3,180,1880,0,0,2060
+tier_1,govt,Psychiatry,consultation,opd,0,0,240,0,110,160,510
+tier_2,trust,Dermatology,consultation,opd,0,2,300,1200,230,210,1940
+tier_2,govt,Urology,consultation,opd,0,2,170,550,60,130,910
+tier_1,trust,Urology,diagnostic,opd,0,1,310,1050,0,0,1360
+tier_3,private,Cardiology,ipd,private,4,2,27440,3210,8060,710,39420
+tier_2,govt,Pulmonology,consultation,opd,0,1,170,220,80,110,580
+tier_2,govt,Gynecology,surgery,general_ward,5,2,20440,370,2150,220,23180
+tier_1,govt,Orthopedics,surgery,semi_private,4,5,48750,1700,2260,330,53040
+tier_1,private,Oncology,surgery,semi_private,4,7,327590,25560,25380,1860,380390
+tier_2,govt,ENT,consultation,opd,0,0,150,0,50,90,290
+tier_1,corporate,Dentistry,diagnostic,opd,0,3,650,6520,0,0,7170
+tier_1,corporate,Oncology,surgery,private,8,5,649070,28230,72120,3110,752530
+tier_2,private,ENT,day_care,opd,0,0,17180,0,1700,470,19350
+tier_1,trust,Emergency Medicine,ipd,private,2,5,13110,4800,2740,480,21130
+tier_2,trust,General Surgery,ipd,general_ward,2,3,5930,2010,2490,310,10740
+tier_3,private,General Medicine,consultation,opd,0,2,350,1510,190,210,2260
+tier_2,private,Urology,surgery,semi_private,1,4,129400,6490,5630,1110,142630
+tier_1,govt,Pulmonology,day_care,opd,0,2,5510,600,510,160,6780
+tier_1,private,Pulmonology,ipd,private,3,3,30300,5340,7670,840,44150
+tier_3,trust,Neurology,consultation,opd,0,1,410,920,250,260,1840
+tier_2,private,Nephrology,diagnostic,opd,0,3,480,5000,0,0,5480
+tier_1,govt,Dentistry,diagnostic,opd,0,3,90,680,0,0,770
+tier_3,corporate,Gastroenterology,surgery,private,4,4,159790,7720,17510,1350,186370
+tier_1,trust,Dermatology,day_care,opd,0,0,8870,0,1430,310,10610
+tier_3,govt,Oncology,ipd,general_ward,3,5,3790,1780,1290,180,7040
+tier_1,corporate,Gastroenterology,consultation,opd,0,1,1570,3240,710,1090,6610
+tier_2,corporate,Nephrology,diagnostic,opd,0,4,920,10810,0,0,11730
+tier_3,govt,Emergency Medicine,surgery,icu,2,6,32770,1270,1210,240,35490
+tier_2,govt,Pulmonology,surgery,semi_private,5,5,25680,1180,1980,230,29070
+tier_3,govt,Dentistry,diagnostic,opd,0,3,70,440,0,0,510
+tier_1,trust,Emergency Medicine,ipd,semi_private,2,2,9320,2150,2980,510,14960
+tier_3,trust,Dermatology,day_care,opd,0,1,5330,440,810,170,6750
+tier_3,private,Cardiology,surgery,private,4,7,214650,13000,11640,1130,240420
+tier_3,private,Ophthalmology,day_care,opd,0,1,21160,920,1220,380,23680
+tier_2,govt,Pediatrics,ipd,general_ward,1,3,1710,490,390,120,2710
+tier_1,private,Gastroenterology,diagnostic,opd,0,4,590,7680,0,0,8270
+tier_1,govt,ENT,consultation,opd,0,1,190,270,40,120,620
+tier_2,govt,General Medicine,day_care,opd,0,0,2420,0,330,70,2820
+tier_1,govt,Cardiology,surgery,icu,8,5,116440,2410,4880,460,124190
+tier_3,govt,Oncology,consultation,opd,0,0,200,0,130,140,470
+tier_3,private,Emergency Medicine,ipd,icu,3,3,39590,4850,5390,630,50460
+tier_2,trust,Dermatology,consultation,opd,0,0,330,0,170,180,680
+tier_1,govt,Gastroenterology,surgery,semi_private,6,6,36190,1980,3270,340,41780
+tier_2,trust,Emergency Medicine,day_care,opd,0,2,7280,1620,1000,320,10220
+tier_1,govt,Nephrology,ipd,general_ward,5,3,6210,1210,1710,240,9370
+tier_2,trust,Pulmonology,diagnostic,opd,0,3,200,1690,0,0,1890
+tier_3,govt,Neurology,ipd,icu,7,5,20110,1830,1550,170,23660
+tier_3,private,Gastroenterology,ipd,private,4,2,24530,2370,6170,570,33640
+tier_2,trust,Oncology,surgery,icu,7,5,175210,6750,16610,760,199330
+tier_3,govt,Neurology,diagnostic,opd,0,3,110,1000,0,0,1110
+tier_2,trust,Gynecology,ipd,general_ward,5,2,7050,1350,4010,270,12680
+tier_3,trust,ENT,ipd,private,3,3,9450,1320,2100,210,13080
+tier_3,trust,Pediatrics,consultation,opd,0,1,180,380,120,120,800
+tier_1,private,Urology,consultation,opd,0,0,1040,0,610,670,2320
+tier_3,govt,ENT,ipd,general_ward,1,1,1410,160,320,100,1990
+tier_2,govt,General Medicine,consultation,opd,0,0,110,0,30,60,200
+tier_2,corporate,Emergency Medicine,ipd,private,3,3,47370,8400,10600,1470,67840
+tier_3,govt,Neurology,ipd,general_ward,6,2,4670,710,1580,180,7140
+tier_3,govt,Gastroenterology,day_care,opd,0,3,3930,570,240,110,4850
+tier_3,private,Orthopedics,consultation,opd,0,1,540,1310,370,390,2610
+tier_1,corporate,Dentistry,consultation,opd,0,0,1030,0,310,740,2080
+tier_1,corporate,Nephrology,consultation,opd,0,0,1750,0,1600,1260,4610
+tier_3,trust,ENT,day_care,opd,0,0,6070,0,680,160,6910
+tier_3,private,Nephrology,consultation,opd,0,2,690,2710,540,450,4390
+tier_1,govt,Psychiatry,diagnostic,opd,0,3,130,770,0,0,900
+tier_2,trust,General Surgery,ipd,general_ward,4,2,6750,1160,3400,330,11640
+tier_2,private,Pediatrics,day_care,opd,0,2,10160,1850,1850,360,14220
+tier_2,corporate,Neurology,surgery,private,5,6,406850,23210,31200,2260,463520
+tier_1,corporate,Psychiatry,diagnostic,opd,0,1,960,2580,0,0,3540
+tier_2,govt,Orthopedics,surgery,icu,2,5,42230,1230,1300,250,45010
+tier_2,corporate,Dermatology,diagnostic,opd,0,4,580,6540,0,0,7120
+tier_1,trust,Gastroenterology,diagnostic,opd,0,3,260,2600,0,0,2860
+tier_1,govt,Neurology,consultation,opd,0,2,300,1040,190,220,1750
+tier_3,govt,Neurology,ipd,general_ward,3,3,3130,1120,910,160,5320
+tier_2,trust,Dermatology,consultation,opd,0,1,310,570,100,190,1170
+tier_1,corporate,Pulmonology,day_care,opd,0,3,34360,8580,5270,1080,49290
+tier_2,corporate,Nephrology,diagnostic,opd,0,5,810,14490,0,0,15300
+tier_1,govt,Gynecology,ipd,general_ward,2,2,3080,570,840,200,4690
+tier_1,private,Emergency Medicine,ipd,semi_private,2,5,23190,12210,7780,1080,44260
+tier_1,corporate,Emergency Medicine,ipd,private,4,4,70720,13320,15990,1700,101730
+tier_3,govt,ENT,diagnostic,opd,0,1,70,170,0,0,240
+tier_2,corporate,Orthopedics,consultation,opd,0,2,1180,5180,430,720,7510
+tier_2,trust,Pediatrics,diagnostic,opd,0,1,140,470,0,0,610
+tier_1,private,Pulmonology,ipd,icu,2,3,45740,5220,5320,830,57110
+tier_1,govt,General Medicine,ipd,icu,2,6,8660,1100,860,120,10740
+tier_2,govt,Gynecology,surgery,general_ward,3,3,19270,650,1570,210,21700
+tier_2,corporate,Ophthalmology,consultation,opd,0,1,1090,1990,650,660,4390
+tier_1,private,Dentistry,day_care,opd,0,2,17780,2790,1670,480,22720
+tier_2,private,Gynecology,ipd,private,2,2,17540,2730,4290,620,25180
+tier_2,govt,Neurology,surgery,semi_private,4,6,50760,2550,2150,340,55800
+tier_1,corporate,Pediatrics,diagnostic,opd,0,4,660,8380,0,0,9040
+tier_2,trust,Pediatrics,consultation,opd,0,1,220,550,120,170,1060
+tier_3,corporate,Cardiology,surgery,private,5,8,360530,23310,21240,1860,406940
+tier_2,private,Pulmonology,ipd,general_ward,4,3,15420,3550,6980,640,26590
+tier_1,private,Orthopedics,ipd,semi_private,1,4,15940,7100,4270,880,28190
+tier_1,trust,General Medicine,day_care,opd,0,2,5380,1240,1210,190,8020
+tier_2,private,Urology,day_care,opd,0,3,25890,5020,2150,610,33670
+tier_3,corporate,Dermatology,diagnostic,opd,0,4,500,6060,0,0,6560
+tier_1,govt,Ophthalmology,diagnostic,opd,0,4,130,960,0,0,1090
+tier_3,trust,Urology,diagnostic,opd,0,4,200,2540,0,0,2740
+tier_2,corporate,Psychiatry,diagnostic,opd,0,2,670,3270,0,0,3940
+tier_1,govt,Ophthalmology,day_care,opd,0,2,7600,560,350,140,8650
+tier_3,govt,General Medicine,diagnostic,opd,0,3,40,330,0,0,370
+tier_1,corporate,Pulmonology,surgery,private,2,6,253320,18710,19280,2030,293340
+tier_1,govt,Dentistry,consultation,opd,0,0,160,0,30,110,300
+tier_2,trust,General Medicine,ipd,semi_private,4,5,7770,2220,2810,180,12980
+tier_2,private,Ophthalmology,consultation,opd,0,1,610,1380,230,420,2640
+tier_2,trust,Psychiatry,diagnostic,opd,0,1,210,530,0,0,740
+tier_1,govt,ENT,consultation,opd,0,2,170,440,80,120,810
+tier_1,trust,Cardiology,consultation,opd,0,0,610,0,410,390,1410
+tier_2,govt,Orthopedics,diagnostic,opd,0,1,110,230,0,0,340
+tier_2,corporate,General Medicine,ipd,semi_private,4,4,25560,6400,10150,670,42780
+tier_1,trust,ENT,day_care,opd,0,0,11070,0,1200,280,12550
+tier_3,private,Emergency Medicine,day_care,opd,0,3,13160,4670,1830,530,20190
+tier_2,corporate,Dentistry,day_care,opd,0,0,23250,0,2140,600,25990
+tier_3,corporate,General Medicine,ipd,general_ward,5,5,14910,6140,8440,520,30010
+tier_1,govt,Dermatology,consultation,opd,0,0,210,0,50,130,390
+tier_2,trust,Ophthalmology,surgery,semi_private,2,2,23830,1220,3340,430,28820
+tier_1,trust,Urology,ipd,general_ward,1,2,6650,1820,2100,470,11040
+tier_1,private,Dentistry,day_care,opd,0,0,18220,0,2030,460,20710
+tier_1,corporate,Dermatology,consultation,opd,0,2,1380,4640,990,910,7920
+tier_1,trust,Ophthalmology,surgery,semi_private,1,1,29680,900,2730,510,33820
+tier_3,govt,General Medicine,ipd,semi_private,2,3,1940,380,440,70,2830
+tier_3,trust,Dermatology,diagnostic,opd,0,4,150,1690,0,0,1840
+tier_2,corporate,General Medicine,ipd,icu,2,6,44700,8310,5880,640,59530
+tier_2,govt,General Medicine,ipd,semi_private,5,3,4850,490,1040,90,6470
+tier_2,corporate,ENT,consultation,opd,0,0,1040,0,470,590,2100
+tier_1,corporate,General Surgery,consultation,opd,0,0,1420,0,1050,990,3460
+tier_2,trust,Urology,diagnostic,opd,0,4,220,3090,0,0,3310
+tier_1,private,Dermatology,consultation,opd,0,1,810,1430,490,510,3240
+tier_1,private,Oncology,day_care,opd,0,1,60820,3610,5110,1070,70610
+tier_3,govt,Pulmonology,surgery,private,4,3,23700,500,1770,180,26150
+tier_2,private,Urology,consultation,opd,0,0,850,0,370,560,1780
+tier_3,corporate,Oncology,day_care,opd,0,2,61240,6470,5230,1080,74020
+tier_2,trust,Ophthalmology,surgery,general_ward,2,1,23390,580,3000,410,27380
+tier_2,trust,General Surgery,surgery,icu,2,6,72210,3470,3970,480,80130
+tier_3,trust,Neurology,ipd,general_ward,5,4,7710,3540,4160,350,15760
+tier_3,govt,Psychiatry,ipd,general_ward,6,2,2970,270,1050,130,4420
+tier_1,private,Dentistry,consultation,opd,0,1,650,1380,260,410,2700
+tier_3,private,General Medicine,ipd,semi_private,3,5,11440,3460,3710,300,18910
+tier_3,private,Emergency Medicine,ipd,icu,4,7,46490,11100,5780,630,64000
+tier_1,trust,Dermatology,consultation,opd,0,1,420,690,230,270,1610
+tier_1,govt,Neurology,consultation,opd,0,0,350,0,140,200,690
+tier_3,corporate,Pediatrics,consultation,opd,0,1,650,1200,230,450,2530
+tier_1,govt,General Surgery,diagnostic,opd,0,4,140,1340,0,0,1480
+tier_3,private,Urology,diagnostic,opd,0,4,360,4340,0,0,4700
+tier_2,private,Emergency Medicine,ipd,icu,3,4,48510,7090,6410,830,62840
+tier_2,corporate,Pulmonology,ipd,icu,2,7,53710,14450,7550,1050,76760
+tier_3,govt,Dermatology,day_care,opd,0,1,2730,140,220,100,3190
+tier_2,govt,ENT,day_care,opd,0,2,3860,390,250,110,4610
+tier_2,trust,Pulmonology,consultation,opd,0,1,300,630,160,230,1320
+tier_3,trust,Neurology,day_care,opd,0,3,10550,2650,1020,300,14520
+tier_3,corporate,Pediatrics,ipd,semi_private,3,4,21630,5670,5390,550,33240
+tier_2,private,Dermatology,day_care,opd,0,2,15330,2190,2140,490,20150
+tier_2,private,General Medicine,consultation,opd,0,0,380,0,310,260,950
+tier_1,private,Nephrology,ipd,semi_private,2,5,20530,11720,8020,980,41250
+tier_3,corporate,ENT,surgery,private,2,3,87330,4860,8290,1080,101560
+tier_2,trust,Pulmonology,consultation,opd,0,0,350,0,160,190,700
+tier_1,corporate,Pulmonology,surgery,private,2,4,215670,11490,15660,1960,244780
+tier_3,govt,Orthopedics,consultation,opd,0,1,130,210,60,90,490
+tier_1,trust,ENT,consultation,opd,0,1,350,720,170,240,1480
+tier_2,corporate,Ophthalmology,day_care,opd,0,3,48480,5770,2600,840,57690
+tier_2,private,Gynecology,consultation,opd,0,1,760,1110,490,420,2780
+tier_3,corporate,Orthopedics,surgery,icu,2,7,261440,14740,9440,1440,287060
+tier_2,govt,Oncology,diagnostic,opd,0,4,140,1960,0,0,2100
+tier_2,private,Pediatrics,diagnostic,opd,0,2,300,2020,0,0,2320
+tier_1,trust,Gastroenterology,diagnostic,opd,0,5,300,4630,0,0,4930
+tier_2,corporate,ENT,diagnostic,opd,0,4,620,7750,0,0,8370
+tier_3,private,Emergency Medicine,ipd,semi_private,4,4,16450,5050,6650,670,28820
+tier_3,trust,Pediatrics,ipd,semi_private,1,3,2850,1140,1000,180,5170
+tier_3,govt,Gynecology,consultation,opd,0,2,130,340,60,90,620
+tier_2,trust,ENT,consultation,opd,0,0,300,0,160,160,620
+tier_2,private,Cardiology,consultation,opd,0,1,1100,1930,580,660,4270
+tier_2,govt,Pulmonology,day_care,opd,0,1,4520,210,340,120,5190
+tier_2,trust,Orthopedics,ipd,semi_private,3,2,8650,1300,3020,310,13280
+tier_2,corporate,Gynecology,consultation,opd,0,1,1250,2180,560,700,4690
+tier_2,corporate,Dermatology,consultation,opd,0,1,1000,1500,330,620,3450
+tier_2,private,Pediatrics,diagnostic,opd,0,3,300,2850,0,0,3150
+tier_2,corporate,General Medicine,ipd,semi_private,4,2,26230,3440,9290,580,39540
+tier_1,private,Nephrology,day_care,opd,0,3,25110,6750,3610,870,36340
+tier_1,govt,Ophthalmology,consultation,opd,0,1,210,320,70,130,730
+tier_1,trust,ENT,consultation,opd,0,2,360,1290,160,240,2050
+tier_1,govt,Oncology,consultation,opd,0,0,370,0,240,220,830
+tier_2,private,Cardiology,diagnostic,opd,0,5,550,10580,0,0,11130
+tier_1,govt,General Surgery,consultation,opd,0,2,230,580,80,140,1030
+tier_1,corporate,Orthopedics,consultation,opd,0,0,1370,0,830,1040,3240
+tier_2,trust,Neurology,diagnostic,opd,0,5,250,6190,0,0,6440
+tier_3,trust,Cardiology,surgery,icu,8,8,154390,6820,8960,540,170710
+tier_2,private,Psychiatry,ipd,general_ward,5,2,13000,2050,8120,720,23890
+tier_2,private,Oncology,ipd,general_ward,4,6,19880,14500,12170,1030,47580
+tier_1,private,ENT,consultation,opd,0,0,720,0,500,500,1720
+tier_2,private,Dermatology,diagnostic,opd,0,3,370,3440,0,0,3810
+tier_3,private,General Surgery,consultation,opd,0,0,530,0,270,360,1160
+tier_2,corporate,Emergency Medicine,day_care,opd,0,1,27060,2770,4510,1220,35560
+tier_2,corporate,Dentistry,diagnostic,opd,0,1,440,1800,0,0,2240
+tier_3,corporate,Pediatrics,day_care,opd,0,0,13210,0,2310,500,16020
+tier_3,corporate,Gastroenterology,consultation,opd,0,0,1020,0,540,600,2160
+tier_3,govt,General Surgery,day_care,opd,0,1,3740,180,250,100,4270
+tier_3,trust,Neurology,ipd,icu,2,3,13510,2850,1840,350,18550
+tier_3,corporate,Nephrology,diagnostic,opd,0,1,710,2450,0,0,3160
+tier_3,private,Pediatrics,day_care,opd,0,1,7050,820,1320,290,9480
+tier_2,trust,Gastroenterology,ipd,general_ward,5,5,8010,3450,3360,340,15160
+tier_2,private,Pediatrics,diagnostic,opd,0,1,310,980,0,0,1290
+tier_3,govt,Gastroenterology,consultation,opd,0,0,160,0,50,100,310
+tier_3,govt,Urology,surgery,general_ward,5,4,23850,740,1680,220,26490
+tier_1,corporate,Orthopedics,consultation,opd,0,1,1450,2760,940,1030,6180
+tier_3,private,Gastroenterology,consultation,opd,0,0,590,0,350,410,1350
+tier_1,govt,General Medicine,diagnostic,opd,0,2,80,430,0,0,510
+tier_1,govt,General Medicine,diagnostic,opd,0,3,70,600,0,0,670
+tier_3,govt,Gynecology,diagnostic,opd,0,1,70,170,0,0,240
+tier_2,corporate,Oncology,day_care,opd,0,2,70480,8440,6030,1470,86420
+tier_2,private,Emergency Medicine,ipd,private,2,3,19440,6040,5000,830,31310
+tier_3,trust,Gynecology,diagnostic,opd,0,2,150,1010,0,0,1160
+tier_2,trust,Orthopedics,diagnostic,opd,0,1,220,710,0,0,930
+tier_1,private,Psychiatry,day_care,opd,0,0,13140,0,2480,730,16350
+tier_2,corporate,Gynecology,diagnostic,opd,0,4,600,7660,0,0,8260
+tier_1,private,Dentistry,consultation,opd,0,0,670,0,240,460,1370
+tier_2,trust,Ophthalmology,diagnostic,opd,0,4,170,2580,0,0,2750
+tier_3,private,Orthopedics,ipd,general_ward,1,2,8250,2240,2860,570,13920
+tier_2,corporate,Gynecology,consultation,opd,0,2,1050,4030,430,720,6230
+tier_2,trust,Psychiatry,consultation,opd,0,0,360,0,140,250,750
+tier_1,trust,Dentistry,consultation,opd,0,0,330,0,90,220,640
+tier_3,corporate,Dentistry,day_care,opd,0,0,20660,0,1960,490,23110
+tier_3,govt,Nephrology,ipd,icu,6,3,13660,640,1360,150,15810
+tier_1,govt,Gastroenterology,ipd,icu,3,6,14630,2250,1360,220,18460
+tier_3,private,Orthopedics,surgery,icu,4,5,161700,5610,8680,910,176900
+tier_2,corporate,Pulmonology,consultation,opd,0,1,1080,2130,720,730,4660
+tier_2,private,Pediatrics,ipd,private,1,4,9270,4170,2650,420,16510
+tier_2,govt,Emergency Medicine,ipd,icu,3,6,12640,1740,900,190,15470
+tier_3,govt,ENT,day_care,opd,0,0,3320,0,230,80,3630
+tier_2,trust,Nephrology,diagnostic,opd,0,5,260,3930,0,0,4190
+tier_1,corporate,Dermatology,diagnostic,opd,0,1,850,2200,0,0,3050
+tier_1,private,Gynecology,diagnostic,opd,0,4,490,6990,0,0,7480
+tier_2,corporate,Nephrology,day_care,opd,0,3,29480,8540,4010,1000,43030
+tier_2,govt,General Medicine,ipd,general_ward,1,4,1690,560,450,90,2790
+tier_3,trust,Gastroenterology,surgery,general_ward,4,4,43080,2580,5060,400,51120
+tier_2,govt,Psychiatry,day_care,opd,0,1,2220,180,370,130,2900
+tier_3,trust,Orthopedics,surgery,semi_private,4,4,55640,2390,4510,390,62930
+tier_1,govt,Gastroenterology,surgery,semi_private,2,3,31450,1020,1480,340,34290
+tier_3,trust,General Medicine,consultation,opd,0,2,150,620,90,110,970
+tier_2,private,Dermatology,day_care,opd,0,1,12940,1120,2090,470,16620
+tier_2,govt,Urology,ipd,general_ward,4,3,3790,820,980,180,5770
+tier_2,corporate,Neurology,diagnostic,opd,0,5,990,20320,0,0,21310
+tier_1,trust,General Medicine,diagnostic,opd,0,3,140,1810,0,0,1950
+tier_3,trust,General Surgery,surgery,general_ward,5,3,39790,1570,5700,400,47460
+tier_3,govt,General Medicine,day_care,opd,0,2,1500,260,210,70,2040
+tier_1,trust,Pulmonology,day_care,opd,0,3,10730,2500,1440,310,14980
+tier_3,corporate,Ophthalmology,consultation,opd,0,2,870,3250,420,520,5060
+tier_1,private,Pulmonology,diagnostic,opd,0,1,550,1560,0,0,2110
+tier_1,private,Emergency Medicine,ipd,semi_private,3,5,27670,11010,9700,1010,49390
+tier_1,govt,Pulmonology,consultation,opd,0,0,200,0,80,140,420
+tier_2,govt,Gastroenterology,consultation,opd,0,2,200,490,60,120,870
+tier_1,trust,Ophthalmology,day_care,opd,0,2,15690,1440,1100,280,18510
+tier_3,private,Gastroenterology,ipd,icu,2,4,24910,5000,3790,560,34260
+tier_2,private,Ophthalmology,day_care,opd,0,2,26140,2790,1780,500,31210
+tier_1,govt,Nephrology,diagnostic,opd,0,2,160,780,0,0,940
+tier_2,private,Neurology,consultation,opd,0,0,1080,0,550,670,2300
+tier_2,trust,Emergency Medicine,ipd,icu,2,6,19690,5260,2350,420,27720
+tier_3,private,Dentistry,consultation,opd,0,0,390,0,200,270,860
+tier_2,govt,General Surgery,ipd,general_ward,3,4,3320,790,820,160,5090
+tier_3,govt,Gastroenterology,surgery,semi_private,2,4,20570,890,1030,210,22700
+tier_2,private,Cardiology,ipd,private,4,4,29870,9000,10580,860,50310
+tier_3,corporate,Pulmonology,ipd,icu,2,4,41130,7230,7060,820,56240
+tier_3,govt,Orthopedics,surgery,general_ward,3,5,25800,950,1340,190,28280
+tier_1,corporate,Emergency Medicine,day_care,opd,0,3,37490,13010,5710,1480,57690
+tier_1,govt,General Surgery,consultation,opd,0,0,210,0,100,150,460
+tier_2,govt,Ophthalmology,diagnostic,opd,0,4,90,940,0,0,1030
+tier_1,govt,Nephrology,diagnostic,opd,0,4,180,1610,0,0,1790
+tier_2,corporate,Dermatology,diagnostic,opd,0,3,620,4800,0,0,5420
+tier_3,private,Cardiology,consultation,opd,0,2,720,3360,470,500,5050
+tier_3,trust,Oncology,day_care,opd,0,3,20370,3210,1460,340,25380
+tier_3,corporate,Dentistry,day_care,opd,0,2,18280,2780,1610,510,23180
+tier_1,corporate,Gastroenterology,diagnostic,opd,0,5,990,17050,0,0,18040
+tier_2,govt,General Medicine,diagnostic,opd,0,1,60,150,0,0,210
+tier_2,private,Dentistry,diagnostic,opd,0,1,260,1160,0,0,1420
+tier_2,corporate,General Surgery,consultation,opd,0,0,1200,0,820,710,2730
+tier_3,trust,Pediatrics,ipd,icu,5,6,23560,1990,2240,170,27960
+tier_3,corporate,Gynecology,diagnostic,opd,0,4,510,6610,0,0,7120
+tier_3,corporate,Dermatology,consultation,opd,0,2,890,2840,390,520,4640
+tier_1,trust,Orthopedics,day_care,opd,0,2,12040,1760,1160,340,15300
+tier_1,govt,Cardiology,day_care,opd,0,3,14140,1530,600,260,16530
+tier_1,trust,Nephrology,consultation,opd,0,1,600,1280,520,400,2800
+tier_1,govt,Cardiology,consultation,opd,0,1,280,430,230,200,1140
+tier_2,govt,Urology,surgery,private,2,4,30110,1030,1090,250,32480
+tier_3,trust,Dentistry,day_care,opd,0,1,4880,410,610,150,6050
+tier_2,govt,Gynecology,day_care,opd,0,1,4100,210,340,110,4760
+tier_2,corporate,Pulmonology,consultation,opd,0,0,1090,0,780,710,2580
+tier_2,govt,Urology,ipd,private,3,4,6480,960,1010,180,8630
+tier_1,govt,Psychiatry,ipd,semi_private,7,1,8930,230,2020,210,11390
+tier_3,corporate,Orthopedics,consultation,opd,0,0,930,0,680,630,2240
+tier_3,trust,ENT,day_care,opd,0,1,5960,440,610,170,7180
+tier_2,govt,Orthopedics,consultation,opd,0,2,190,520,70,120,900
+tier_2,govt,Neurology,diagnostic,opd,0,2,160,740,0,0,900
+tier_2,corporate,Cardiology,day_care,opd,0,2,75700,6790,4720,1300,88510
+tier_1,trust,Ophthalmology,diagnostic,opd,0,4,250,2990,0,0,3240
+tier_3,govt,General Medicine,ipd,semi_private,4,4,3580,530,660,70,4840
+tier_2,govt,Urology,surgery,private,4,5,31220,1260,1670,250,34400
+tier_3,private,ENT,surgery,private,2,3,55690,3060,5240,640,64630
+tier_2,govt,Ophthalmology,diagnostic,opd,0,2,80,410,0,0,490
+tier_3,govt,Gynecology,surgery,general_ward,5,3,14620,460,1410,170,16660
+tier_2,trust,Nephrology,consultation,opd,0,2,430,1810,310,290,2840
+tier_2,private,Emergency Medicine,ipd,private,4,2,35830,3740,8990,820,49380
+tier_2,trust,Emergency Medicine,ipd,icu,1,7,12460,6000,1790,340,20590
+tier_1,private,Gynecology,surgery,private,2,3,132880,5570,8820,1210,148480
+tier_3,govt,Pediatrics,ipd,general_ward,2,4,1670,560,440,90,2760
+tier_2,govt,Oncology,ipd,semi_private,6,2,9020,940,2960,220,13140
+tier_2,trust,Orthopedics,diagnostic,opd,0,2,200,1420,0,0,1620
+tier_1,private,Pulmonology,ipd,icu,5,6,91500,11580,10750,770,114600
+tier_3,corporate,Pediatrics,ipd,private,1,4,14560,5440,3130,630,23760
+tier_1,govt,Cardiology,diagnostic,opd,0,5,160,2200,0,0,2360
+tier_3,private,General Surgery,day_care,opd,0,1,18030,990,1810,430,21260
+tier_2,trust,Nephrology,day_care,opd,0,2,9450,1750,1140,320,12660
+tier_2,private,General Medicine,consultation,opd,0,1,370,990,160,260,1780
+tier_2,corporate,ENT,day_care,opd,0,2,24980,3690,2660,680,32010
+tier_2,govt,Cardiology,surgery,icu,3,4,84950,1640,1990,300,88880
+tier_1,private,Pediatrics,consultation,opd,0,2,670,2580,400,430,4080
+tier_2,trust,Gynecology,surgery,general_ward,2,2,35010,1160,3910,460,40540
+tier_1,govt,Orthopedics,diagnostic,opd,0,2,130,630,0,0,760
+tier_3,trust,Oncology,diagnostic,opd,0,3,230,2880,0,0,3110
+tier_2,govt,General Medicine,consultation,opd,0,2,100,310,40,70,520
+tier_3,corporate,Gastroenterology,surgery,private,3,4,143350,8570,11470,1350,164740
+tier_2,private,Nephrology,diagnostic,opd,0,2,480,3340,0,0,3820
+tier_1,trust,Pulmonology,consultation,opd,0,1,410,830,360,280,1880
+tier_2,private,Gynecology,consultation,opd,0,2,660,2580,390,490,4120
+tier_1,corporate,Oncology,ipd,icu,4,6,130650,33690,26740,2310,193390
+tier_3,govt,Psychiatry,day_care,opd,0,1,1700,130,280,110,2220
+tier_1,govt,Gynecology,ipd,semi_private,3,2,5410,490,930,180,7010
+tier_3,corporate,Cardiology,diagnostic,opd,0,4,740,10610,0,0,11350
+tier_3,private,Emergency Medicine,ipd,private,1,4,13590,6110,2860,750,23310
+tier_2,private,General Medicine,ipd,semi_private,2,5,11130,4580,4260,370,20340
+tier_3,corporate,Urology,diagnostic,opd,0,2,580,4420,0,0,5000
+tier_1,govt,Emergency Medicine,ipd,icu,3,4,14330,1490,1410,260,17490
+tier_1,corporate,Dermatology,consultation,opd,0,0,1420,0,590,760,2770
+tier_3,private,General Surgery,surgery,icu,2,3,112600,3690,5620,800,122710
+tier_1,private,Gastroenterology,ipd,general_ward,4,4,21210,7710,9340,910,39170
+tier_3,corporate,ENT,surgery,private,2,4,92850,6620,8010,1050,108530
+tier_2,corporate,Pediatrics,diagnostic,opd,0,3,520,5010,0,0,5530
+tier_1,corporate,Gynecology,consultation,opd,0,2,1460,5250,980,890,8580
+tier_1,govt,Ophthalmology,surgery,general_ward,2,3,14820,710,1260,280,17070
+tier_1,trust,Pulmonology,diagnostic,opd,0,2,280,1570,0,0,1850
+tier_2,govt,General Surgery,consultation,opd,0,0,140,0,40,110,290
+tier_3,private,ENT,ipd,semi_private,1,2,7890,1730,2290,430,12340
+tier_2,corporate,Gynecology,day_care,opd,0,0,31520,0,3090,760,35370
+tier_3,corporate,Ophthalmology,consultation,opd,0,1,690,1570,260,540,3060
+tier_2,govt,Dermatology,day_care,opd,0,0,3260,0,330,120,3710
+tier_2,private,Ophthalmology,consultation,opd,0,2,580,2680,330,400,3990
+tier_1,trust,Nephrology,ipd,general_ward,5,5,11960,5500,6390,490,24340
+tier_1,govt,Dentistry,day_care,opd,0,0,4630,0,280,120,5030
+tier_1,trust,Cardiology,consultation,opd,0,1,710,1480,520,410,3120
+tier_2,corporate,Urology,day_care,opd,0,2,37570,5890,3660,1020,48140
+tier_1,private,Gynecology,day_care,opd,0,1,23920,1730,2710,620,28980
+tier_3,trust,Pediatrics,consultation,opd,0,0,190,0,80,120,390
+tier_3,corporate,ENT,day_care,opd,0,1,22640,1420,2060,530,26650
+tier_3,private,Ophthalmology,diagnostic,opd,0,3,270,3150,0,0,3420
+tier_3,govt,Nephrology,diagnostic,opd,0,4,100,1030,0,0,1130
+tier_1,private,Nephrology,ipd,semi_private,3,3,27040,6330,7630,1070,42070
+tier_2,trust,General Medicine,diagnostic,opd,0,3,140,1320,0,0,1460
+tier_1,trust,Gynecology,surgery,semi_private,4,5,61200,4380,6320,650,72550
+tier_3,corporate,Orthopedics,consultation,opd,0,1,1130,1920,380,640,4070
+tier_1,private,Pulmonology,ipd,semi_private,4,4,25120,7280,8260,760,41420
+tier_2,govt,Gynecology,surgery,general_ward,3,5,18320,1100,1560,220,21200
+tier_3,corporate,Neurology,ipd,private,4,4,44290,12500,10140,1220,68150
+tier_1,corporate,Gynecology,diagnostic,opd,0,3,770,9130,0,0,9900
+tier_3,private,General Surgery,day_care,opd,0,2,17580,1830,1800,420,21630
+tier_3,govt,Oncology,surgery,private,7,7,45360,2280,3960,290,51890
+tier_2,private,Psychiatry,ipd,private,5,2,32290,1920,8970,720,43900
+tier_1,corporate,Nephrology,surgery,private,5,7,324700,26390,31390,2670,385150
+tier_2,govt,Dermatology,diagnostic,opd,0,1,90,190,0,0,280
+tier_3,trust,Cardiology,diagnostic,opd,0,5,230,4130,0,0,4360
+tier_2,private,Ophthalmology,surgery,private,1,3,50680,3210,4280,910,59080
+tier_2,corporate,Emergency Medicine,day_care,opd,0,2,23190,6350,3530,1160,34230
+tier_3,private,General Medicine,ipd,icu,4,6,35860,4070,4170,300,44400
+tier_1,govt,Psychiatry,ipd,private,7,1,12680,230,2260,210,15380
+tier_3,trust,Dentistry,diagnostic,opd,0,2,100,780,0,0,880
+tier_2,corporate,Orthopedics,ipd,private,1,4,22200,8320,4750,1070,36340
+tier_2,govt,Oncology,ipd,general_ward,4,4,5390,1630,1890,230,9140
+tier_3,private,Emergency Medicine,ipd,icu,2,5,31320,7600,4410,650,43980
+tier_1,corporate,Orthopedics,diagnostic,opd,0,3,930,8980,0,0,9910
+tier_1,trust,Ophthalmology,surgery,semi_private,2,2,31150,1720,4200,530,37600
+tier_1,trust,Neurology,consultation,opd,0,1,650,1310,650,380,2990
+tier_2,corporate,General Medicine,diagnostic,opd,0,2,410,3210,0,0,3620
+tier_1,trust,Ophthalmology,day_care,opd,0,1,16360,840,1070,280,18550
+tier_3,govt,Cardiology,diagnostic,opd,0,3,120,790,0,0,910
+tier_3,trust,Neurology,diagnostic,opd,0,4,230,3420,0,0,3650
+tier_1,corporate,Gynecology,surgery,private,3,4,200510,12550,17720,2070,232850
+tier_3,corporate,Pulmonology,diagnostic,opd,0,3,470,5610,0,0,6080
+tier_3,govt,General Surgery,day_care,opd,0,2,4530,330,270,110,5240
+tier_2,govt,Emergency Medicine,surgery,private,5,5,31370,1680,2050,330,35430
+tier_1,govt,Emergency Medicine,ipd,general_ward,1,2,3700,660,670,270,5300
+tier_2,trust,Dentistry,diagnostic,opd,0,1,130,440,0,0,570
+tier_2,trust,General Surgery,consultation,opd,0,1,350,680,290,230,1550
+tier_2,private,Orthopedics,surgery,semi_private,6,3,159610,5170,15440,1020,181240
+tier_2,govt,Nephrology,day_care,opd,0,2,4610,650,360,170,5790
+tier_1,govt,Gynecology,day_care,opd,0,0,6090,0,420,160,6670
+tier_1,govt,General Medicine,consultation,opd,0,2,130,420,30,80,660
+tier_3,private,Neurology,ipd,private,6,3,36540,6510,8350,700,52100
+tier_1,govt,Orthopedics,day_care,opd,0,1,6830,330,410,160,7730
+tier_2,corporate,Gastroenterology,diagnostic,opd,0,5,780,13220,0,0,14000
+tier_2,corporate,Nephrology,day_care,opd,0,1,31280,2430,3530,1000,38240
+tier_2,private,Dermatology,consultation,opd,0,1,690,1020,360,410,2480
+tier_1,private,Gynecology,ipd,private,4,3,38480,4900,8440,790,52610
+tier_3,private,Urology,consultation,opd,0,2,580,2660,370,440,4050
+tier_1,private,Gynecology,ipd,semi_private,5,2,30460,3460,11510,860,46290
+tier_2,private,Pulmonology,day_care,opd,0,2,16560,2420,2360,510,21850
+tier_1,trust,Cardiology,diagnostic,opd,0,2,420,2650,0,0,3070
+tier_1,govt,Pulmonology,consultation,opd,0,1,220,310,90,140,760
+tier_3,corporate,Ophthalmology,surgery,general_ward,2,1,57500,1520,8880,1110,69010
+tier_3,trust,General Medicine,diagnostic,opd,0,2,100,760,0,0,860
+tier_2,corporate,Pediatrics,diagnostic,opd,0,1,480,1740,0,0,2220
+tier_1,govt,Gastroenterology,consultation,opd,0,0,250,0,70,150,470
+tier_1,corporate,Gastroenterology,ipd,private,3,2,49670,6390,12680,1400,70140
+tier_1,corporate,Orthopedics,surgery,private,4,4,323060,12950,25670,2340,364020
+tier_1,corporate,Pediatrics,ipd,semi_private,2,3,24620,6040,7550,970,39180
+tier_2,trust,ENT,surgery,private,2,2,33360,990,2820,420,37590
+tier_2,private,Oncology,ipd,private,5,5,40150,14460,14860,1030,70500
+tier_1,private,Emergency Medicine,ipd,icu,1,5,34560,13190,5000,1060,53810
+tier_3,corporate,Cardiology,surgery,private,8,7,358420,21790,31760,1850,413820
+tier_2,private,ENT,diagnostic,opd,0,3,380,3530,0,0,3910
+tier_1,corporate,General Surgery,ipd,private,4,2,66040,5940,15250,1300,88530
+tier_3,corporate,Pulmonology,ipd,private,5,2,50920,3370,10390,720,65400
+tier_3,private,Urology,surgery,general_ward,4,5,102450,7220,9630,920,120220
+tier_2,govt,Nephrology,consultation,opd,0,0,210,0,70,140,420
+tier_3,corporate,Gynecology,ipd,general_ward,3,3,18980,5150,7830,790,32750
+tier_2,private,Emergency Medicine,day_care,opd,0,3,17640,6090,2290,650,26670
+tier_2,govt,Neurology,diagnostic,opd,0,4,160,1560,0,0,1720
+tier_1,private,Ophthalmology,consultation,opd,0,1,850,1520,530,500,3400
+tier_2,corporate,Dentistry,day_care,opd,0,1,22900,1750,2150,650,27450
+tier_2,private,Pulmonology,surgery,semi_private,6,4,127470,5270,15460,940,149140
+tier_1,govt,General Surgery,surgery,general_ward,2,3,26280,880,1690,300,29150
+tier_2,corporate,Dermatology,diagnostic,opd,0,1,640,1890,0,0,2530
+tier_2,govt,Emergency Medicine,ipd,icu,1,4,6000,1240,610,190,8040
+tier_2,trust,Gynecology,ipd,private,3,2,10500,1140,2690,280,14610
+tier_3,private,Pediatrics,consultation,opd,0,2,420,1850,150,270,2690
+tier_2,corporate,Psychiatry,consultation,opd,0,1,1190,1670,800,780,4440
+tier_2,corporate,Nephrology,day_care,opd,0,2,32420,5280,3660,1050,42410
+tier_1,private,Urology,diagnostic,opd,0,3,590,5770,0,0,6360
+tier_1,private,Gastroenterology,consultation,opd,0,2,1010,4130,500,680,6320
+tier_2,trust,Pulmonology,ipd,general_ward,6,3,8500,1900,5110,280,15790
+tier_1,govt,Emergency Medicine,day_care,opd,0,3,5120,1100,570,210,7000
+tier_1,private,Psychiatry,diagnostic,opd,0,3,580,4440,0,0,5020
+tier_2,corporate,Orthopedics,consultation,opd,0,0,1130,0,970,830,2930
+tier_3,govt,Ophthalmology,surgery,general_ward,2,1,9110,190,830,190,10320
+tier_1,govt,Emergency Medicine,day_care,opd,0,4,5570,1660,530,210,7970
+tier_2,trust,Pediatrics,ipd,private,4,4,13040,1960,2590,220,17810
+tier_3,corporate,Pediatrics,consultation,opd,0,0,660,0,260,420,1340
+tier_3,govt,General Surgery,surgery,general_ward,2,4,17050,630,1010,170,18860
+tier_3,corporate,Urology,day_care,opd,0,2,32570,4560,2850,770,40750
+tier_1,govt,Cardiology,consultation,opd,0,2,300,880,200,200,1580
+tier_2,private,Neurology,ipd,private,2,5,21410,11540,5850,940,39740
+tier_3,private,Urology,day_care,opd,0,2,24450,2420,1640,490,29000
+tier_2,private,Emergency Medicine,ipd,general_ward,1,2,12370,3210,3710,860,20150
+tier_1,private,Nephrology,day_care,opd,0,1,23090,2590,2990,820,29490
+tier_1,trust,General Surgery,diagnostic,opd,0,2,250,1480,0,0,1730
+tier_1,private,Dermatology,diagnostic,opd,0,4,510,5510,0,0,6020
+tier_3,corporate,Gastroenterology,day_care,opd,0,3,27970,5960,2840,740,37510
+tier_1,trust,Neurology,ipd,icu,3,4,31470,6210,4360,590,42630
+tier_2,trust,General Surgery,ipd,private,1,4,6160,2670,1330,350,10510
+tier_2,trust,Oncology,consultation,opd,0,2,510,2280,690,340,3820
+tier_3,private,Ophthalmology,day_care,opd,0,2,17830,2080,1370,380,21660
+tier_2,corporate,Psychiatry,day_care,opd,0,0,14270,0,2960,1020,18250
+tier_1,private,Gynecology,diagnostic,opd,0,1,510,1510,0,0,2020
+tier_1,trust,Neurology,ipd,general_ward,5,2,13670,2730,6450,550,23400
+tier_3,private,Orthopedics,surgery,icu,4,4,170100,4340,8110,800,183350
+tier_3,govt,Emergency Medicine,surgery,icu,6,7,42610,1400,2490,260,46760
+tier_1,corporate,General Surgery,surgery,private,6,2,245740,5730,31100,2140,284710
+tier_3,govt,Psychiatry,consultation,opd,0,0,150,0,50,90,290
+tier_3,private,Urology,surgery,private,4,4,103590,5050,10100,850,119590
+tier_2,govt,Pulmonology,diagnostic,opd,0,4,110,870,0,0,980
+tier_2,govt,Gastroenterology,ipd,general_ward,3,2,3410,460,770,160,4800
+tier_3,govt,Neurology,diagnostic,opd,0,2,130,600,0,0,730
+tier_1,trust,Psychiatry,ipd,private,6,2,25050,1500,5420,400,32370
+tier_1,private,Neurology,diagnostic,opd,0,1,730,3400,0,0,4130
+tier_1,private,Oncology,ipd,private,2,3,36630,9020,10060,1380,57090
+tier_3,private,General Surgery,diagnostic,opd,0,2,390,2010,0,0,2400
+tier_2,trust,Emergency Medicine,surgery,private,4,7,61390,5890,6920,610,74810
+tier_1,private,Oncology,surgery,private,9,4,370470,12760,52970,2090,438290
+tier_2,corporate,ENT,surgery,private,3,4,124930,8160,12810,1430,147330
+tier_3,private,ENT,surgery,semi_private,1,2,48750,2160,4880,670,56460
+tier_1,govt,Neurology,day_care,opd,0,1,10740,540,550,260,12090
+tier_1,govt,Cardiology,ipd,general_ward,2,4,5550,2170,1200,280,9200
+tier_1,govt,General Surgery,day_care,opd,0,2,6820,500,450,180,7950
+tier_3,trust,Orthopedics,consultation,opd,0,1,320,620,110,190,1240
+tier_2,govt,Nephrology,ipd,icu,6,3,18340,920,1870,190,21320
+tier_2,trust,Neurology,consultation,opd,0,0,430,0,230,330,990
+tier_2,govt,Ophthalmology,diagnostic,opd,0,3,90,640,0,0,730
+tier_1,corporate,Oncology,day_care,opd,0,2,107110,12380,9270,1770,130530
+tier_2,corporate,Dermatology,day_care,opd,0,2,24820,3680,3050,770,32320
+tier_3,trust,Dentistry,day_care,opd,0,2,5080,740,470,150,6440
+tier_2,private,Neurology,ipd,private,4,3,34060,6830,9120,870,50880
+tier_1,govt,Orthopedics,surgery,semi_private,5,5,51100,1570,2450,300,55420
+tier_3,govt,Oncology,ipd,general_ward,3,3,3500,1010,1310,190,6010
+tier_3,trust,Neurology,diagnostic,opd,0,3,230,2800,0,0,3030
+tier_3,corporate,Dermatology,day_care,opd,0,1,17400,1320,2670,620,22010
+tier_3,corporate,Gynecology,diagnostic,opd,0,2,500,3390,0,0,3890
+tier_2,govt,Dentistry,consultation,opd,0,1,110,180,20,80,390
+tier_1,private,Orthopedics,surgery,private,6,5,234430,9790,22330,1370,267920
+tier_2,private,General Surgery,day_care,opd,0,2,21290,3010,1850,570,26720
+tier_3,private,Psychiatry,ipd,private,6,1,30310,780,6510,540,38140
+tier_2,corporate,Neurology,surgery,private,4,4,326670,18140,22490,2460,369760
+tier_1,govt,Neurology,diagnostic,opd,0,1,200,540,0,0,740
+tier_2,govt,General Medicine,ipd,icu,5,6,15230,910,1040,90,17270
+tier_1,trust,Ophthalmology,diagnostic,opd,0,3,260,2020,0,0,2280
+tier_2,private,Gynecology,ipd,semi_private,4,2,21140,2560,6070,640,30410
+tier_3,private,Emergency Medicine,surgery,private,2,6,110790,7510,7120,1000,126420
+tier_3,govt,Oncology,consultation,opd,0,1,200,350,100,130,780
+tier_2,trust,Pulmonology,diagnostic,opd,0,1,190,680,0,0,870
+tier_3,corporate,Neurology,ipd,icu,6,4,105390,12590,16030,1260,135270
+tier_2,trust,Cardiology,ipd,general_ward,2,4,8310,3880,2850,430,15470
+tier_1,trust,Orthopedics,consultation,opd,0,0,500,0,380,330,1210
+tier_1,govt,General Medicine,ipd,private,1,5,3180,950,550,110,4790
+tier_2,govt,Nephrology,consultation,opd,0,1,220,280,80,140,720
+tier_1,private,Gastroenterology,day_care,opd,0,1,29680,1880,2600,770,34930
+tier_3,trust,General Surgery,surgery,private,4,4,45750,1860,4810,390,52810
+tier_3,trust,General Medicine,ipd,general_ward,1,2,2500,760,1230,150,4640
+tier_3,trust,ENT,ipd,private,2,3,5420,1330,1320,190,8260
+tier_2,trust,Neurology,diagnostic,opd,0,1,300,1160,0,0,1460
+tier_3,private,Neurology,surgery,private,6,7,198620,13270,13100,1150,226140
+tier_1,corporate,Pediatrics,day_care,opd,0,1,24140,2290,3760,820,31010
+tier_1,trust,General Medicine,ipd,semi_private,2,4,7260,2560,2120,230,12170
+tier_1,corporate,General Medicine,consultation,opd,0,1,920,1740,510,540,3710
+tier_2,private,Ophthalmology,surgery,semi_private,2,3,49620,3360,6280,890,60150
+tier_2,govt,Neurology,consultation,opd,0,2,230,800,100,150,1280
+tier_3,private,ENT,surgery,semi_private,2,3,47200,2700,5790,660,56350
+tier_2,govt,Pediatrics,day_care,opd,0,2,2400,340,280,90,3110
+tier_2,corporate,Emergency Medicine,ipd,icu,5,3,115730,7350,13750,1300,138130
+tier_1,private,Dentistry,diagnostic,opd,0,2,380,2540,0,0,2920
+tier_2,govt,ENT,diagnostic,opd,0,3,80,500,0,0,580
+tier_2,govt,ENT,consultation,opd,0,2,150,390,40,80,660
+tier_2,govt,Psychiatry,ipd,general_ward,5,2,2950,330,1250,150,4680
+tier_1,corporate,Neurology,ipd,private,3,3,51720,15380,13290,1780,82170
+tier_2,private,Gynecology,ipd,private,5,4,35680,4770,8240,600,49290
+tier_2,trust,Pulmonology,ipd,general_ward,3,5,5560,3220,2780,300,11860
+tier_1,private,Dermatology,consultation,opd,0,0,830,0,540,550,1920
+tier_2,private,General Medicine,ipd,icu,3,3,40000,2700,5690,370,48760
+tier_3,govt,Dermatology,consultation,opd,0,1,120,160,60,70,410
+tier_3,corporate,Gynecology,day_care,opd,0,2,24670,3670,2410,630,31380
+tier_3,private,Dentistry,day_care,opd,0,2,10920,1750,1020,320,14010
+tier_1,trust,Gastroenterology,consultation,opd,0,1,460,810,230,310,1810
+tier_1,private,Ophthalmology,surgery,private,1,2,63850,3220,6320,1220,74610
+tier_3,private,Dermatology,day_care,opd,0,0,11090,0,1420,420,12930
+tier_2,private,Pulmonology,surgery,private,6,3,131930,4110,14940,990,151970
+tier_2,corporate,Cardiology,consultation,opd,0,2,1630,6470,1660,1040,10800
+tier_1,corporate,Gynecology,surgery,private,3,5,195440,13820,19250,1980,230490
+tier_2,govt,General Surgery,diagnostic,opd,0,4,90,930,0,0,1020
+tier_3,govt,Oncology,diagnostic,opd,0,5,120,1920,0,0,2040
+tier_2,private,Oncology,diagnostic,opd,0,5,710,12080,0,0,12790
+tier_2,private,Nephrology,day_care,opd,0,1,17630,1980,2740,670,23020
+tier_3,private,Emergency Medicine,ipd,icu,3,4,36570,5360,5520,700,48150
+tier_3,private,Pediatrics,diagnostic,opd,0,2,240,1370,0,0,1610
+tier_1,govt,Cardiology,surgery,semi_private,3,8,87520,4420,2570,430,94940
+tier_2,govt,Emergency Medicine,ipd,general_ward,4,2,4730,500,1080,210,6520
+tier_2,govt,General Surgery,surgery,general_ward,3,2,20170,440,1760,260,22630
+tier_2,corporate,Orthopedics,consultation,opd,0,1,1210,2200,420,820,4650
+tier_1,trust,Gastroenterology,ipd,private,5,5,20670,4040,5320,410,30440
+tier_1,govt,Ophthalmology,surgery,semi_private,1,2,16410,530,1000,280,18220
+tier_2,govt,Neurology,ipd,semi_private,4,3,6070,1200,1310,220,8800
+tier_2,govt,Dentistry,diagnostic,opd,0,3,80,450,0,0,530
+tier_2,govt,Oncology,day_care,opd,0,2,10110,800,570,210,11690
+tier_1,govt,Gastroenterology,consultation,opd,0,1,230,310,90,150,780
+tier_1,corporate,Emergency Medicine,day_care,opd,0,4,30950,13730,4590,1570,50840
+tier_3,trust,Oncology,day_care,opd,0,1,19800,930,1380,320,22430
+tier_2,trust,Pulmonology,day_care,opd,0,3,8510,1690,930,220,11350
+tier_2,trust,ENT,surgery,general_ward,2,3,31960,1630,3100,410,37100
+tier_3,trust,Dermatology,day_care,opd,0,0,4880,0,760,180,5820
+tier_1,corporate,Urology,surgery,semi_private,1,4,229510,14090,12990,2420,259010
+tier_1,trust,General Medicine,ipd,semi_private,1,5,4220,2980,1750,250,9200
+tier_2,corporate,Gynecology,consultation,opd,0,0,1150,0,720,770,2640
+tier_2,corporate,Oncology,consultation,opd,0,2,1540,9090,2370,1180,14180
+tier_1,govt,Pediatrics,ipd,icu,3,5,12450,1150,840,140,14580
+tier_3,corporate,Dentistry,diagnostic,opd,0,1,370,1340,0,0,1710
+tier_2,private,Urology,ipd,private,2,4,20460,6550,4510,690,32210
+tier_3,trust,Dentistry,diagnostic,opd,0,3,120,1190,0,0,1310
+tier_2,private,ENT,diagnostic,opd,0,2,340,2380,0,0,2720
+tier_2,trust,Orthopedics,consultation,opd,0,0,370,0,200,250,820
+tier_2,govt,Urology,diagnostic,opd,0,1,120,260,0,0,380
+tier_3,private,Gastroenterology,ipd,private,1,4,9510,5230,2480,490,17710
+tier_3,private,Dermatology,diagnostic,opd,0,2,310,1780,0,0,2090
+tier_2,corporate,Oncology,ipd,semi_private,2,2,33270,7430,12140,1630,54470
+tier_2,govt,Urology,surgery,general_ward,3,3,27870,820,1550,280,30520
+tier_1,corporate,Psychiatry,ipd,private,6,2,73400,3810,21240,1430,99880
+tier_1,trust,Dentistry,consultation,opd,0,1,360,610,110,180,1260
+tier_2,trust,Neurology,consultation,opd,0,2,500,2470,330,290,3590
+tier_3,corporate,Dermatology,diagnostic,opd,0,2,520,2750,0,0,3270
+tier_1,govt,Orthopedics,surgery,general_ward,2,5,43850,1710,1540,330,47430
+tier_3,trust,Pulmonology,ipd,general_ward,2,4,4150,2210,1860,240,8460
+tier_2,govt,Psychiatry,consultation,opd,0,0,180,0,40,130,350
+tier_3,private,Neurology,ipd,icu,7,7,70560,14660,9200,750,95170
+tier_3,govt,Pulmonology,consultation,opd,0,1,140,180,40,80,440
+tier_1,trust,Dentistry,day_care,opd,0,2,10080,1180,900,220,12380
+tier_3,govt,Pediatrics,day_care,opd,0,2,1630,270,190,80,2170
+tier_1,trust,Dentistry,day_care,opd,0,0,9860,0,960,230,11050
+tier_2,private,Orthopedics,surgery,semi_private,7,5,169730,8260,20050,1020,199060
+tier_3,trust,Emergency Medicine,ipd,icu,4,6,24580,4070,2930,290,31870
+tier_3,govt,General Surgery,surgery,icu,4,6,27340,1090,1360,180,29970
+tier_1,private,Nephrology,diagnostic,opd,0,2,680,4430,0,0,5110
+tier_1,private,Ophthalmology,surgery,semi_private,2,1,67430,1600,9020,1170,79220
+tier_2,private,Oncology,surgery,private,7,6,229590,15860,32780,1670,279900
+tier_3,govt,Pulmonology,consultation,opd,0,0,120,0,70,80,270
+tier_3,trust,Pulmonology,consultation,opd,0,1,240,500,160,170,1070
+tier_1,corporate,Oncology,diagnostic,opd,0,2,1610,11170,0,0,12780
+tier_2,trust,Gynecology,consultation,opd,0,1,330,650,100,200,1280
+tier_1,trust,Emergency Medicine,day_care,opd,0,2,9840,2040,1690,440,14010
+tier_1,govt,Dentistry,diagnostic,opd,0,1,110,250,0,0,360
+tier_1,private,General Surgery,consultation,opd,0,1,940,1920,380,580,3820
+tier_3,private,Ophthalmology,surgery,private,1,3,38940,3100,3920,670,46630
+tier_1,corporate,Dentistry,day_care,opd,0,1,32770,2070,2630,810,38280
+tier_3,corporate,ENT,ipd,semi_private,2,2,15240,3090,4280,660,23270
+tier_3,private,General Medicine,diagnostic,opd,0,4,200,3100,0,0,3300
+tier_1,govt,Pulmonology,diagnostic,opd,0,3,120,890,0,0,1010
+tier_2,private,Pediatrics,day_care,opd,0,0,8570,0,1750,350,10670
+tier_1,govt,Neurology,consultation,opd,0,1,340,590,130,190,1250
+tier_3,corporate,Ophthalmology,diagnostic,opd,0,3,500,5190,0,0,5690
+tier_2,trust,ENT,ipd,private,3,1,8730,540,2220,260,11750
+tier_2,trust,Gynecology,consultation,opd,0,2,310,1140,190,220,1860
+tier_2,corporate,Cardiology,surgery,icu,8,8,577710,25830,40170,2400,646110
+tier_3,govt,Orthopedics,ipd,general_ward,4,3,2780,650,860,130,4420
+tier_1,trust,General Surgery,surgery,semi_private,1,4,66780,3470,4230,590,75070
+tier_3,corporate,Oncology,day_care,opd,0,3,59430,10780,4440,1040,75690
+tier_1,private,Ophthalmology,diagnostic,opd,0,3,450,5020,0,0,5470
+tier_2,corporate,Gastroenterology,ipd,icu,3,6,82360,14000,9630,1150,107140
+tier_2,govt,Pulmonology,consultation,opd,0,2,170,470,80,100,820
+tier_2,govt,Psychiatry,day_care,opd,0,0,2120,0,360,140,2620
+tier_2,trust,Dentistry,diagnostic,opd,0,3,130,1660,0,0,1790
+tier_2,govt,Gynecology,diagnostic,opd,0,4,90,850,0,0,940
+tier_1,trust,Emergency Medicine,ipd,icu,2,3,21600,3440,2990,540,28570
+tier_1,govt,Urology,consultation,opd,0,2,260,720,50,160,1190
+tier_2,corporate,Pediatrics,consultation,opd,0,2,710,2990,340,500,4540
+tier_3,trust,Nephrology,ipd,semi_private,6,3,11880,2040,3850,300,18070
+tier_1,trust,General Surgery,consultation,opd,0,0,440,0,240,280,960
+tier_2,govt,Urology,surgery,general_ward,4,4,27950,1140,1760,280,31130
+tier_1,private,General Surgery,diagnostic,opd,0,4,580,7480,0,0,8060
+tier_2,trust,Dermatology,diagnostic,opd,0,2,180,990,0,0,1170
+tier_3,private,Nephrology,diagnostic,opd,0,5,450,7400,0,0,7850
+tier_3,govt,Urology,consultation,opd,0,0,140,0,70,100,310
+tier_1,corporate,Dermatology,day_care,opd,0,2,30390,4460,4330,1050,40230
+tier_3,trust,Emergency Medicine,ipd,semi_private,4,3,8500,2030,2840,340,13710
+tier_1,trust,Pulmonology,ipd,semi_private,6,5,17210,4000,6020,390,27620
+tier_1,private,Nephrology,consultation,opd,0,0,1050,0,1030,750,2830
+tier_3,private,Orthopedics,ipd,semi_private,1,3,10160,4060,2380,580,17180
+tier_1,private,Emergency Medicine,day_care,opd,0,1,18920,2230,3300,960,25410
+tier_1,corporate,General Surgery,ipd,private,2,4,41990,12730,9810,1420,65950
+tier_2,corporate,Oncology,consultation,opd,0,1,1710,4470,1890,1110,9180
+tier_2,govt,Cardiology,consultation,opd,0,1,220,400,80,160,860
+tier_2,corporate,ENT,diagnostic,opd,0,3,590,6390,0,0,6980
+tier_1,trust,Urology,consultation,opd,0,1,460,960,180,320,1920
+tier_1,govt,Psychiatry,ipd,general_ward,3,1,3390,220,1090,190,4890
+tier_3,private,Gynecology,consultation,opd,0,1,570,1010,230,350,2160
+tier_2,trust,Ophthalmology,surgery,semi_private,1,2,23150,1330,2360,410,27250
+tier_3,trust,Dermatology,diagnostic,opd,0,3,160,1070,0,0,1230
+tier_1,private,Urology,consultation,opd,0,2,1030,3900,800,670,6400
+tier_1,govt,Emergency Medicine,surgery,icu,3,4,53880,1480,2490,400,58250
+tier_1,trust,Pulmonology,diagnostic,opd,0,4,240,3330,0,0,3570
+tier_1,trust,Nephrology,consultation,opd,0,0,570,0,310,360,1240
+tier_1,private,Ophthalmology,day_care,opd,0,2,33060,2960,2340,600,38960
+tier_1,corporate,General Medicine,diagnostic,opd,0,4,500,7450,0,0,7950
+tier_1,private,Neurology,surgery,private,9,7,362450,20940,29810,1770,414970
+tier_2,govt,Dermatology,diagnostic,opd,0,2,80,340,0,0,420
+tier_2,govt,Pediatrics,ipd,general_ward,4,4,2530,610,960,110,4210
+tier_1,private,Pediatrics,ipd,general_ward,2,3,11970,3860,5390,550,21770
+tier_2,corporate,Dentistry,diagnostic,opd,0,2,470,3230,0,0,3700
+tier_2,govt,Emergency Medicine,ipd,general_ward,4,3,4350,1010,1210,200,6770
+tier_1,govt,Oncology,ipd,general_ward,3,6,6330,3790,1810,310,12240
+tier_2,govt,Dentistry,consultation,opd,0,1,110,170,40,80,400
+tier_2,private,Gynecology,diagnostic,opd,0,4,420,5110,0,0,5530
+tier_2,private,Cardiology,surgery,semi_private,8,5,260010,12560,28910,1380,302860
+tier_2,trust,General Surgery,consultation,opd,0,0,380,0,120,240,740
+tier_3,corporate,Gastroenterology,diagnostic,opd,0,4,560,8280,0,0,8840
+tier_2,govt,General Medicine,consultation,opd,0,1,100,150,40,60,350
+tier_3,private,ENT,consultation,opd,0,1,460,970,220,320,1970
+tier_1,corporate,Emergency Medicine,surgery,private,4,4,300180,13440,30770,2900,347290
+tier_2,govt,Neurology,ipd,icu,3,3,12290,1160,1000,210,14660
+tier_2,private,Cardiology,surgery,private,7,5,261760,11470,23960,1440,298630
+tier_2,govt,Urology,ipd,general_ward,3,2,3390,480,880,180,4930
+tier_3,private,General Medicine,diagnostic,opd,0,5,200,3930,0,0,4130
+tier_2,govt,Neurology,day_care,opd,0,2,8280,730,430,180,9620
+tier_2,trust,Pediatrics,ipd,semi_private,3,4,5930,1960,2130,220,10240
+tier_3,govt,Gastroenterology,surgery,private,2,5,18930,1010,1010,200,21150
+tier_1,private,Psychiatry,diagnostic,opd,0,2,640,3010,0,0,3650
+tier_3,govt,Cardiology,ipd,icu,4,6,11690,1490,1180,180,14540
+tier_2,govt,General Surgery,surgery,general_ward,3,5,22440,1260,1530,230,25460
+tier_1,govt,General Surgery,ipd,general_ward,3,3,4000,800,1260,200,6260
+tier_2,corporate,Dentistry,diagnostic,opd,0,3,510,4610,0,0,5120
+tier_1,govt,Ophthalmology,diagnostic,opd,0,1,110,280,0,0,390
+tier_1,private,Oncology,surgery,private,6,6,325600,23720,33670,1960,384950
+tier_2,govt,Gastroenterology,ipd,general_ward,1,5,2170,1250,510,160,4090
+tier_3,private,Nephrology,diagnostic,opd,0,3,410,4780,0,0,5190
+tier_2,corporate,Nephrology,ipd,icu,2,4,60900,10090,9240,1240,81470
+tier_3,corporate,Gastroenterology,consultation,opd,0,1,950,1970,610,650,4180
+tier_1,corporate,Ophthalmology,day_care,opd,0,1,51640,2730,3430,1000,58800
+tier_3,govt,Psychiatry,consultation,opd,0,1,150,150,50,100,450
+tier_3,private,Pediatrics,diagnostic,opd,0,4,240,3000,0,0,3240
+tier_2,corporate,Dermatology,consultation,opd,0,2,1010,3890,420,640,5960
+tier_1,private,General Surgery,surgery,private,4,4,146130,6960,16690,1300,171080
+tier_2,private,Gynecology,consultation,opd,0,0,650,0,440,450,1540
+tier_1,trust,Dentistry,diagnostic,opd,0,3,160,1620,0,0,1780
+tier_3,corporate,General Medicine,day_care,opd,0,2,10710,2240,2570,430,15950
+tier_3,govt,Psychiatry,ipd,general_ward,6,3,2990,450,960,140,4540
+tier_3,trust,Psychiatry,diagnostic,opd,0,2,180,920,0,0,1100
+tier_3,trust,Neurology,ipd,icu,5,6,27180,5170,3710,340,36400
+tier_1,corporate,ENT,consultation,opd,0,1,1210,2570,380,790,4950
+tier_3,govt,General Medicine,diagnostic,opd,0,4,50,520,0,0,570
+tier_1,private,General Surgery,surgery,private,5,2,166460,3510,18400,1370,189740
+tier_1,govt,Oncology,diagnostic,opd,0,6,200,3340,0,0,3540
+tier_2,govt,General Surgery,surgery,general_ward,1,3,22740,670,1040,230,24680
+tier_1,trust,Urology,surgery,general_ward,3,2,70100,1860,6080,730,78770
+tier_2,govt,Oncology,day_care,opd,0,3,10750,1270,540,200,12760
+tier_2,trust,Urology,consultation,opd,0,2,380,1520,230,220,2350
+tier_2,corporate,Cardiology,ipd,icu,4,6,116910,19160,13630,1530,151230
+tier_3,trust,Dermatology,consultation,opd,0,0,250,0,170,150,570
+tier_2,private,Emergency Medicine,surgery,private,4,7,126470,12040,14370,1390,154270
+tier_2,private,ENT,surgery,semi_private,1,3,61250,3670,4940,790,70650
+tier_1,private,Ophthalmology,surgery,semi_private,1,2,58940,3420,5530,1230,69120
+tier_2,corporate,General Surgery,diagnostic,opd,0,3,700,6500,0,0,7200
+tier_2,govt,Ophthalmology,diagnostic,opd,0,1,100,210,0,0,310
+tier_3,govt,Emergency Medicine,surgery,icu,2,3,37020,700,1160,240,39120
+tier_3,private,Oncology,consultation,opd,0,2,900,3880,900,520,6200
+tier_2,govt,Dermatology,consultation,opd,0,2,150,390,40,90,670
+tier_3,private,Psychiatry,day_care,opd,0,1,6870,860,1680,420,9830
+tier_2,private,Nephrology,diagnostic,opd,0,5,480,8760,0,0,9240

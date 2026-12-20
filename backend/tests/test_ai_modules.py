@@ -1,0 +1,222 @@
+"""Golden test suite for HackXCraft AI/ML track (Phases 1-5 + /api/chat & /api/ai/*)."""
+
+from __future__ import annotations
+
+from pathlib import Path
+
+REPO_ROOT = Path(__file__).resolve().parents[2]
+DEMO_DOCS = REPO_ROOT / "data" / "demo_docs"
+
+
+def test_ai_health(client) -> None:
+    resp = client.get("/api/ai/health")
+    assert resp.status_code == 200
+    body = resp.json()
+    assert body["error"] is None
+    assert body["data"]["cost_model_loaded"] is True
+    assert body["data"]["cost_model_metrics"]["selected_metrics"]["total_r2"] > 0.90
+    assert "groq_configured" in body["data"]["llm_and_vision"]
+    assert "gemini_vision_configured" in body["data"]["llm_and_vision"]
+
+
+def test_ml_cost_monotonic_and_itemized(client) -> None:
+    cats = ["govt", "trust", "private", "corporate"]
+    totals = []
+    for cat in cats:
+        resp = client.post(
+            "/api/ai/cost/predict",
+            json={
+                "city_tier": "tier_2",
+                "hospital_category": cat,
+                "specialty": "Orthopedics",
+                "treatment_type": "surgery",
+                "room_category": "semi_private",
+                "stay_days": 4,
+                "num_tests": 3,
+            },
+        )
+        assert resp.status_code == 200
+        d = resp.json()["data"]
+        assert d["low_inr"] <= d["expected_inr"] <= d["high_inr"]
+        b = d["breakdown"]
+        assert b["base_treatment_inr"] + b["diagnostics_inr"] + b["medicines_inr"] + b["followup_inr"] == d["expected_inr"]
+        totals.append(d["expected_inr"])
+    assert totals[0] < totals[1] < totals[2] < totals[3], f"Expected monotonic ordering, got {totals}"
+
+
+def test_ml_cost_handles_aliases_and_unknown_specialty(client) -> None:
+    resp = client.post(
+        "/api/ai/cost/predict",
+        json={
+            "city_tier": 2,
+            "hospital_category": "private",
+            "specialty": "Dental",
+            "treatment_type": "opd",
+            "room_category": "General",
+        },
+    )
+    assert resp.status_code == 200
+    d = resp.json()["data"]
+    assert d["normalized_inputs"]["specialty"] == "Dentistry"
+    assert d["normalized_inputs"]["room_category"] == "opd"
+
+    resp2 = client.post(
+        "/api/ai/cost/predict",
+        json={"city_tier": "tier_2", "specialty": "Unknown Exotic Branch", "treatment_type": "opd"},
+    )
+    assert resp2.status_code == 200
+    d2 = resp2.json()["data"]
+    assert d2["specialty_fallback_used"] is True
+    assert d2["confidence_level"] == "low"
+
+
+def test_symptom_router_en_hi_hinglish_and_red_flag(client) -> None:
+    # 1. English cough
+    r1 = client.post("/api/ai/symptoms/route", json={"message": "I have cough"}).json()["data"]
+    assert r1["recommended_specialty"] == "Pulmonology"
+    assert r1["is_emergency_red_flag"] is False
+    assert r1["safe_home_remedy"]
+
+    # 2. Hindi Devanagari knee pain
+    r2 = client.post("/api/ai/symptoms/route", json={"message": "मेरे घुटने में दर्द है"}).json()["data"]
+    assert r2["lang"] == "hi"
+    assert r2["recommended_specialty"] == "Orthopedics"
+    assert "घुटने" in r2["safe_home_remedy"] or "गर्म" in r2["safe_home_remedy"]
+
+    # 3. Hinglish voice typo
+    r3 = client.post("/api/ai/symptoms/route", json={"message": "mujhe khasi ho rhi hai"}).json()["data"]
+    assert r3["matched_id"] == "cough"
+    assert r3["recommended_specialty"] == "Pulmonology"
+
+    # 4. Multi-symptom red-flag combo must short-circuit!
+    r4 = client.post("/api/ai/symptoms/route", json={"message": "cough and chest pain"}).json()["data"]
+    assert r4["is_emergency_red_flag"] is True
+    assert r4["action_hint"] == "open_emergency_tab"
+
+
+def test_chat_abha_clarification_and_journey(client) -> None:
+    resp = client.post(
+        "/api/chat",
+        json={
+            "message": "I have knee pain, does my ABHA card or Ayushman Bharat cover it? Add to plan",
+            "lat": 23.2338,
+            "lng": 77.4195,
+            "preference": "lowest_cost",
+            "member_policies": ["abha_id", "pmjay_demo"],
+        },
+    )
+    assert resp.status_code == 200
+    d = resp.json()["data"]
+    assert d["is_emergency"] is False
+    assert d["coverage_summary"]["mentioned_abha"] is True
+    assert "not health insurance" in d["coverage_summary"]["abha_clarification"].lower()
+    assert len(d["suggested_hospitals"]) >= 1
+    assert len(d["journey_steps"]) == 5
+    assert d["plan_update_payload"]["ready_to_add"] is True
+    assert "google.com/maps" in (d["plan_update_payload"]["maps_url"] or "")
+
+
+def test_chat_myth_warning(client) -> None:
+    resp = client.post(
+        "/api/chat",
+        json={"message": "Can garlic cure dengue instead of going to hospital?"},
+    )
+    assert resp.status_code == 200
+    d = resp.json()["data"]
+    assert d["myth_warning"] is not None
+    assert d["myth_warning"]["flagged"] is True
+
+
+def test_report_summarizer_deterministic_flags(client) -> None:
+    sample_text = (
+        "Hemoglobin 9.8 g/dL 12.0-17.5\n"
+        "WBC Count 7200 /uL 4000-11000\n"
+        "HbA1c 7.4 % 4.0-5.6\n"
+        "LDL Cholesterol 162 mg/dL 0-100\n"
+    )
+    resp = client.post("/api/ai/report/summarize", json={"ocr_text": sample_text, "lang": "en"})
+    assert resp.status_code == 200
+    d = resp.json()["data"]
+    assert d["normal_count"] == 1
+    assert d["abnormal_count"] == 3
+    assert len(d["summary_bullets"]) == 3
+
+
+def test_bill_overcharge_guard(client) -> None:
+    resp = client.post(
+        "/api/ai/guard/check",
+        json={
+            "line_items": [
+                {"item_name": "Complete Blood Count (CBC)", "billed_inr": 1400},
+                {"item_name": "Lipid Profile", "billed_inr": 2200},
+                {"item_name": "Augmentin 625", "billed_inr": 520},
+            ]
+        },
+    )
+    assert resp.status_code == 200
+    audit = resp.json()["data"]["bill_audit"]
+    assert audit["has_overcharge_alert"] is True
+    assert audit["alert_count"] == 3
+    assert audit["total_potential_savings_inr"] > 2000
+
+
+def test_ocr_pipeline_on_demo_docs(client) -> None:
+    rx_path = DEMO_DOCS / "rx_ortho_printed.png"
+    assert rx_path.exists(), "Demo prescription PNG missing"
+    with rx_path.open("rb") as f:
+        resp = client.post(
+            "/api/ai/records/analyze",
+            data={"record_type": "prescription", "abha_address": "ramesh@abdm", "lat": "23.2338", "lng": "77.4195"},
+            files={"file": ("rx_ortho_printed.png", f, "image/png")},
+        )
+    assert resp.status_code == 200
+    d = resp.json()["data"]
+    assert d["ocr_engine_used"] == "rapidocr_local"
+    med_terms = {m["med_id"] for m in d["jan_aushadhi"]["matches"]}
+    assert "MED_008" in med_terms  # Zerodol-P
+    assert "MED_005" in med_terms  # Pan 40
+    assert d["jan_aushadhi"]["total_savings_inr"] > 0
+    assert len(d["lab_savings"]["matches"]) >= 1
+    assert d["fhir_like_bundle"]["resourceType"] == "DocumentReference"
+
+    # Also test inflated bill image end-to-end
+    bill_path = DEMO_DOCS / "bill_inflated_sample.png"
+    with bill_path.open("rb") as f:
+        bresp = client.post(
+            "/api/ai/records/analyze",
+            data={"record_type": "bill"},
+            files={"file": ("bill_inflated_sample.png", f, "image/png")},
+        )
+    assert bresp.status_code == 200
+    bd = bresp.json()["data"]
+    assert bd["bill_overcharge_audit"]["has_overcharge_alert"] is True
+    assert bd["bill_overcharge_audit"]["alert_count"] >= 2
+
+    # Also test lab report image end-to-end
+    lab_path = DEMO_DOCS / "lab_report_cbc_lipid.png"
+    with lab_path.open("rb") as f:
+        lresp = client.post(
+            "/api/ai/records/analyze",
+            data={"record_type": "lab_report", "lang": "hi"},
+            files={"file": ("lab_report_cbc_lipid.png", f, "image/png")},
+        )
+    assert lresp.status_code == 200
+    ld = lresp.json()["data"]
+    assert ld["report_summary"]["abnormal_count"] >= 3
+    assert len(ld["report_summary"]["summary_bullets"]) == 3
+
+    # Also test second clean prescription (Augmentin / Dolo / Azee / Dengue NS1 / CRP)
+    rx2_path = DEMO_DOCS / "rx_general_printed.png"
+    with rx2_path.open("rb") as f:
+        r2 = client.post(
+            "/api/ai/records/analyze",
+            data={"record_type": "prescription"},
+            files={"file": ("rx_general_printed.png", f, "image/png")},
+        )
+    assert r2.status_code == 200
+    r2d = r2.json()["data"]
+    med2 = {m["med_id"] for m in r2d["jan_aushadhi"]["matches"]}
+    assert "MED_003" in med2  # Augmentin 625
+    assert "MED_002" in med2  # Dolo 650
+    assert "MED_004" in med2  # Azee 500
+    assert len(r2d["lab_savings"]["matches"]) >= 2
