@@ -57,6 +57,55 @@ function getSpeechLang(mode) {
   return "en-IN";
 }
 
+function normSpeech(text) {
+  return String(text || "")
+    .toLowerCase()
+    .replace(/[^\p{L}\p{M}\p{N}\s]+/gu, "")
+    .replace(/\s+/g, " ")
+    .trim();
+}
+
+function mergeTranscriptPair(prev, next) {
+  const a = String(prev || "").trim();
+  const b = String(next || "").trim();
+  if (!a) return b;
+  if (!b) return a;
+  const na = normSpeech(a);
+  const nb = normSpeech(b);
+  if (!nb || na === nb) return a;
+  // Cumulative progressive emission from Chromium Web Speech API
+  if (nb.startsWith(na)) return b;
+  if (na.startsWith(nb)) return a;
+  // Check word-level suffix/prefix overlap (e.g. "knee pain" + "pain in bhopal")
+  const aWords = a.split(/\s+/);
+  const bWords = b.split(/\s+/);
+  const maxOverlap = Math.min(aWords.length, bWords.length);
+  for (let k = maxOverlap; k >= 1; k -= 1) {
+    const tail = normSpeech(aWords.slice(-k).join(" "));
+    const head = normSpeech(bWords.slice(0, k).join(" "));
+    if (tail && tail === head) {
+      return [...aWords, ...bWords.slice(k)].join(" ");
+    }
+  }
+  return `${a} ${b}`;
+}
+
+function mergeSpeechResults(results) {
+  let finalText = "";
+  let interimText = "";
+  for (let i = 0; i < results.length; i += 1) {
+    const res = results[i];
+    const chunk = String(res?.[0]?.transcript || "").trim();
+    if (!chunk) continue;
+    if (res.isFinal) {
+      finalText = mergeTranscriptPair(finalText, chunk);
+    } else {
+      interimText = mergeTranscriptPair(interimText, chunk);
+    }
+  }
+  return mergeTranscriptPair(finalText, interimText).trim();
+}
+
 export default function FloatingChatbot({
   coords,
   selectedMember,
@@ -90,8 +139,28 @@ export default function FloatingChatbot({
 
   const endRef = useRef(null);
   const recognitionRef = useRef(null);
+  const listeningRef = useRef(false);
+  const autoVoiceTimerRef = useRef(null);
   const handsFreeRef = useRef(false);
   handsFreeRef.current = handsFree;
+
+  useEffect(() => {
+    return () => {
+      if (autoVoiceTimerRef.current) clearTimeout(autoVoiceTimerRef.current);
+      if (recognitionRef.current) {
+        recognitionRef.current.onresult = null;
+        recognitionRef.current.onerror = null;
+        recognitionRef.current.onend = null;
+        try {
+          recognitionRef.current.abort();
+        } catch {
+          // ignore
+        }
+        recognitionRef.current = null;
+      }
+      listeningRef.current = false;
+    };
+  }, []);
 
   useEffect(() => {
     if (open && chatVisible) endRef.current?.scrollIntoView({ behavior: "smooth" });
@@ -109,7 +178,11 @@ export default function FloatingChatbot({
   useEffect(() => {
     if (autoVoiceTrigger) {
       setOpen(true);
-      setTimeout(() => startVoice(), 120);
+      if (autoVoiceTimerRef.current) clearTimeout(autoVoiceTimerRef.current);
+      autoVoiceTimerRef.current = setTimeout(() => {
+        autoVoiceTimerRef.current = null;
+        if (!listeningRef.current) startVoice();
+      }, 120);
       onConsumeAutoVoice?.();
     }
   }, [autoVoiceTrigger]);
@@ -132,11 +205,15 @@ export default function FloatingChatbot({
   };
 
   const stopVoice = () => {
-    try {
-      recognitionRef.current?.stop();
-    } catch {
-      // ignore
+    const active = recognitionRef.current;
+    if (active) {
+      try {
+        active.stop();
+      } catch {
+        // ignore
+      }
     }
+    listeningRef.current = false;
     setListening(false);
     setInterimText("");
   };
@@ -150,7 +227,7 @@ export default function FloatingChatbot({
       setChatVisible(true);
       return;
     }
-    if (listening) {
+    if (listeningRef.current || recognitionRef.current) {
       stopVoice();
       return;
     }
@@ -161,36 +238,43 @@ export default function FloatingChatbot({
     }
     const rec = new SpeechRec();
     recognitionRef.current = rec;
+    listeningRef.current = true;
     rec.lang = getSpeechLang(langMode);
     rec.interimResults = true;
     rec.continuous = false;
     rec.maxAlternatives = 1;
-    let finalTranscript = "";
+    let latestTranscript = "";
+    let finalized = false;
 
     rec.onresult = (event) => {
-      let interim = "";
-      for (let i = event.resultIndex; i < event.results.length; i += 1) {
-        const chunk = event.results[i][0]?.transcript || "";
-        if (event.results[i].isFinal) {
-          finalTranscript += `${chunk} `;
-        } else {
-          interim += chunk;
-        }
+      if (recognitionRef.current !== rec) return;
+      const merged = mergeSpeechResults(event.results);
+      if (merged) {
+        latestTranscript = merged;
+        setInterimText(merged);
       }
-      setInterimText((finalTranscript + interim).trim());
     };
 
     rec.onerror = (ev) => {
+      if (recognitionRef.current !== rec) return;
       if (ev.error !== "no-speech" && ev.error !== "aborted") {
         setVoiceError(`Mic error (${ev.error}). Check microphone permission or use Chat.`);
       }
+      listeningRef.current = false;
       setListening(false);
       setInterimText("");
     };
 
     rec.onend = () => {
+      if (finalized || recognitionRef.current !== rec) return;
+      finalized = true;
+      rec.onresult = null;
+      rec.onerror = null;
+      rec.onend = null;
+      recognitionRef.current = null;
+      listeningRef.current = false;
       setListening(false);
-      const clean = finalTranscript.trim();
+      const clean = latestTranscript.trim();
       setInterimText("");
       if (clean) {
         setInput("");
@@ -204,6 +288,11 @@ export default function FloatingChatbot({
     try {
       rec.start();
     } catch {
+      rec.onresult = null;
+      rec.onerror = null;
+      rec.onend = null;
+      recognitionRef.current = null;
+      listeningRef.current = false;
       setListening(false);
       setVoiceError("Could not start microphone. Please allow mic access.");
     }

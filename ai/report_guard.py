@@ -165,13 +165,108 @@ def parse_lab_markers(ocr_text: str) -> list[dict[str, Any]]:
     return findings
 
 
+def _summarize_narrative_report(
+    ocr_text: str,
+    lang: str = "en",
+    llm_client=None,
+) -> dict[str, Any]:
+    """Summarize non-tabular clinical/imaging/endoscopy/discharge reports safely."""
+    clean_text = (ocr_text or "").strip()
+    if llm_client is not None and len(clean_text) >= 40:
+        lang_name = "Hindi (Devanagari)" if lang == "hi" else "simple English"
+        prompt = (
+            f"Summarize this medical report OCR text in EXACTLY 3 concise, plain-language bullets in {lang_name}.\n"
+            "Rules:\n"
+            "- Bullet 1: Report type and key findings/impression ONLY from the text (ignore garbled tokens, do not invent missing text).\n"
+            "- Bullet 2: Possible conditions/items mentioned in the report for doctor review (explicitly state they are NOT a confirmed diagnosis).\n"
+            "- Bullet 3: Recommended follow-up tests/advice mentioned in the report + which specialist to consult + 1-2 questions to ask the doctor.\n"
+            'Return JSON: {"bullets": ["...", "...", "..."]}.\n'
+            f"OCR text:\n{clean_text[:5000]}"
+        )
+        llm_res = llm_client.complete_json(
+            system_prompt="You are a careful healthcare report summarizer. Never diagnose, prescribe, or fabricate missing findings.",
+            user_prompt=prompt,
+        )
+        if llm_res and isinstance(llm_res.get("bullets"), list) and len(llm_res["bullets"]) == 3:
+            return {
+                "lang": lang,
+                "report_kind": "narrative_clinical",
+                "parsed_markers": [],
+                "normal_count": 0,
+                "abnormal_count": 0,
+                "summary_bullets": [str(b).strip() for b in llm_res["bullets"]],
+                "summary_engine": f"llm_{llm_res.get('_provider', 'cloud')}",
+                "disclaimer": SUMMARY_DISCLAIMER_HI if lang == "hi" else SUMMARY_DISCLAIMER_EN,
+                "data_status": "ocr_narrative_summary",
+            }
+
+    # Offline fallback: pull key finding / advice lines instead of claiming "no markers detected"
+    lines = [ln.strip() for ln in clean_text.splitlines() if ln.strip()]
+    key_lines = [
+        ln for ln in lines
+        if re.search(
+            r"(impression|summary|possibilit|finding|ulcer|bleed|normal|cross|adv|recommend|x-?ray|xray|endoscop|biopsy|ct|mri|ultrasound|ibd|ischemic)",
+            ln,
+            re.I,
+        )
+    ]
+    adv_lines = [
+        ln for ln in lines
+        if re.search(r"(adv|recommend|x-?ray|xray|review|follow|repeat|biopsy|consult)", ln, re.I)
+    ]
+    excerpt = " | ".join(key_lines[:4]) if key_lines else (lines[0][:220] if lines else "")
+    adv_excerpt = " | ".join(adv_lines[:3]) if adv_lines else ""
+
+    if lang == "hi":
+        b1 = (
+            f"यह एक नैदानिक / इमेजिंग रिपोर्ट लगती है (सामान्य ब्लड-पैनल मानक नहीं)। मुख्य पंक्तियां: {excerpt}"
+            if excerpt
+            else "यह एक नैदानिक रिपोर्ट है, लेकिन स्पष्ट पाठ नहीं निकाला जा सका।"
+        )
+        b2 = (
+            f"रिपोर्ट में दिए गए संभावित अगले कदम / सलाह: {adv_excerpt}"
+            if adv_excerpt
+            else "कोई स्पष्ट टेस्ट सलाह नहीं पढ़ी गई — पूरी रिपोर्ट (और यदि धुंधली हो तो Gemini विज़न विकल्प) डॉक्टर को दिखाएं।"
+        )
+        b3 = "डॉक्टर से पूछने योग्य सवाल: रिपोर्ट के मुख्य निष्कर्षों का क्या अर्थ है और कौन-सा अगला टेस्ट या विशेषज्ञ परामर्श आवश्यक है?"
+        disclaimer = SUMMARY_DISCLAIMER_HI
+    else:
+        b1 = (
+            f"This appears to be a narrative/imaging report (not a numeric blood panel). Key extracted lines: {excerpt}"
+            if excerpt
+            else "This appears to be a clinical report, though key lines could not be clearly parsed."
+        )
+        b2 = (
+            f"Advice / follow-up items detected: {adv_excerpt}"
+            if adv_excerpt
+            else "No specific follow-up test line was cleanly parsed — enable opt-in Cloud Vision fallback if text looks compressed or handwritten."
+        )
+        b3 = "Suggested question for your doctor: What do these findings mean for my next step, and which specialist review or follow-up test should be prioritized?"
+        disclaimer = SUMMARY_DISCLAIMER_EN
+
+    return {
+        "lang": lang,
+        "report_kind": "narrative_clinical",
+        "parsed_markers": [],
+        "normal_count": 0,
+        "abnormal_count": 0,
+        "summary_bullets": [b1, b2, b3],
+        "summary_engine": "narrative_section_extractor",
+        "disclaimer": disclaimer,
+        "data_status": "ocr_narrative_excerpt",
+    }
+
+
 def summarize_lab_report(
     ocr_text: str,
     lang: str = "en",
     llm_client=None,
 ) -> dict[str, Any]:
-    """Produce a safe 3-bullet EN/HI summary from extracted lab report text."""
+    """Produce a safe 3-bullet EN/HI summary from numeric lab panels OR narrative clinical reports."""
     findings = parse_lab_markers(ocr_text)
+    if not findings and len((ocr_text or "").strip()) >= 40:
+        return _summarize_narrative_report(ocr_text, lang=lang, llm_client=llm_client)
+
     normal = [f for f in findings if f["status"] == "normal"]
     abnormal = [f for f in findings if f["status"] in {"low", "high"}]
 
@@ -322,7 +417,9 @@ def _best_benchmark_for_item(item_name: str) -> dict[str, Any] | None:
             candidates.append(base_name)
         for cand in candidates:
             sc = 100.0 if (len(cand) >= 3 and re.search(rf"\b{re.escape(cand)}\b", low)) else (
-                float(_rf_fuzz.partial_ratio(cand, low)) if _rf_fuzz else 0.0
+                float(_rf_fuzz.partial_ratio(cand, low))
+                if (_rf_fuzz and len(cand) >= 5 and len(low) >= int(len(cand) * 0.72))
+                else 0.0
             )
             if sc >= 84.0 and sc > best_score:
                 best_score = sc
@@ -347,7 +444,9 @@ def _best_benchmark_for_item(item_name: str) -> dict[str, Any] | None:
             if item_strengths and cand_strengths and not item_strengths.intersection(cand_strengths):
                 continue
             sc = 100.0 if re.search(rf"\b{re.escape(base)}\b", low) else (
-                float(_rf_fuzz.partial_ratio(cand, low)) if _rf_fuzz else 0.0
+                float(_rf_fuzz.partial_ratio(cand, low))
+                if (_rf_fuzz and len(cand) >= 5 and len(low) >= int(len(cand) * 0.72))
+                else 0.0
             )
             # Slight bonus when numeric strength matches verbatim (e.g., 650 vs 500)
             if sc >= 85.0 and item_strengths and cand_strengths and item_strengths == cand_strengths:
