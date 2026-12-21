@@ -15,12 +15,14 @@ from app.schemas.common import ApiResponse, ErrorResponse
 from app.schemas.records import RecordType, ScanResponseData
 from app.services import record_scan_service
 from app.services.ocr_engine import OCREngine, get_ocr_engine
+from app.services.rate_limiter import rate_limit_ocr
 
 router = APIRouter(prefix="/api/records", tags=["Records OCR"])
 
 
 @router.post(
     "/scan",
+    dependencies=[Depends(rate_limit_ocr)],
     response_model=ApiResponse[ScanResponseData],
     response_model_exclude_unset=True,
     responses={

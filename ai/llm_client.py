@@ -12,11 +12,14 @@ from __future__ import annotations
 
 import base64
 import json
+import logging
 import os
 import re
 from typing import Any
 
 import httpx
+
+logger = logging.getLogger("arogyanav.llm")
 
 
 def _strip_json_fences(raw: str) -> str:
@@ -33,14 +36,18 @@ def _parse_json_obj(raw: str) -> dict[str, Any] | None:
         parsed = json.loads(cleaned)
         return parsed if isinstance(parsed, dict) else None
     except json.JSONDecodeError:
-        m = re.search(r"\{.*\}", cleaned, re.DOTALL)
-        if not m:
-            return None
+        pass
+    decoder = json.JSONDecoder()
+    idx = cleaned.find("{")
+    while idx != -1:
         try:
-            parsed = json.loads(m.group(0))
-            return parsed if isinstance(parsed, dict) else None
+            obj, _ = decoder.raw_decode(cleaned[idx:])
+            if isinstance(obj, dict):
+                return obj
         except json.JSONDecodeError:
-            return None
+            pass
+        idx = cleaned.find("{", idx + 1)
+    return None
 
 
 class LLMClient:
@@ -125,10 +132,12 @@ class LLMClient:
             with httpx.Client(timeout=self.timeout_sec) as client:
                 resp = client.post(url, headers=headers, json=body)
                 if resp.status_code != 200:
+                    logger.warning("LLM provider returned HTTP %s for model %s.", resp.status_code, model)
                     return None
                 data = resp.json()
                 return data["choices"][0]["message"]["content"]
-        except Exception:
+        except Exception as exc:
+            logger.warning("LLM provider call failed (%s) for model %s.", type(exc).__name__, model)
             return None
 
     def complete_json(
@@ -189,7 +198,7 @@ class LLMClient:
             if provider == "gemini" and self.gemini_api_key:
                 url = (
                     f"https://generativelanguage.googleapis.com/v1beta/models/"
-                    f"{self.gemini_vision_model}:generateContent?key={self.gemini_api_key}"
+                    f"{self.gemini_vision_model}:generateContent"
                 )
                 payload = {
                     "contents": [
@@ -204,11 +213,18 @@ class LLMClient:
                 }
                 try:
                     with httpx.Client(timeout=self.timeout_sec) as client:
-                        resp = client.post(url, json=payload)
+                        resp = client.post(
+                            url,
+                            headers={"x-goog-api-key": self.gemini_api_key},
+                            json=payload,
+                        )
                         if resp.status_code == 200:
                             data = resp.json()
                             raw = data["candidates"][0]["content"]["parts"][0]["text"]
-                except Exception:
+                        else:
+                            logger.warning("Gemini Vision returned HTTP %s.", resp.status_code)
+                except Exception as exc:
+                    logger.warning("Gemini Vision call failed (%s).", type(exc).__name__)
                     raw = None
             elif provider == "openrouter" and self.openrouter_api_key:
                 messages = [

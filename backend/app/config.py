@@ -122,6 +122,18 @@ class Settings:
     prewarm_ai: bool = field(
         default_factory=lambda: _parse_bool(os.getenv("PREWARM_AI"), default=False)
     )
+    rate_limit_enabled: bool = field(
+        default_factory=lambda: _parse_bool(os.getenv("RATE_LIMIT_ENABLED"), default=True)
+    )
+    rate_limit_ocr_per_minute: int = field(
+        default_factory=lambda: int(os.getenv("RATE_LIMIT_OCR_PER_MINUTE", "30"))
+    )
+    rate_limit_chat_per_minute: int = field(
+        default_factory=lambda: int(os.getenv("RATE_LIMIT_CHAT_PER_MINUTE", "60"))
+    )
+    rate_limit_ai_per_minute: int = field(
+        default_factory=lambda: int(os.getenv("RATE_LIMIT_AI_PER_MINUTE", "60"))
+    )
 
     def __post_init__(self) -> None:
         if "*" in self.cors_origins and self.cors_allow_credentials:
@@ -135,6 +147,12 @@ class Settings:
             raise ValueError("DEFAULT_PAGE_LIMIT cannot exceed MAX_PAGE_LIMIT.")
         if self.max_upload_bytes < 1:
             raise ValueError("MAX_UPLOAD_BYTES must be a positive integer.")
+        if (
+            self.rate_limit_ocr_per_minute < 1
+            or self.rate_limit_chat_per_minute < 1
+            or self.rate_limit_ai_per_minute < 1
+        ):
+            raise ValueError("Rate limits must be positive integers.")
 
 
 @lru_cache(maxsize=1)

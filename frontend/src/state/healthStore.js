@@ -59,11 +59,11 @@ function plusDaysIso(days) {
 export function createDefaultState() {
   return {
     auth: {
-      signedIn: true,
-      mode: "demo", // "demo" | "google"
+      signedIn: false,
+      mode: "demo", // "demo" | "firebase" | "google"
       name: "Verma Family (Demo)",
       email: "demo.family@arogyanav.local",
-      privacyConsent: true,
+      privacyConsent: false,
     },
     selectedMemberId: "mem_ramesh",
     members: [
@@ -93,8 +93,8 @@ export function createDefaultState() {
             date: "2026-11-18",
             type: "lab_report",
             summary: "Mild joint space narrowing noted; routine CBC within normal range.",
-            source: "Demo Health Locker",
-            syncedToAbha: true,
+            source: "Demo Sandbox (Local)",
+            syncedToAbha: false,
           },
         ],
         plans: [
@@ -187,8 +187,13 @@ export function loadHealthState() {
     const raw = localStorage.getItem(STORAGE_KEY);
     if (!raw) return createDefaultState();
     const parsed = JSON.parse(raw);
-    if (!parsed || !Array.isArray(parsed.members) || parsed.members.length === 0) {
+    if (!parsed || !Array.isArray(parsed.members)) {
       return createDefaultState();
+    }
+    if (!parsed.auth || typeof parsed.auth !== "object") {
+      parsed.auth = createDefaultState().auth;
+    } else if (typeof parsed.auth.privacyConsent !== "boolean") {
+      parsed.auth.privacyConsent = false;
     }
     parsed.members = parsed.members.map((m) => ({
       ...m,
@@ -199,6 +204,48 @@ export function loadHealthState() {
     return parsed;
   } catch {
     return createDefaultState();
+  }
+}
+
+export function createDemoMembers() {
+  return createDefaultState().members;
+}
+
+export function loadAccountExtras(uid) {
+  if (!uid) return {};
+  try {
+    const raw = localStorage.getItem(`arogyanav_extras_${uid}`);
+    const parsed = raw ? JSON.parse(raw) : {};
+    return parsed && typeof parsed === "object" ? parsed : {};
+  } catch {
+    return {};
+  }
+}
+
+export function saveAccountExtras(uid, members) {
+  if (!uid || !Array.isArray(members)) return;
+  try {
+    const map = {};
+    for (const m of members) {
+      if (!m?.id || isDemoMember(m)) continue;
+      map[m.id] = {
+        policies: Array.isArray(m.policies) ? m.policies : [],
+        medications: Array.isArray(m.medications) ? m.medications : [],
+        reports: Array.isArray(m.reports) ? m.reports : [],
+      };
+    }
+    localStorage.setItem(`arogyanav_extras_${uid}`, JSON.stringify(map));
+  } catch {
+    // Ignore storage quota errors
+  }
+}
+
+export function clearAccountExtras(uid) {
+  if (!uid) return;
+  try {
+    localStorage.removeItem(`arogyanav_extras_${uid}`);
+  } catch {
+    // Ignore storage errors
   }
 }
 

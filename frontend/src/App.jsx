@@ -23,9 +23,13 @@ import FloatingChatbot from "./components/FloatingChatbot";
 import ResultsPopout from "./components/ResultsPopout";
 import AuthModal from "./components/AuthModal";
 import {
+  clearAccountExtras,
+  createDemoMembers,
   isDemoMember,
+  loadAccountExtras,
   loadHealthState,
   makeId,
+  saveAccountExtras,
   saveHealthState,
   todayDateString,
 } from "./state/healthStore";
@@ -80,8 +84,17 @@ export default function App() {
   const [store, setStore] = useState(() => loadHealthState());
   const storeRef = useRef(store);
   storeRef.current = store;
+  const [remoteMembers, setRemoteMembers] = useState([]);
+  const [selectedRemoteMemberId, setSelectedRemoteMemberId] = useState("");
+  const [syncStatus, setSyncStatus] = useState("idle"); // "idle" | "loading" | "synced" | "error"
+  const [syncError, setSyncError] = useState("");
   const pendingActionRef = useRef(null);
   const toastTimerRef = useRef(null);
+
+  const remoteMembersRef = useRef(remoteMembers);
+  remoteMembersRef.current = remoteMembers;
+  const selectedRemoteMemberIdRef = useRef(selectedRemoteMemberId);
+  selectedRemoteMemberIdRef.current = selectedRemoteMemberId;
 
   const [hospitalsMap, setHospitalsMap] = useState({});
   const [allMapData, setAllMapData] = useState({
@@ -109,6 +122,16 @@ export default function App() {
   useEffect(() => {
     saveHealthState(store);
   }, [store]);
+
+  useEffect(() => {
+    if (
+      store.auth?.signedIn &&
+      (store.auth?.mode === "firebase" || store.auth?.mode === "google") &&
+      store.auth?.uid
+    ) {
+      saveAccountExtras(store.auth.uid, remoteMembers);
+    }
+  }, [remoteMembers, store.auth?.signedIn, store.auth?.mode, store.auth?.uid]);
 
   // Provide the active Firebase JWT or direct Google OAuth ID token to apiFetch
   // for protected backend endpoints (/api/family, /api/plans, /api/reminders, /api/admin).
@@ -208,40 +231,17 @@ export default function App() {
     });
   }, []);
 
-  const handleFirebaseAuthSuccess = useCallback((fbUser, _idToken, consentOverride, options = {}) => {
+  const handleFirebaseAuthSuccess = useCallback((fbUser, _idToken, consentOverride) => {
     clearDirectGoogleToken();
     setStore((prev) => {
       const consentVal =
         typeof consentOverride === "boolean"
           ? consentOverride
-          : Boolean(prev.auth?.privacyConsent);
-      let nextMembers = prev.members;
-      let nextSelectedMemberId = prev.selectedMemberId;
-      if (options?.isNewAccount) {
-        const realMembers = prev.members.filter((m) => !isDemoMember(m));
-        const newOwner = {
-          id: makeId("mem"),
-          name: fbUser.name || fbUser.email?.split("@")[0] || "Account Owner",
-          relation: "Self",
-          age: "",
-          bloodGroup: "",
-          knownConditions: "",
-          abhaNumberMasked: "",
-          abhaAddress: "",
-          abhaConsent: consentVal,
-          policies: [],
-          medications: [],
-          reports: [],
-          plans: [],
-          reminders: [],
-        };
-        nextMembers = realMembers.length > 0 ? realMembers : [newOwner];
-        nextSelectedMemberId = nextMembers[0].id;
-      }
+          : false;
       return {
         ...prev,
-        selectedMemberId: nextSelectedMemberId,
-        members: nextMembers,
+        members: prev.members.filter((m) => !isDemoMember(m)),
+        selectedMemberId: "",
         auth: {
           ...prev.auth,
           signedIn: true,
@@ -256,11 +256,21 @@ export default function App() {
         },
       };
     });
+    if (typeof consentOverride === "boolean") {
+      apiFetch("/api/family/me/preferences", {
+        method: "PATCH",
+        requireAuth: true,
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ privacy_consent_accepted: consentOverride }),
+      }).catch(() => {});
+    }
   }, []);
 
   const handleDirectGoogleSuccess = useCallback((gUser, consentOverride) => {
     setStore((prev) => ({
       ...prev,
+      members: prev.members.filter((m) => !isDemoMember(m)),
+      selectedMemberId: "",
       auth: {
         ...prev.auth,
         signedIn: true,
@@ -274,9 +284,17 @@ export default function App() {
         privacyConsent:
           typeof consentOverride === "boolean"
             ? consentOverride
-            : Boolean(prev.auth?.privacyConsent),
+            : false,
       },
     }));
+    if (typeof consentOverride === "boolean") {
+      apiFetch("/api/family/me/preferences", {
+        method: "PATCH",
+        requireAuth: true,
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ privacy_consent_accepted: consentOverride }),
+      }).catch(() => {});
+    }
   }, []);
 
   const handleSignOut = useCallback(async () => {
@@ -374,19 +392,137 @@ export default function App() {
   const isRealAuth = Boolean(
     store.auth?.signedIn && (store.auth?.mode === "firebase" || store.auth?.mode === "google")
   );
+  const isDemoSignedIn = Boolean(store.auth?.signedIn && store.auth?.mode === "demo");
+  const canAccessPlanning = isRealAuth || isDemoSignedIn;
+
+  const mapBackendStateToMembers = useCallback((bmList, bpList, brList, extrasMap, hospMap) => {
+    const plansByMem = {};
+    for (const p of bpList || []) {
+      if (p.status === "cancelled") continue;
+      const mid = p.member_id;
+      if (!plansByMem[mid]) plansByMem[mid] = [];
+      const b = p.itemized_breakdown_json || {};
+      const base = Number(b.baseCostInr ?? p.budget_expected_inr ?? 0);
+      const diag = Number(b.diagnosticsCostInr ?? 0);
+      const meds = Number(b.medicinesCostInr ?? 0);
+      const followup = Number(b.followupCostInr ?? 0);
+      plansByMem[mid].push({
+        id: p.plan_instance_id,
+        hospitalId: p.hospital_id || null,
+        hospitalName: b.hospitalName || hospMap[p.hospital_id]?.name || (p.hospital_id ? p.hospital_id : "Care Plan"),
+        treatmentName: p.treatment_name,
+        specialty: b.specialty || "General Medicine",
+        roomCategory: p.room_category || "opd",
+        status: p.status || "planned",
+        registeredDate: p.registered_date || todayDateString(),
+        baseCostInr: base,
+        diagnosticsCostInr: diag,
+        medicinesCostInr: meds,
+        followupCostInr: followup,
+        savingsInr: Number(p.estimated_savings_inr || 0),
+        source: p.source || "provider_supplied",
+      });
+    }
+    const remsByMem = {};
+    for (const r of brList || []) {
+      const mid = r.member_id;
+      if (!remsByMem[mid]) remsByMem[mid] = [];
+      remsByMem[mid].push({
+        id: r.reminder_id,
+        title: r.title,
+        dueDate: String(r.due_datetime || "").slice(0, 10) || todayDateString(),
+        type: r.reminder_type || "followup",
+        completed: Boolean(r.is_completed),
+      });
+    }
+    return (bmList || []).map((bm) => {
+      const extra = extrasMap[bm.member_id] || {};
+      return {
+        id: bm.member_id,
+        isDemo: false,
+        name: bm.name,
+        relation: bm.relation,
+        age: bm.age ?? "",
+        bloodGroup: bm.blood_group || "",
+        knownConditions: bm.known_conditions || "",
+        abhaNumberMasked: bm.abha_number_masked || "",
+        abhaAddress: bm.abha_address || "",
+        abhaConsent: Boolean(bm.abha_consent_enabled),
+        policies: Array.isArray(extra.policies) ? extra.policies : [],
+        medications: Array.isArray(extra.medications) ? extra.medications : [],
+        reports: Array.isArray(extra.reports) ? extra.reports : [],
+        plans: plansByMem[bm.member_id] || [],
+        reminders: remsByMem[bm.member_id] || [],
+      };
+    });
+  }, []);
+
+  const loadRemoteFamilyData = useCallback(
+    async (uid) => {
+      if (!uid) return;
+      setSyncStatus("loading");
+      setSyncError("");
+      try {
+        const [meRes, memRes, planRes, remRes] = await Promise.all([
+          apiFetch("/api/family/me", { requireAuth: true }),
+          apiFetch("/api/family/members", { requireAuth: true }),
+          apiFetch("/api/plans?limit=100", { requireAuth: true }),
+          apiFetch("/api/reminders?limit=100", { requireAuth: true }),
+        ]);
+        const me = meRes?.data;
+        if (me && typeof me.privacy_consent_accepted === "boolean") {
+          setStore((prev) => ({
+            ...prev,
+            auth: { ...prev.auth, privacyConsent: me.privacy_consent_accepted },
+          }));
+        }
+        const extrasMap = loadAccountExtras(uid);
+        const mapped = mapBackendStateToMembers(
+          memRes?.data || [],
+          planRes?.data || [],
+          remRes?.data || [],
+          extrasMap,
+          hospitalsMap
+        );
+        setRemoteMembers(mapped);
+        setSelectedRemoteMemberId((curr) =>
+          mapped.some((m) => m.id === curr) ? curr : mapped[0]?.id || ""
+        );
+        setSyncStatus("synced");
+      } catch (err) {
+        setSyncStatus("error");
+        setSyncError(`Backend sync unavailable: ${err.message}`);
+      }
+    },
+    [hospitalsMap, mapBackendStateToMembers]
+  );
+
+  useEffect(() => {
+    if (isRealAuth && store.auth?.uid) {
+      loadRemoteFamilyData(store.auth.uid);
+    } else {
+      setRemoteMembers([]);
+      setSelectedRemoteMemberId("");
+      setSyncStatus("idle");
+      setSyncError("");
+    }
+  }, [isRealAuth, store.auth?.uid, loadRemoteFamilyData]);
 
   const requireRealAuth = useCallback(
     (reason, actionFn) => {
       const currentAuth = storeRef.current.auth;
-      const signedInReal = Boolean(
-        currentAuth?.signedIn && (currentAuth?.mode === "firebase" || currentAuth?.mode === "google")
+      const signedInAny = Boolean(
+        currentAuth?.signedIn &&
+          (currentAuth?.mode === "firebase" ||
+            currentAuth?.mode === "google" ||
+            currentAuth?.mode === "demo")
       );
-      if (signedInReal) {
+      if (signedInAny) {
         actionFn?.();
         return true;
       }
       pendingActionRef.current = actionFn || null;
-      setAuthGateReason(reason || "Sign in to continue");
+      setAuthGateReason(reason || "Sign in or choose Demo Mode to continue");
       setAuthModalOpen(true);
       return false;
     },
@@ -402,26 +538,116 @@ export default function App() {
     }
   }, []);
 
-  const selectedMember = useMemo(
-    () => store.members.find((m) => m.id === store.selectedMemberId) || store.members[0] || null,
-    [store]
-  );
+  const activeMembers = isRealAuth ? remoteMembers : store.members;
+  const selectedMember = useMemo(() => {
+    if (isRealAuth) {
+      return remoteMembers.find((m) => m.id === selectedRemoteMemberId) || remoteMembers[0] || null;
+    }
+    return store.members.find((m) => m.id === store.selectedMemberId) || store.members[0] || null;
+  }, [isRealAuth, remoteMembers, selectedRemoteMemberId, store]);
 
   const updateMember = (memberId, updater) => {
-    setStore((prev) => ({
-      ...prev,
-      members: prev.members.map((m) => {
+    const fn = (list) =>
+      list.map((m) => {
         if (m.id !== memberId) return m;
         return typeof updater === "function" ? updater(m) : { ...m, ...updater };
-      }),
-    }));
+      });
+    if (isRealAuth) {
+      setRemoteMembers(fn);
+      if (typeof updater === "object" && updater && "abhaConsent" in updater) {
+        apiFetch(`/api/family/members/${encodeURIComponent(memberId)}`, {
+          method: "PATCH",
+          requireAuth: true,
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ abha_consent_enabled: Boolean(updater.abhaConsent) }),
+        }).catch((err) => {
+          setSyncError(err.message);
+          showToast(`Could not update consent: ${err.message}`);
+        });
+      }
+      return;
+    }
+    setStore((prev) => ({ ...prev, members: fn(prev.members) }));
+  };
+
+  const getCurrentActiveMember = () => {
+    const currentAuth = storeRef.current.auth;
+    const real = Boolean(
+      currentAuth?.signedIn && (currentAuth?.mode === "firebase" || currentAuth?.mode === "google")
+    );
+    if (real) {
+      const list = remoteMembersRef.current;
+      return list.find((m) => m.id === selectedRemoteMemberIdRef.current) || list[0] || null;
+    }
+    const list = storeRef.current.members;
+    return list.find((m) => m.id === storeRef.current.selectedMemberId) || list[0] || null;
+  };
+
+  const createPlanForMember = async (member, planObj) => {
+    const currentAuth = storeRef.current.auth;
+    const real = Boolean(
+      currentAuth?.signedIn && (currentAuth?.mode === "firebase" || currentAuth?.mode === "google")
+    );
+    if (!real) {
+      updateMember(member.id, (m) => ({
+        ...m,
+        plans: [planObj, ...(m.plans || [])],
+      }));
+      return true;
+    }
+    try {
+      const totalExp =
+        Number(planObj.baseCostInr || 0) +
+        Number(planObj.diagnosticsCostInr || 0) +
+        Number(planObj.medicinesCostInr || 0) +
+        Number(planObj.followupCostInr || 0);
+      const validHospId =
+        planObj.hospitalId && hospitalsMap[planObj.hospitalId] ? planObj.hospitalId : null;
+      const res = await apiFetch("/api/plans", {
+        method: "POST",
+        requireAuth: true,
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          member_id: member.id,
+          hospital_id: validHospId,
+          treatment_name: planObj.treatmentName,
+          room_category: planObj.roomCategory || "opd",
+          status: planObj.status || "planned",
+          registered_date: planObj.registeredDate || todayDateString(),
+          budget_min_inr: Math.round(totalExp * 0.85),
+          budget_expected_inr: Math.round(totalExp),
+          budget_max_inr: Math.round(totalExp * 1.15),
+          estimated_savings_inr: Math.round(Number(planObj.savingsInr || 0)),
+          itemized_breakdown_json: {
+            hospitalName: planObj.hospitalName || "",
+            specialty: planObj.specialty || "General Medicine",
+            baseCostInr: Number(planObj.baseCostInr || 0),
+            diagnosticsCostInr: Number(planObj.diagnosticsCostInr || 0),
+            medicinesCostInr: Number(planObj.medicinesCostInr || 0),
+            followupCostInr: Number(planObj.followupCostInr || 0),
+          },
+        }),
+      });
+      const saved = { ...planObj, id: res.data.plan_instance_id };
+      setRemoteMembers((prev) =>
+        prev.map((m) => (m.id === member.id ? { ...m, plans: [saved, ...(m.plans || [])] } : m))
+      );
+      return true;
+    } catch (err) {
+      setSyncError(err.message);
+      showToast(`Failed to save plan: ${err.message}`);
+      return false;
+    }
   };
 
   const saveHospitalPlan = (hospital, specialtyOverride = null) => {
     const current = storeRef.current;
-    const member =
-      current.members.find((m) => m.id === current.selectedMemberId) || current.members[0];
-    if (!member || !hospital) return false;
+    const member = getCurrentActiveMember();
+    if (!hospital) return false;
+    if (!member) {
+      showToast("Create a family member in Family & Plans first.");
+      return false;
+    }
     if (!current.auth?.privacyConsent) {
       showToast("Grant storage consent in Family & Plans to save plans.");
       return false;
@@ -446,29 +672,29 @@ export default function App() {
       medicinesCostInr: 0,
       followupCostInr: hospital.category === "govt" ? 20 : 250,
       savingsInr: 0,
-      source: "user_selected_demo",
+      source: isRealAuth ? "provider_supplied" : "user_selected_demo",
     };
-    updateMember(member.id, (m) => ({
-      ...m,
-      plans: [plan, ...(m.plans || [])],
-    }));
-    showToast(`Added ${hospital.name} to ${member.name.split(" ")[0]}'s care plan.`);
+    createPlanForMember(member, plan).then((ok) => {
+      if (ok) showToast(`Added ${hospital.name} to ${member.name.split(" ")[0]}'s care plan.`);
+    });
     return true;
   };
 
   const handleAddHospitalPlan = (hospital, specialtyOverride = null) => {
     return requireRealAuth(
-      "Sign in to save hospital visits and manage family expense plans",
+      "Sign in or use Demo Mode to save hospital visits and manage family expense plans",
       () => saveHospitalPlan(hospital, specialtyOverride)
     );
   };
 
   const handleAddCostPlan = (planInput) => {
-    return requireRealAuth("Sign in to save cost estimates to your expense plan", () => {
+    return requireRealAuth("Sign in or use Demo Mode to save cost estimates to your expense plan", () => {
       const current = storeRef.current;
-      const member =
-        current.members.find((m) => m.id === current.selectedMemberId) || current.members[0];
-      if (!member) return;
+      const member = getCurrentActiveMember();
+      if (!member) {
+        showToast("Create a family member in Family & Plans first.");
+        return;
+      }
       if (!current.auth?.privacyConsent) {
         showToast("Grant storage consent in Family & Plans to save plans.");
         return;
@@ -478,13 +704,11 @@ export default function App() {
         ...planInput,
         status: "planned",
         registeredDate: todayDateString(),
-        source: "ml_cost_estimate_demo",
+        source: isRealAuth ? "provider_supplied" : "ml_cost_estimate_demo",
       };
-      updateMember(member.id, (m) => ({
-        ...m,
-        plans: [plan, ...(m.plans || [])],
-      }));
-      showToast(`Saved "${planInput.treatmentName}" to ${member.name.split(" ")[0]}'s plan.`);
+      createPlanForMember(member, plan).then((ok) => {
+        if (ok) showToast(`Saved "${planInput.treatmentName}" to ${member.name.split(" ")[0]}'s plan.`);
+      });
     });
   };
 
@@ -567,6 +791,9 @@ export default function App() {
       ocrResult?.report_summary?.summary_bullets?.join(" ") ||
       `${medMatches.length} medicine(s) and ${labMatches.length} lab test(s) extracted via ${ocrResult?.ocr_engine_used || "RapidOCR"}.`;
 
+    const existingMember = activeMembers.find((m) => m.id === memberId);
+    const topPlan = existingMember?.plans?.[0];
+
     updateMember(memberId, (m) => {
       const nextReports = [
         {
@@ -576,7 +803,7 @@ export default function App() {
           type: ocrResult?.record_type || "prescription",
           summary: summaryText,
           source: ocrResult?.ocr_engine_used || "rapidocr_local",
-          syncedToAbha: true,
+          syncedToAbha: false,
         },
         ...(m.reports || []),
       ];
@@ -595,7 +822,7 @@ export default function App() {
         top.diagnosticsCostInr = Number(top.diagnosticsCostInr || 0) + addDiag;
         top.savingsInr = Number(top.savingsInr || 0) + savings;
         existingPlans[0] = top;
-      } else if (addMeds > 0 || addDiag > 0) {
+      } else if (!isRealAuth && (addMeds > 0 || addDiag > 0)) {
         existingPlans.unshift({
           id: makeId("plan"),
           hospitalId: null,
@@ -621,6 +848,57 @@ export default function App() {
         plans: existingPlans,
       };
     });
+
+    if (isRealAuth && (addMeds > 0 || addDiag > 0 || savings > 0)) {
+      if (topPlan) {
+        const nextMeds = Number(topPlan.medicinesCostInr || 0) + addMeds;
+        const nextDiag = Number(topPlan.diagnosticsCostInr || 0) + addDiag;
+        const nextSav = Number(topPlan.savingsInr || 0) + savings;
+        const totalExp =
+          Number(topPlan.baseCostInr || 0) +
+          nextDiag +
+          nextMeds +
+          Number(topPlan.followupCostInr || 0);
+        apiFetch(`/api/plans/${encodeURIComponent(topPlan.id)}`, {
+          method: "PATCH",
+          requireAuth: true,
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            budget_min_inr: Math.round(totalExp * 0.85),
+            budget_expected_inr: Math.round(totalExp),
+            budget_max_inr: Math.round(totalExp * 1.15),
+            estimated_savings_inr: Math.round(nextSav),
+            itemized_breakdown_json: {
+              hospitalName: topPlan.hospitalName || "",
+              specialty: topPlan.specialty || "General Medicine",
+              baseCostInr: Number(topPlan.baseCostInr || 0),
+              diagnosticsCostInr: nextDiag,
+              medicinesCostInr: nextMeds,
+              followupCostInr: Number(topPlan.followupCostInr || 0),
+            },
+          }),
+        }).catch((err) => {
+          setSyncError(`Failed to sync OCR plan update: ${err.message}`);
+        });
+      } else if (existingMember) {
+        createPlanForMember(existingMember, {
+          id: makeId("plan"),
+          hospitalId: null,
+          hospitalName: "From scanned prescription/report",
+          treatmentName: `Care update (${fileName})`,
+          specialty: "General Medicine",
+          roomCategory: "opd",
+          status: "active",
+          registeredDate: todayDateString(),
+          baseCostInr: 0,
+          diagnosticsCostInr: addDiag,
+          medicinesCostInr: addMeds,
+          followupCostInr: 0,
+          savingsInr: savings,
+          source: "provider_supplied",
+        });
+      }
+    }
     return true;
   };
 
@@ -658,20 +936,26 @@ export default function App() {
         onAuthComplete={handleAuthComplete}
         onDemoSignIn={({ name, email }) => {
           clearDirectGoogleToken();
-          setStore((prev) => ({
-            ...prev,
-            auth: {
-              ...prev.auth,
-              signedIn: true,
-              mode: "demo",
-              provider: null,
-              avatarUrl: null,
-              emailVerified: false,
-              uid: null,
-              name,
-              email,
-            },
-          }));
+          setStore((prev) => {
+            const hasDemo = prev.members.some((m) => isDemoMember(m));
+            const nextMembers = hasDemo ? prev.members : createDemoMembers();
+            return {
+              ...prev,
+              members: nextMembers,
+              selectedMemberId: nextMembers[0]?.id || "mem_ramesh",
+              auth: {
+                ...prev.auth,
+                signedIn: true,
+                mode: "demo",
+                provider: null,
+                avatarUrl: null,
+                emailVerified: false,
+                uid: null,
+                name,
+                email,
+              },
+            };
+          });
         }}
         onSignOut={handleSignOut}
         onToggleConsent={(val) =>
@@ -726,10 +1010,12 @@ export default function App() {
           aiHealthStatus={aiHealthStatus}
           coords={coords}
           onCoordsChange={setCoords}
-          members={isRealAuth ? store.members : []}
-          selectedMember={isRealAuth ? selectedMember : null}
+          members={canAccessPlanning ? activeMembers : []}
+          selectedMember={canAccessPlanning ? selectedMember : null}
           onSelectMember={(id) =>
-            setStore((prev) => ({ ...prev, selectedMemberId: id }))
+            isRealAuth
+              ? setSelectedRemoteMemberId(id)
+              : setStore((prev) => ({ ...prev, selectedMemberId: id }))
           }
           auth={store.auth}
           isRealAuth={isRealAuth}
@@ -744,7 +1030,7 @@ export default function App() {
           {activeTab === "hospitals" && (
             <HospitalsDiscoveryPage
               coords={coords}
-              selectedMember={isRealAuth ? selectedMember : null}
+              selectedMember={canAccessPlanning ? selectedMember : null}
               allMapData={allMapData}
               highlightedHospitalId={highlightedHospitalId}
               onClearHighlight={() => setHighlightedHospitalId(null)}
@@ -757,46 +1043,180 @@ export default function App() {
           )}
           {activeTab === "plans" && (
             <FamilyPlansPage
-              members={store.members}
+              members={activeMembers}
               selectedMember={selectedMember}
               hospitalsById={hospitalsMap}
               isRealAuth={isRealAuth}
+              isDemoMode={isDemoSignedIn}
+              syncStatus={syncStatus}
+              syncError={syncError}
               onRequireSignIn={(reason) => requireRealAuth(reason)}
               privacyConsent={Boolean(store.auth?.privacyConsent)}
-              onGrantConsent={() =>
+              onGrantConsent={async () => {
                 setStore((prev) => ({
                   ...prev,
                   auth: { ...prev.auth, privacyConsent: true },
-                }))
-              }
-              onRevokeAndClearConsent={() =>
+                }));
+                if (isRealAuth) {
+                  try {
+                    await apiFetch("/api/family/me/preferences", {
+                      method: "PATCH",
+                      requireAuth: true,
+                      headers: { "Content-Type": "application/json" },
+                      body: JSON.stringify({ privacy_consent_accepted: true }),
+                    });
+                    setSyncError("");
+                  } catch (err) {
+                    setSyncError(`Failed to save consent: ${err.message}`);
+                  }
+                }
+              }}
+              onRevokeAndClearConsent={async () => {
                 setStore((prev) => ({
                   ...prev,
                   auth: { ...prev.auth, privacyConsent: false },
-                  members: prev.members.map((m) => ({
-                    ...m,
-                    medications: [],
-                    reports: [],
-                    plans: [],
-                    reminders: [],
-                  })),
-                }))
-              }
+                  members: isRealAuth
+                    ? prev.members
+                    : prev.members.map((m) => ({
+                        id: m.id,
+                        isDemo: m.isDemo,
+                        name: "Cleared Profile",
+                        relation: m.relation || "Self",
+                        age: "",
+                        bloodGroup: "",
+                        knownConditions: "",
+                        abhaNumberMasked: "",
+                        abhaAddress: "",
+                        abhaConsent: false,
+                        policies: [],
+                        medications: [],
+                        reports: [],
+                        plans: [],
+                        reminders: [],
+                      })),
+                }));
+                if (isRealAuth) {
+                  clearAccountExtras(store.auth?.uid);
+                  try {
+                    await apiFetch("/api/family/me/preferences", {
+                      method: "PATCH",
+                      requireAuth: true,
+                      headers: { "Content-Type": "application/json" },
+                      body: JSON.stringify({ privacy_consent_accepted: false }),
+                    });
+                    for (const m of remoteMembersRef.current) {
+                      await apiFetch(`/api/family/members/${encodeURIComponent(m.id)}`, {
+                        method: "PATCH",
+                        requireAuth: true,
+                        headers: { "Content-Type": "application/json" },
+                        body: JSON.stringify({
+                          age: null,
+                          blood_group: null,
+                          known_conditions: null,
+                          abha_number_masked: null,
+                          abha_address: null,
+                          abha_consent_enabled: false,
+                        }),
+                      }).catch(() => {});
+                    }
+                    setRemoteMembers((prev) =>
+                      prev.map((m) => ({
+                        ...m,
+                        age: "",
+                        bloodGroup: "",
+                        knownConditions: "",
+                        abhaNumberMasked: "",
+                        abhaAddress: "",
+                        abhaConsent: false,
+                        policies: [],
+                        medications: [],
+                        reports: [],
+                      }))
+                    );
+                    showToast("Consent revoked and sensitive health fields cleared.");
+                  } catch (err) {
+                    setSyncError(`Consent revocation sync error: ${err.message}`);
+                  }
+                }
+              }}
               onSelectMember={(id) =>
-                setStore((prev) => ({ ...prev, selectedMemberId: id }))
+                isRealAuth
+                  ? setSelectedRemoteMemberId(id)
+                  : setStore((prev) => ({ ...prev, selectedMemberId: id }))
               }
-              onAddMember={(newMem) =>
-                setStore((prev) => {
-                  const nonDemoMembers = prev.members.filter((m) => !isDemoMember(m));
-                  return {
-                    ...prev,
-                    selectedMemberId: newMem.id,
-                    members: [...nonDemoMembers, newMem],
-                  };
-                })
-              }
+              onAddMember={async (newMem) => {
+                if (!store.auth?.privacyConsent) {
+                  showToast("Grant storage consent before adding a family member.");
+                  return;
+                }
+                if (isRealAuth) {
+                  try {
+                    setSyncError("");
+                    const res = await apiFetch("/api/family/members", {
+                      method: "POST",
+                      requireAuth: true,
+                      headers: { "Content-Type": "application/json" },
+                      body: JSON.stringify({
+                        name: newMem.name,
+                        relation: newMem.relation,
+                        age: newMem.age ? Number(newMem.age) : null,
+                        blood_group: newMem.bloodGroup || null,
+                        known_conditions: newMem.knownConditions || null,
+                        abha_number_masked: newMem.abhaNumberMasked || null,
+                        abha_address: newMem.abhaAddress || null,
+                        abha_consent_enabled: Boolean(
+                          newMem.abhaNumberMasked || newMem.abhaAddress
+                        ),
+                      }),
+                    });
+                    const bm = res.data;
+                    const created = {
+                      ...newMem,
+                      id: bm.member_id,
+                      isDemo: false,
+                      abhaConsent: Boolean(bm.abha_consent_enabled),
+                      policies: [],
+                      medications: [],
+                      reports: [],
+                      plans: [],
+                      reminders: [],
+                    };
+                    setRemoteMembers((prev) => [...prev, created]);
+                    setSelectedRemoteMemberId(created.id);
+                    showToast(`Saved ${created.name} to PostgreSQL.`);
+                  } catch (err) {
+                    setSyncError(`Failed to create member: ${err.message}`);
+                    showToast(`Failed to create member: ${err.message}`);
+                  }
+                  return;
+                }
+                setStore((prev) => ({
+                  ...prev,
+                  selectedMemberId: newMem.id,
+                  members: [...prev.members, newMem],
+                }));
+              }}
               onUpdateMember={updateMember}
-              onRemoveMember={(id) =>
+              onRemoveMember={async (id) => {
+                if (isRealAuth) {
+                  try {
+                    setSyncError("");
+                    await apiFetch(`/api/family/members/${encodeURIComponent(id)}`, {
+                      method: "DELETE",
+                      requireAuth: true,
+                    });
+                    setRemoteMembers((prev) => {
+                      const next = prev.filter((m) => m.id !== id);
+                      setSelectedRemoteMemberId(next[0]?.id || "");
+                      return next;
+                    });
+                    showToast("Member deleted from PostgreSQL.");
+                  } catch (err) {
+                    setSyncError(`Could not delete member: ${err.message}`);
+                    showToast(`Could not delete member: ${err.message}`);
+                  }
+                  return;
+                }
                 setStore((prev) => {
                   const next = prev.members.filter((m) => m.id !== id);
                   return {
@@ -804,8 +1224,8 @@ export default function App() {
                     members: next,
                     selectedMemberId: next[0]?.id || "",
                   };
-                })
-              }
+                });
+              }}
               onAddPolicy={(memId, pol) =>
                 updateMember(memId, (m) => ({
                   ...m,
@@ -818,26 +1238,123 @@ export default function App() {
                   policies: (m.policies || []).filter((_, i) => i !== idx),
                 }))
               }
-              onRemovePlan={(memId, planId) =>
+              onRemovePlan={async (memId, planId) => {
+                if (isRealAuth) {
+                  try {
+                    await apiFetch(`/api/plans/${encodeURIComponent(planId)}`, {
+                      method: "DELETE",
+                      requireAuth: true,
+                    });
+                    setRemoteMembers((prev) =>
+                      prev.map((m) =>
+                        m.id === memId
+                          ? { ...m, plans: (m.plans || []).filter((p) => p.id !== planId) }
+                          : m
+                      )
+                    );
+                  } catch (err) {
+                    setSyncError(`Failed to remove plan: ${err.message}`);
+                  }
+                  return;
+                }
                 updateMember(memId, (m) => ({
                   ...m,
                   plans: (m.plans || []).filter((p) => p.id !== planId),
-                }))
-              }
-              onToggleReminder={(memId, remId) =>
+                }));
+              }}
+              onToggleReminder={async (memId, remId) => {
+                const mem = activeMembers.find((m) => m.id === memId);
+                const rem = mem?.reminders?.find((r) => r.id === remId);
+                const nextDone = !Boolean(rem?.completed);
+                if (isRealAuth) {
+                  try {
+                    await apiFetch(`/api/reminders/${encodeURIComponent(remId)}`, {
+                      method: "PATCH",
+                      requireAuth: true,
+                      headers: { "Content-Type": "application/json" },
+                      body: JSON.stringify({ is_completed: nextDone }),
+                    });
+                    setRemoteMembers((prev) =>
+                      prev.map((m) =>
+                        m.id === memId
+                          ? {
+                              ...m,
+                              reminders: (m.reminders || []).map((r) =>
+                                r.id === remId ? { ...r, completed: nextDone } : r
+                              ),
+                            }
+                          : m
+                      )
+                    );
+                  } catch (err) {
+                    setSyncError(`Failed to update reminder: ${err.message}`);
+                  }
+                  return;
+                }
                 updateMember(memId, (m) => ({
                   ...m,
                   reminders: (m.reminders || []).map((r) =>
-                    r.id === remId ? { ...r, completed: !r.completed } : r
+                    r.id === remId ? { ...r, completed: nextDone } : r
                   ),
-                }))
-              }
-              onAddReminder={(memId, rem) =>
+                }));
+              }}
+              onAddReminder={async (memId, rem) => {
+                if (isRealAuth) {
+                  try {
+                    const res = await apiFetch("/api/reminders", {
+                      method: "POST",
+                      requireAuth: true,
+                      headers: { "Content-Type": "application/json" },
+                      body: JSON.stringify({
+                        member_id: memId,
+                        title: rem.title,
+                        reminder_type: rem.type || "followup",
+                        due_datetime: `${rem.dueDate || todayDateString()}T09:00:00+05:30`,
+                      }),
+                    });
+                    const saved = { ...rem, id: res.data.reminder_id };
+                    setRemoteMembers((prev) =>
+                      prev.map((m) =>
+                        m.id === memId
+                          ? { ...m, reminders: [saved, ...(m.reminders || [])] }
+                          : m
+                      )
+                    );
+                  } catch (err) {
+                    setSyncError(`Failed to save reminder: ${err.message}`);
+                    showToast(`Failed to save reminder: ${err.message}`);
+                  }
+                  return;
+                }
                 updateMember(memId, (m) => ({
                   ...m,
                   reminders: [rem, ...(m.reminders || [])],
-                }))
-              }
+                }));
+              }}
+              onDeleteReminder={async (memId, remId) => {
+                if (isRealAuth) {
+                  try {
+                    await apiFetch(`/api/reminders/${encodeURIComponent(remId)}`, {
+                      method: "DELETE",
+                      requireAuth: true,
+                    });
+                    setRemoteMembers((prev) =>
+                      prev.map((m) =>
+                        m.id === memId
+                          ? { ...m, reminders: (m.reminders || []).filter((r) => r.id !== remId) }
+                          : m
+                      )
+                    );
+                  } catch (err) {
+                    setSyncError(`Failed to delete reminder: ${err.message}`);
+                  }
+                  return;
+                }
+                updateMember(memId, (m) => ({
+                  ...m,
+                  reminders: (m.reminders || []).filter((r) => r.id !== remId),
+                }));
+              }}
               onJumpToHospital={handleJumpToHospital}
               onNavigateTab={setActiveTab}
             />
@@ -845,7 +1362,7 @@ export default function App() {
           {activeTab === "costs" && (
             <CostCoveragePage
               coords={coords}
-              selectedMember={isRealAuth ? selectedMember : null}
+              selectedMember={canAccessPlanning ? selectedMember : null}
               onAddCostPlan={handleAddCostPlan}
               onNavigateTab={setActiveTab}
             />
@@ -853,8 +1370,10 @@ export default function App() {
           {activeTab === "ocr" && (
             <MedicinesOcrPage
               coords={coords}
-              selectedMember={isRealAuth ? selectedMember : null}
+              selectedMember={canAccessPlanning ? selectedMember : null}
               isRealAuth={isRealAuth}
+              isDemoMode={isDemoSignedIn}
+              privacyConsent={Boolean(store.auth?.privacyConsent)}
               onRequireSignIn={(reason) => requireRealAuth(reason)}
               onSyncOcrToMember={handleSyncOcrToMember}
               onNavigateTab={setActiveTab}
@@ -867,7 +1386,7 @@ export default function App() {
 
         <FloatingChatbot
           coords={coords}
-          selectedMember={isRealAuth ? selectedMember : null}
+          selectedMember={canAccessPlanning ? selectedMember : null}
           onJumpToHospital={handleJumpToHospital}
           onAddHospitalPlan={handleAddHospitalPlan}
           onNavigateTab={setActiveTab}
@@ -886,7 +1405,7 @@ export default function App() {
           loading={popoutState.loading}
           error={popoutState.error}
           coords={coords}
-          selectedMember={isRealAuth ? selectedMember : null}
+          selectedMember={canAccessPlanning ? selectedMember : null}
           allMapData={allMapData}
           onClose={() => setPopoutState((prev) => ({ ...prev, open: false }))}
           onNewSearch={runGlobalSearch}

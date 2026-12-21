@@ -111,7 +111,7 @@ export const menus = {
     { "title": "Coverage Check", "desc": "PM-JAY, CGHS, BHEL, LIC & ABHA guard", "href": "#app/costs", "image": null, "icon": "ph-cardholder" },
     { "title": "Labs & Imaging", "desc": "X-Ray, Ultrasound, MRI, CT & blood panels", "href": "#app/labs", "image": null, "icon": "ph-table" },
     { "title": "Jan Aushadhi", "desc": "Generic salt matching & Kendra finder", "href": "#app/ocr", "image": null, "icon": "ph-piggy-bank" },
-    { "title": "ML Cost Model", "desc": "ExtraTreesRegressor (R² 0.9566)", "href": "#app/costs", "image": null, "icon": "ph-magic-wand" },
+    { "title": "ML Cost Model", "desc": "ExtraTreesRegressor (R² 0.9289, CV 0.9292)", "href": "#app/costs", "image": null, "icon": "ph-magic-wand" },
     { "title": "AI Health Chat", "desc": "EN/HI/Hinglish 5-step care journey", "href": "#app", "image": null, "icon": "ph-subtitles" },
     { "title": "OCR Analyzer", "desc": "Local RapidOCR for Rx, labs & bills", "href": "#app/ocr", "image": null, "icon": "ph-invoice" },
     { "title": "Emergency Directory", "desc": "108/112, ambulances & blood banks", "href": "#app/emergency", "image": null, "icon": "ph-lifebuoy" }
@@ -127,13 +127,5 @@ export const menus = {
     { "title": "Audit Bills", "desc": "Line-item checks & report summaries", "href": "#app/ocr", "image": null, "icon": "ph-subtitles" },
     { "title": "Emergency Care", "desc": "Ambulances & blood bank snapshots", "href": "#app/emergency", "image": null, "icon": "ph-lifebuoy" }
   ],
-  "resources": [
-    { "title": "Swagger API Docs", "desc": "Interactive FastAPI OpenAPI explorer", "href": "/docs", "image": "https://assets.21st.dev/42nd/studio/bc1e5de212c6f4f4abbac9a0fbae98d06a369f32f59598d47ac33ed72ac5264e/assets/nav-blog-post.png", "icon": "" },
-    { "title": "AI Health Status", "desc": "ML metrics, RapidOCR & LLM readiness", "href": "/api/ai/health", "image": "https://assets.21st.dev/42nd/studio/bc1e5de212c6f4f4abbac9a0fbae98d06a369f32f59598d47ac33ed72ac5264e/assets/nav-webinar.png", "icon": "" },
-    { "title": "Service Health", "desc": "Live repository backend status", "href": "/health", "image": "https://assets.21st.dev/42nd/studio/bc1e5de212c6f4f4abbac9a0fbae98d06a369f32f59598d47ac33ed72ac5264e/assets/nav-podcast.png", "icon": "" },
-    { "title": "AI Navigator", "desc": "", "href": "#app", "image": null, "icon": "ph-magic-wand" },
-    { "title": "Cost & Coverage", "desc": "", "href": "#app", "image": null, "icon": "ph-bank" },
-    { "title": "Hospitals & Labs", "desc": "", "href": "#app", "image": null, "icon": "ph-building-office" },
-    { "title": "Emergency Directory", "desc": "", "href": "#app", "image": null, "icon": "ph-lifebuoy" }
-  ]
+  "resources": []
 };

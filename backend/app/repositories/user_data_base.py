@@ -98,6 +98,10 @@ class UserDataRepository(ABC):
     ) -> HealthcarePlan | None:
         """Update plan only if its member is owned by ``user_id``; else None."""
 
+    @abstractmethod
+    def delete_plan(self, user_id: str, plan_instance_id: str) -> bool:
+        """Delete plan only if its member is owned by ``user_id``."""
+
     # Reminders
     @abstractmethod
     def create_reminder(
@@ -126,3 +130,7 @@ class UserDataRepository(ABC):
         self, user_id: str, reminder_id: str, updates: dict[str, Any]
     ) -> Reminder | None:
         """Update reminder only if its member is owned by ``user_id``; else None."""
+
+    @abstractmethod
+    def delete_reminder(self, user_id: str, reminder_id: str) -> bool:
+        """Delete reminder only if its member is owned by ``user_id``."""

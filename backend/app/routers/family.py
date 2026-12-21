@@ -38,8 +38,9 @@ _AUTH_RESPONSES = {
 )
 def get_me(
     user: UserProfile = Depends(get_current_user),
+    repo: UserDataRepository = Depends(get_user_data_repository),
 ) -> JSONResponse:
-    return envelope_json_response(family_service.get_me(user))
+    return envelope_json_response(family_service.get_me(user, repo=repo))
 
 
 @router.patch(

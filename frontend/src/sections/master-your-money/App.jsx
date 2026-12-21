@@ -4,7 +4,7 @@ const DemoLink = () => <a className="demo-link" href="#app">Open ArogyaNav</a>;
 
 export default function App() {
   return <main>
-    <section className="master-money" aria-label="Master your money">
+    <section className="master-money" aria-label="Healthcare ecosystem overview">
       <div className="folders" aria-hidden="true">
         <div className="folder back-one"><img src="https://assets.21st.dev/42nd/studio/ebebe67565026362b0ad75150f4f9ba65d9242d0c5a2eb34feeaf3eea1faf25a/assets/folder1_blank.png" alt="" /></div>
         <div className="folder back-two"><img src="https://assets.21st.dev/42nd/studio/ebebe67565026362b0ad75150f4f9ba65d9242d0c5a2eb34feeaf3eea1faf25a/assets/folder2_blank.png" alt="" /></div>

@@ -27,18 +27,22 @@ def _resolve_mutation_provenance(
 ) -> tuple[DataSource, DataStatus, list[str]]:
     """Keep demo-mode mutations unmistakably labeled synthetic and non-persistent."""
     notes: list[str] = []
-    if settings.repository_backend == "demo":
-        source: DataSource = "synthetic_demo"
-        data_status: DataStatus = "synthetic"
+    if settings.repository_backend in {"demo", "data"}:
+        is_demo = settings.repository_backend == "demo"
+        source: DataSource = "synthetic_demo" if is_demo else (requested_source or "curated_public")
+        data_status: DataStatus = "synthetic" if is_demo else "unverified"
         notes.append(
-            "Mutation applied to LOCAL DEMO in-memory repository only; changes are "
-            "NOT persistent across restarts or workers."
+            f"Mutation applied to in-memory '{settings.repository_backend}' catalog repository only; "
+            "changes are NOT persistent (not saved to CSV/database) across restarts or workers, and do not affect /api/ai/*."
         )
         if requested_source == "provider_supplied" or requested_status == "verified":
             notes.append(
-                "Requested provider_supplied/verified metadata was downgraded to "
-                "synthetic_demo/synthetic because no verified provider backend is configured."
+                "Requested provider_supplied/verified metadata was downgraded because "
+                "no persistent verified catalog backend is connected."
             )
+            if is_demo:
+                source = "synthetic_demo"
+            data_status = "synthetic" if is_demo else "unverified"
         return source, data_status, notes
 
     source = requested_source or "curated_public"

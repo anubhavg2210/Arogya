@@ -270,6 +270,26 @@ def check_coverage(
                 exclusions_or_conditions=conditions,
             )
 
+    if tx_type_norm and tx_type_norm not in _OPD_TYPES and tx_type_norm not in _IPD_TYPES:
+        if rule.covers_hospitalization is False and rule.covers_opd is False:
+            return _make_response(
+                rule=rule,
+                coverage_status="likely_not_covered",
+                reason=(
+                    f"'{rule.plan_name}' does not cover OPD or hospitalization under this rule."
+                ),
+                exclusions_or_conditions=[f"Treatment type '{request.treatment_type}' not covered", *conditions],
+            )
+        return _make_response(
+            rule=rule,
+            coverage_status="cannot_determine",
+            reason=(
+                f"Coverage rules for treatment_type '{request.treatment_type}' cannot be "
+                f"confirmed automatically under '{rule.plan_name}'. Verify day-care/diagnostic terms with insurer."
+            ),
+            exclusions_or_conditions=[f"Unclassified treatment_type: {request.treatment_type}", *conditions],
+        )
+
     # 3. Exclusion list check.
     matched_exclusion = _find_exclusion_match(
         rule, category_norm, name_norm, tx_type_norm

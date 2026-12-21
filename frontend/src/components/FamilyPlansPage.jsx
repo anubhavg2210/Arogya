@@ -60,8 +60,11 @@ export default function FamilyPlansPage({
   selectedMember,
   hospitalsById,
   isRealAuth = false,
+  isDemoMode = false,
+  syncStatus = "",
+  syncError = "",
   onRequireSignIn,
-  privacyConsent = true,
+  privacyConsent = false,
   onGrantConsent,
   onRevokeAndClearConsent,
   onSelectMember,
@@ -73,9 +76,11 @@ export default function FamilyPlansPage({
   onRemovePlan,
   onToggleReminder,
   onAddReminder,
+  onDeleteReminder,
   onJumpToHospital,
   onNavigateTab,
 }) {
+  const canAccess = isRealAuth || isDemoMode;
   const [showAddMember, setShowAddMember] = useState(false);
   const [mName, setMName] = useState("");
   const [mRelation, setMRelation] = useState("Spouse");
@@ -91,7 +96,49 @@ export default function FamilyPlansPage({
 
   const [remTitle, setRemTitle] = useState("");
   const [remDate, setRemDate] = useState(todayDateString());
-  const [remType, setRemType] = useState("followup");
+  const [remType, setRemType] = useState("appointment");
+  const [notifMsg, setNotifMsg] = useState("");
+
+  const handleExportJson = () => {
+    const payload = {
+      exported_at: new Date().toISOString(),
+      mode: isRealAuth ? "postgresql_account" : "local_demo_sandbox",
+      members,
+    };
+    const blob = new Blob([JSON.stringify(payload, null, 2)], { type: "application/json" });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement("a");
+    a.href = url;
+    a.download = `arogyanav-family-data-${todayDateString()}.json`;
+    a.click();
+    URL.revokeObjectURL(url);
+  };
+
+  const handleCheckNotifications = async () => {
+    if (typeof window === "undefined" || !("Notification" in window)) {
+      setNotifMsg("Browser notifications are not supported on this device.");
+      return;
+    }
+    const perm = Notification.permission === "granted"
+      ? "granted"
+      : await Notification.requestPermission();
+    if (perm !== "granted") {
+      setNotifMsg("Notification permission denied.");
+      return;
+    }
+    const today = todayDateString();
+    const due = (selectedMember?.reminders || []).filter(
+      (r) => !r.completed && r.dueDate && r.dueDate <= today
+    );
+    if (due.length === 0) {
+      setNotifMsg("No overdue or due-today reminders for this member.");
+      return;
+    }
+    new Notification("ArogyaNav Reminder Alert", {
+      body: `${due.length} reminder(s) due: ${due.map((d) => d.title).slice(0, 2).join(", ")}`,
+    });
+    setNotifMsg(`Sent alert for ${due.length} due reminder(s).`);
+  };
 
   const totals = computeMemberTotals(selectedMember);
   const costSum = Math.max(totals.total, 1);
@@ -109,9 +156,9 @@ export default function FamilyPlansPage({
       age: Number(mAge) || 0,
       bloodGroup: mBlood,
       knownConditions: mConditions.trim(),
-      abhaNumberMasked: mAbha.trim() || "91-XXXX-XXXX-0000",
+      abhaNumberMasked: mAbha.trim() || "",
       abhaAddress: handle,
-      abhaConsent: true,
+      abhaConsent: Boolean(mAbha.trim() || handle),
       policies: [],
       medications: [],
       reports: [],
@@ -148,7 +195,7 @@ export default function FamilyPlansPage({
     setRemTitle("");
   };
 
-  if (!isRealAuth) {
+  if (!canAccess) {
     return (
       <section className="signin-gate-card">
         <div className="signin-gate-kicker">Sign In Required · Family &amp; Expense Planning</div>
@@ -196,7 +243,42 @@ export default function FamilyPlansPage({
     return (
       <section className="card">
         <h2>Family &amp; Care Plans</h2>
-        <p className="muted">No family members found yet. Add one below to get started.</p>
+        <p className="muted">
+          {syncStatus === "loading"
+            ? "Loading your family profiles from PostgreSQL..."
+            : "No family members found yet. Add one below to get started."}
+        </p>
+        {syncError && <div className="alert alert-err" style={{ marginTop: 10 }}>{syncError}</div>}
+        <form onSubmit={handleCreateMember} className="subpanel" style={{ marginTop: 12 }}>
+          <h3 style={{ fontSize: "0.95rem", marginBottom: 10 }}>Create First Family Member</h3>
+          <div className="form-grid-2">
+            <label className="field" htmlFor="first-mem-name">
+              Full Name
+              <input
+                id="first-mem-name"
+                type="text"
+                required
+                value={mName}
+                onChange={(e) => setMName(e.target.value)}
+                placeholder="e.g. Meera Verma"
+              />
+            </label>
+            <label className="field" htmlFor="first-mem-rel">
+              Relation
+              <select id="first-mem-rel" value={mRelation} onChange={(e) => setMRelation(e.target.value)}>
+                <option value="Self">Self</option>
+                <option value="Spouse">Spouse</option>
+                <option value="Father">Father</option>
+                <option value="Mother">Mother</option>
+                <option value="Child">Child</option>
+                <option value="Other">Other</option>
+              </select>
+            </label>
+          </div>
+          <div className="actions">
+            <button type="submit" className="btn btn-primary btn-sm">+ Create Member</button>
+          </div>
+        </form>
       </section>
     );
   }
@@ -209,24 +291,40 @@ export default function FamilyPlansPage({
           <div>
             <h2 style={{ fontSize: "1rem" }}>Health Data Privacy &amp; Consent</h2>
             <p className="muted" style={{ fontSize: "0.82rem" }}>
-              Family profiles, care plans, medications, and scanned reports are stored locally in your browser (or your authenticated session). Signing in alone does not grant storage consent.
+              {isRealAuth
+                ? "Family members, care plans, and reminders sync with PostgreSQL (owner-scoped by user_id). Policies, medications, and report logs remain stored locally per account. Signing in alone does not grant storage consent."
+                : "Demo Mode stores all sandbox profiles, care plans, medications, and reports strictly in your browser localStorage. Signing in alone does not grant storage consent."}
             </p>
           </div>
           <div className="header-controls">
-            <span className={`badge ${privacyConsent ? "badge-ok" : "badge-warn"}`}>
-              {privacyConsent ? "Consent Granted" : "Consent Revoked"}
+            <span className={`badge ${isRealAuth ? "badge-info" : "badge-warn"}`}>
+              {isRealAuth ? "PostgreSQL Account Sync" : "Local Demo Sandbox"}
             </span>
+            <span className={`badge ${privacyConsent ? "badge-ok" : "badge-warn"}`}>
+              {privacyConsent ? "Consent Granted" : "Consent Required"}
+            </span>
+            <button
+              type="button"
+              className="btn btn-secondary btn-sm"
+              onClick={handleExportJson}
+            >
+              Export JSON
+            </button>
             {privacyConsent ? (
               <button
                 type="button"
                 className="btn btn-secondary btn-sm"
                 onClick={() => {
-                  if (window.confirm("Revoke consent and clear stored medications, reports, plans, and reminders?")) {
+                  if (
+                    window.confirm(
+                      "Revoke consent and clear ALL stored personal details (name, age, conditions, masked ABHA, policies, medications, reports, plans, and reminders)?"
+                    )
+                  ) {
                     onRevokeAndClearConsent?.();
                   }
                 }}
               >
-                Revoke &amp; Clear Records
+                Revoke &amp; Wipe Data
               </button>
             ) : (
               <button
@@ -239,6 +337,7 @@ export default function FamilyPlansPage({
             )}
           </div>
         </div>
+        {syncError && <div className="alert alert-err" style={{ marginTop: 8 }}>{syncError}</div>}
       </section>
 
       {/* FAMILY MEMBER STRIP */}
@@ -716,9 +815,9 @@ export default function FamilyPlansPage({
                     <strong>{rep.title}</strong>
                     <div className="inline-meta" style={{ marginTop: 0 }}>
                       <span className="badge">{humanizeLabel(rep.type)}</span>
-                      {rep.syncedToAbha && (
-                        <span className="badge badge-ok">ABHA Locker</span>
-                      )}
+                      <span className="badge badge-info">
+                        {rep.syncedToAbha ? "ABHA Linked" : "Sandbox Locker (Local)"}
+                      </span>
                     </div>
                   </div>
                   <div className="muted">{rep.date} · {rep.source}</div>
@@ -735,27 +834,52 @@ export default function FamilyPlansPage({
               <h2>Appointments &amp; Follow-up Reminders</h2>
               <p className="muted">Track check-ins, lab tests, and medication reminders.</p>
             </div>
+            <button
+              type="button"
+              className="btn btn-secondary btn-sm"
+              onClick={handleCheckNotifications}
+            >
+              Enable Due Alerts
+            </button>
           </div>
+          {notifMsg && <div className="alert alert-info" style={{ marginBottom: 8 }}>{notifMsg}</div>}
 
           <div className="policy-list">
             {(selectedMember.reminders || []).length === 0 ? (
               <p className="muted">No reminders yet.</p>
             ) : (
-              selectedMember.reminders.map((rem) => (
-                <label className={`reminder-row ${rem.completed ? "done" : ""}`} key={rem.id}>
-                  <input
-                    type="checkbox"
-                    checked={Boolean(rem.completed)}
-                    onChange={() => onToggleReminder(selectedMember.id, rem.id)}
-                  />
-                  <div style={{ flex: 1 }}>
-                    <strong>{rem.title}</strong>
-                    <div className="muted">
-                      Due: {rem.dueDate} · {humanizeLabel(rem.type)}
+              selectedMember.reminders.map((rem) => {
+                const today = todayDateString();
+                const isOverdue = !rem.completed && rem.dueDate && rem.dueDate < today;
+                const isDueToday = !rem.completed && rem.dueDate === today;
+                return (
+                  <div className={`reminder-row ${rem.completed ? "done" : ""}`} key={rem.id}>
+                    <input
+                      type="checkbox"
+                      aria-label={`Mark ${rem.title} complete`}
+                      checked={Boolean(rem.completed)}
+                      onChange={() => onToggleReminder(selectedMember.id, rem.id)}
+                    />
+                    <div style={{ flex: 1 }}>
+                      <strong>{rem.title}</strong>
+                      <div className="muted">
+                        Due: {rem.dueDate} · {humanizeLabel(rem.type)}{" "}
+                        {isOverdue && <span className="badge badge-err">Overdue</span>}
+                        {isDueToday && <span className="badge badge-warn">Due Today</span>}
+                      </div>
                     </div>
+                    {onDeleteReminder && (
+                      <button
+                        type="button"
+                        className="inline-link-btn danger"
+                        onClick={() => onDeleteReminder(selectedMember.id, rem.id)}
+                      >
+                        Delete
+                      </button>
+                    )}
                   </div>
-                </label>
-              ))
+                );
+              })
             )}
           </div>
 

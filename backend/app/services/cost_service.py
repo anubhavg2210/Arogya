@@ -164,9 +164,6 @@ def estimate_cost(
         if t_score == 0:
             continue
 
-        # Validate matched source rows strictly (never silently repair bad rows).
-        _validate_cost_record(record)
-
         # Do not substitute an incompatible treatment_type (e.g., IPD for OPD request),
         # while allowing documented aliases (opd <-> consultation, surgery <-> ipd).
         if req_type_norm and record.treatment_type is not None:
@@ -174,6 +171,9 @@ def estimate_cost(
                 req_type_norm, _normalize(record.treatment_type)
             ):
                 continue
+
+        # Validate matched source rows strictly (never silently repair bad rows).
+        _validate_cost_record(record)
 
         rank, matched_fields, unmatched_fields, exact_hospital = _score_candidate(
             record, request, t_score

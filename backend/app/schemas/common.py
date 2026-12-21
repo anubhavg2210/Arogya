@@ -143,3 +143,4 @@ class HealthData(BaseModel):
     version: str
     module: str = "module_1_facility_discovery"
     repository_backend: str
+    db_connected: bool | None = None
