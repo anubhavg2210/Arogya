@@ -107,8 +107,14 @@ def _round10(val: float) -> float:
 
 
 def is_model_available() -> bool:
-    """Return True if the trained ML cost model artifact exists on disk."""
-    return MODEL_PATH.is_file()
+    """Return True if the trained ML cost model exists and deserializes cleanly."""
+    if not MODEL_PATH.is_file():
+        return False
+    try:
+        _load_bundle()
+        return True
+    except Exception:
+        return False
 
 
 @lru_cache(maxsize=1)

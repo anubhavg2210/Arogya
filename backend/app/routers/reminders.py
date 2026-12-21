@@ -23,8 +23,8 @@ from app.services.auth import get_current_user
 router = APIRouter(prefix="/api/reminders", tags=["Reminders"])
 
 _AUTH_RESPONSES = {
-    401: {"model": ErrorResponse, "description": "Missing, invalid, or expired Google ID token."},
-    503: {"model": ErrorResponse, "description": "Google auth not configured or persistent repository required."},
+    401: {"model": ErrorResponse, "description": "Missing, invalid, or expired Firebase/Google ID token."},
+    503: {"model": ErrorResponse, "description": "Firebase/Google auth not configured or persistent repository required."},
 }
 
 

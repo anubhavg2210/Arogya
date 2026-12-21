@@ -13,6 +13,7 @@ import FacilityMap from "./FacilityMap";
 export default function HospitalsDiscoveryPage({
   coords,
   selectedMember,
+  allMapData = {},
   highlightedHospitalId,
   onClearHighlight,
   onAddHospitalPlan,
@@ -91,7 +92,8 @@ export default function HospitalsDiscoveryPage({
   }, [highlightedHospitalId, hospitals]);
 
   const handleSelectPlan = (h) => {
-    onAddHospitalPlan(h);
+    const added = onAddHospitalPlan(h);
+    if (added === false) return;
     setAddedFeedbackId(h.hospital_id);
     setTimeout(() => setAddedFeedbackId(null), 2200);
   };
@@ -109,10 +111,13 @@ export default function HospitalsDiscoveryPage({
         </div>
       )}
 
-      {/* INTERACTIVE FACILITY MAP */}
+      {/* INTERACTIVE MULTI-LAYER HEALTHCARE MAP */}
       <FacilityMap
         hospitals={hospitals}
         labs={labs}
+        stores={allMapData.stores || []}
+        bloodBanks={allMapData.bloodBanks || []}
+        ambulances={allMapData.ambulances || []}
         coords={coords}
         highlightedHospitalId={highlightedHospitalId}
       />
@@ -124,7 +129,7 @@ export default function HospitalsDiscoveryPage({
             <h2>Registered Hospitals in Bhopal ({hospitals.length})</h2>
             <p className="muted">
               Browse facilities, doctors, cashless schemes, directions, and add directly to{" "}
-              <strong>{selectedMember?.name || "your"}</strong>&apos;s care plan.
+              <strong>{selectedMember?.name ? `${selectedMember.name}'s` : "your"}</strong> care plan.
             </p>
           </div>
           <span className="badge badge-info">GET /api/hospitals</span>

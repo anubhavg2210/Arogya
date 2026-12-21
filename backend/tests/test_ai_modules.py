@@ -93,6 +93,83 @@ def test_symptom_router_en_hi_hinglish_and_red_flag(client) -> None:
     assert r4["is_emergency_red_flag"] is True
     assert r4["action_hint"] == "open_emergency_tab"
 
+    # 5. Lower abdomen phrasing matches stomach_pain (Gastroenterology), not ear_pain/fallback
+    r5 = client.post("/api/ai/symptoms/route", json={"message": "pain in my lower abdomen"}).json()["data"]
+    assert r5["routing_status"] == "matched"
+    assert r5["matched_id"] == "stomach_pain"
+    assert r5["recommended_specialty"] == "Gastroenterology"
+    assert "lower right" in (r5["red_flag_warning"] or "").lower()
+
+    # 6. Unrelated phrases sharing stopwords ("pain in my arm") must not falsely match ear_pain
+    r6 = client.post("/api/ai/symptoms/route", json={"message": "pain in my arm"}).json()["data"]
+    assert r6["matched_id"] != "ear_pain"
+
+
+def test_chat_llm_fallback_for_unmatched_symptom() -> None:
+    import sys
+
+    if str(REPO_ROOT) not in sys.path:
+        sys.path.insert(0, str(REPO_ROOT))
+    from ai.chatbot import handle_chat
+
+    class _StubLLM:
+        def __init__(self, payload):
+            self.payload = payload
+
+        def complete_json(self, system_prompt, user_prompt, temperature=0.2):
+            return dict(self.payload)
+
+    # Non-emergency unmatched health query gets LLM guidance + grounded hospitals + journey
+    out = handle_chat(
+        "I have period cramps since morning",
+        llm_client=_StubLLM(
+            {
+                "reply_text": "Rest with a warm water bag and stay hydrated. How long has this lasted and do you have fever or heavy bleeding?",
+                "recommended_specialty": "Gynecology",
+                "is_health_query": True,
+                "is_potential_emergency": False,
+                "_provider": "groq",
+            }
+        ),
+    )
+    assert out["llm_engine"] == "groq"
+    assert out["is_emergency"] is False
+    assert out["symptom_routing"]["recommended_specialty"] == "Gynecology"
+    assert len(out["suggested_hospitals"]) >= 1
+    assert len(out["journey_steps"]) == 5
+
+    # LLM detecting potential emergency escalates to full 108 emergency response
+    er_out = handle_chat(
+        "Sudden loss of vision in my left eye",
+        llm_client=_StubLLM(
+            {
+                "reply_text": "Sudden vision loss needs immediate emergency evaluation. Call 108 right away.",
+                "recommended_specialty": "Emergency Medicine",
+                "is_health_query": True,
+                "is_potential_emergency": True,
+                "_provider": "groq",
+            }
+        ),
+    )
+    assert er_out["is_emergency"] is True
+    assert er_out["llm_engine"] == "groq_emergency_guard"
+    assert len(er_out["suggested_hospitals"]) >= 1
+    assert len(er_out["ambulances"]) >= 1
+
+    # Matched non-emergency query can also escalate upward if LLM flags acute emergency
+    er_matched = handle_chat(
+        "Sudden tearing pain in my lower belly while pregnant",
+        llm_client=_StubLLM(
+            {
+                "reply_text": "Severe sudden abdominal pain in pregnancy requires immediate ER care. Call 108 right away.",
+                "is_potential_emergency": True,
+                "_provider": "groq",
+            }
+        ),
+    )
+    assert er_matched["is_emergency"] is True
+    assert er_matched["llm_engine"] == "groq_emergency_guard"
+
 
 def test_chat_abha_clarification_and_journey(client) -> None:
     resp = client.post(

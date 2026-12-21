@@ -1,14 +1,19 @@
-"""Google ID token verification and injectable FastAPI auth dependencies.
+"""Firebase & Google ID token verification and injectable FastAPI auth dependencies.
 
 Security rules:
 - Never log raw tokens, authorization headers, or health data.
 - Never trust user_id/email sent in request JSON as proof of identity.
-- Return HTTP 503 if GOOGLE_CLIENT_ID is not configured or google-auth is missing.
+- Return HTTP 503 if neither FIREBASE_PROJECT_ID nor GOOGLE_CLIENT_ID is configured
+  or if google-auth is missing.
 - Return HTTP 401 for missing, malformed, expired, or invalid tokens.
+- For ADMIN_EMAILS matching, require email_verified=True on real verified tokens so
+  unverified email/password signups cannot claim an allowlisted admin email.
 """
 
 from __future__ import annotations
 
+import base64
+import json
 from abc import ABC, abstractmethod
 from dataclasses import dataclass
 
@@ -23,28 +28,67 @@ from app.schemas.family_plans import UserProfile
 _VALID_GOOGLE_ISSUERS = frozenset(
     {"accounts.google.com", "https://accounts.google.com"}
 )
+_FIREBASE_ISSUER_PREFIX = "https://securetoken.google.com/"
 
 
 @dataclass(frozen=True)
 class VerifiedGoogleIdentity:
-    """Claims extracted from a verified Google ID token."""
+    """Claims extracted from a verified Firebase or Google ID token.
+
+    For Firebase tokens, ``google_sub`` is namespaced as ``firebase:<uid>`` so
+    user identities never collide with direct Google OAuth ``sub`` values.
+    """
 
     google_sub: str
     email: str | None = None
     name: str | None = None
     avatar_url: str | None = None
+    auth_provider: str = "google"
+    firebase_uid: str | None = None
+    email_verified: bool = True
+    sign_in_provider: str | None = None
 
 
 class TokenVerifier(ABC):
-    """Injectable token verifier interface so tests never disable auth in runtime."""
+    """Injectable Google OAuth ID token verifier interface."""
 
     @abstractmethod
     def verify_id_token(self, token: str, *, client_id: str) -> VerifiedGoogleIdentity:
-        """Verify token signature, issuer, audience, and expiry."""
+        """Verify Google OAuth token signature, issuer, audience, and expiry."""
+
+
+class FirebaseTokenVerifier(ABC):
+    """Injectable Firebase Auth ID token (JWT) verifier interface."""
+
+    @abstractmethod
+    def verify_firebase_token(
+        self, token: str, *, project_id: str
+    ) -> VerifiedGoogleIdentity:
+        """Verify Firebase ID token signature, issuer, audience, and expiry."""
+
+
+def _peek_jwt_issuer(token: str) -> str | None:
+    """Read the unverified ``iss`` claim strictly as a verifier routing hint.
+
+    Never trust any claim returned here; cryptographic verification always runs
+    afterward inside the selected verifier.
+    """
+    parts = token.split(".")
+    if len(parts) != 3 or not parts[1]:
+        return None
+    try:
+        padded = parts[1] + "=" * (-len(parts[1]) % 4)
+        payload = json.loads(base64.urlsafe_b64decode(padded.encode("ascii")))
+    except (ValueError, UnicodeDecodeError):
+        return None
+    if not isinstance(payload, dict):
+        return None
+    iss = payload.get("iss")
+    return iss if isinstance(iss, str) else None
 
 
 class GoogleIDTokenVerifier(TokenVerifier):
-    """Verifies Google ID tokens using the maintained ``google-auth`` library."""
+    """Verifies Google OAuth ID tokens using ``google-auth``."""
 
     def verify_id_token(self, token: str, *, client_id: str) -> VerifiedGoogleIdentity:
         try:
@@ -54,7 +98,7 @@ class GoogleIDTokenVerifier(TokenVerifier):
         except ImportError as exc:
             raise ServiceUnavailableError(
                 code="auth_unavailable",
-                message="Google authentication library (google-auth) is not installed.",
+                message="Authentication library (google-auth) is not installed.",
                 details={},
             ) from exc
 
@@ -119,18 +163,145 @@ class GoogleIDTokenVerifier(TokenVerifier):
         picture = (
             claims.get("picture") if isinstance(claims.get("picture"), str) else None
         )
+        email_verified = bool(claims.get("email_verified", False))
 
         return VerifiedGoogleIdentity(
             google_sub=sub.strip(),
             email=email,
             name=name,
             avatar_url=picture,
+            auth_provider="google",
+            email_verified=email_verified,
+            sign_in_provider="google.com",
+        )
+
+
+class FirebaseIDTokenVerifier(FirebaseTokenVerifier):
+    """Verifies Firebase Auth ID tokens (JWTs) using ``google-auth``."""
+
+    def verify_firebase_token(
+        self, token: str, *, project_id: str
+    ) -> VerifiedGoogleIdentity:
+        try:
+            from google.auth.exceptions import GoogleAuthError  # type: ignore[import-untyped]
+            from google.auth.transport import requests as google_requests  # type: ignore[import-untyped]
+            from google.oauth2 import id_token  # type: ignore[import-untyped]
+        except ImportError as exc:
+            raise ServiceUnavailableError(
+                code="auth_unavailable",
+                message="Authentication library (google-auth) is not installed.",
+                details={},
+            ) from exc
+
+        try:
+            claims = id_token.verify_firebase_token(
+                token,
+                google_requests.Request(),
+                audience=project_id,
+            )
+        except ValueError as exc:
+            msg = str(exc).lower()
+            if "expired" in msg:
+                raise UnauthorizedError(
+                    code="token_expired",
+                    message="Firebase ID token has expired.",
+                    details={},
+                ) from exc
+            if "audience" in msg:
+                raise UnauthorizedError(
+                    code="invalid_token_audience",
+                    message="Firebase ID token audience does not match FIREBASE_PROJECT_ID.",
+                    details={},
+                ) from exc
+            if "issuer" in msg:
+                raise UnauthorizedError(
+                    code="invalid_token_issuer",
+                    message="Firebase ID token issuer is invalid.",
+                    details={},
+                ) from exc
+            raise UnauthorizedError(
+                code="invalid_token",
+                message="Firebase ID token verification failed.",
+                details={},
+            ) from exc
+        except GoogleAuthError as exc:
+            msg = str(exc).lower()
+            if "issuer" in msg:
+                raise UnauthorizedError(
+                    code="invalid_token_issuer",
+                    message="Firebase ID token issuer is invalid.",
+                    details={},
+                ) from exc
+            if "audience" in msg:
+                raise UnauthorizedError(
+                    code="invalid_token_audience",
+                    message="Firebase ID token audience does not match FIREBASE_PROJECT_ID.",
+                    details={},
+                ) from exc
+            raise UnauthorizedError(
+                code="invalid_token",
+                message="Firebase ID token verification failed.",
+                details={},
+            ) from exc
+
+        expected_issuer = f"{_FIREBASE_ISSUER_PREFIX}{project_id}"
+        if claims.get("iss") != expected_issuer:
+            raise UnauthorizedError(
+                code="invalid_token_issuer",
+                message="Firebase ID token issuer is invalid.",
+                details={},
+            )
+
+        if claims.get("aud") != project_id:
+            raise UnauthorizedError(
+                code="invalid_token_audience",
+                message="Firebase ID token audience does not match FIREBASE_PROJECT_ID.",
+                details={},
+            )
+
+        sub = claims.get("sub")
+        if not isinstance(sub, str) or not sub.strip():
+            raise UnauthorizedError(
+                code="invalid_token",
+                message="Firebase ID token is missing required 'sub' claim.",
+                details={},
+            )
+
+        uid = sub.strip()
+        email = claims.get("email") if isinstance(claims.get("email"), str) else None
+        name = claims.get("name") if isinstance(claims.get("name"), str) else None
+        picture = (
+            claims.get("picture") if isinstance(claims.get("picture"), str) else None
+        )
+        email_verified = bool(claims.get("email_verified", False))
+        fb_claim = claims.get("firebase")
+        sign_in_provider = (
+            fb_claim.get("sign_in_provider")
+            if isinstance(fb_claim, dict)
+            and isinstance(fb_claim.get("sign_in_provider"), str)
+            else None
+        )
+
+        return VerifiedGoogleIdentity(
+            google_sub=f"firebase:{uid}",
+            email=email,
+            name=name,
+            avatar_url=picture,
+            auth_provider="firebase",
+            firebase_uid=uid,
+            email_verified=email_verified,
+            sign_in_provider=sign_in_provider,
         )
 
 
 def get_token_verifier() -> TokenVerifier:
-    """FastAPI dependency returning the active TokenVerifier."""
+    """FastAPI dependency returning the active Google OAuth TokenVerifier."""
     return GoogleIDTokenVerifier()
+
+
+def get_firebase_token_verifier() -> FirebaseTokenVerifier:
+    """FastAPI dependency returning the active FirebaseTokenVerifier."""
+    return FirebaseIDTokenVerifier()
 
 
 def _extract_bearer_token(authorization: str | None) -> str:
@@ -154,19 +325,52 @@ def get_current_identity(
     authorization: str | None = Header(default=None, alias="Authorization"),
     settings: Settings = Depends(get_settings),
     verifier: TokenVerifier = Depends(get_token_verifier),
+    firebase_verifier: FirebaseTokenVerifier = Depends(get_firebase_token_verifier),
 ) -> VerifiedGoogleIdentity:
-    """Verify the Bearer Google ID token and return its verified identity claims."""
-    if not settings.google_client_id:
+    """Verify a Bearer Firebase ID token (JWT) or Google OAuth ID token."""
+    if not settings.google_client_id and not settings.firebase_project_id:
         raise ServiceUnavailableError(
             code="auth_not_configured",
             message=(
-                "Google authentication is not configured on this server. "
-                "Set GOOGLE_CLIENT_ID in the server environment."
+                "Authentication is not configured on this server. "
+                "Set FIREBASE_PROJECT_ID and/or GOOGLE_CLIENT_ID in the server environment."
             ),
             details={},
         )
 
     token = _extract_bearer_token(authorization)
+    issuer_hint = _peek_jwt_issuer(token)
+
+    if isinstance(issuer_hint, str) and issuer_hint.startswith(_FIREBASE_ISSUER_PREFIX):
+        if not settings.firebase_project_id:
+            raise UnauthorizedError(
+                code="invalid_token_issuer",
+                message=(
+                    "Firebase ID tokens are not enabled on this server. "
+                    "Set FIREBASE_PROJECT_ID to accept Firebase JWTs."
+                ),
+                details={},
+            )
+        return firebase_verifier.verify_firebase_token(
+            token, project_id=settings.firebase_project_id
+        )
+
+    if not settings.google_client_id:
+        if issuer_hint is None:
+            raise UnauthorizedError(
+                code="invalid_token",
+                message="Invalid bearer token. Provide a valid Firebase ID token.",
+                details={},
+            )
+        raise UnauthorizedError(
+            code="invalid_token_issuer",
+            message=(
+                "Google OAuth ID tokens are not enabled on this server. "
+                "Set GOOGLE_CLIENT_ID or sign in with Firebase Auth."
+            ),
+            details={},
+        )
+
     return verifier.verify_id_token(token, client_id=settings.google_client_id)
 
 
@@ -187,25 +391,36 @@ def require_admin_identity(
     identity: VerifiedGoogleIdentity = Depends(get_current_identity),
     settings: Settings = Depends(get_settings),
 ) -> VerifiedGoogleIdentity:
-    """Enforce server-side admin allowlist against verified Google token claims only.
+    """Enforce server-side admin allowlist against verified token claims only.
 
     Never trusts ``is_admin``, ``role``, ``email``, or ``user_id`` from request bodies.
+    Requires ``email_verified=True`` before honoring ``ADMIN_EMAILS``.
     """
-    if not settings.admin_google_subs and not settings.admin_emails:
+    if (
+        not settings.admin_google_subs
+        and not settings.admin_firebase_uids
+        and not settings.admin_emails
+    ):
         raise ServiceUnavailableError(
             code="admin_auth_not_configured",
             message=(
                 "Admin authorization is not configured on this server. "
-                "Set ADMIN_GOOGLE_SUBS or ADMIN_EMAILS in the server environment."
+                "Set ADMIN_FIREBASE_UIDS, ADMIN_GOOGLE_SUBS, or ADMIN_EMAILS "
+                "in the server environment."
             ),
             details={},
         )
 
     sub_allowed = identity.google_sub in settings.admin_google_subs
-    email_allowed = bool(
-        identity.email and identity.email.strip().lower() in settings.admin_emails
+    firebase_uid_allowed = bool(
+        identity.firebase_uid and identity.firebase_uid in settings.admin_firebase_uids
     )
-    if not (sub_allowed or email_allowed):
+    email_allowed = bool(
+        identity.email
+        and identity.email_verified
+        and identity.email.strip().lower() in settings.admin_emails
+    )
+    if not (sub_allowed or firebase_uid_allowed or email_allowed):
         raise ForbiddenError(
             code="admin_forbidden",
             message="Authenticated user is not authorized for admin operations.",

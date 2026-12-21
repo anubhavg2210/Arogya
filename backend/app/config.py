@@ -69,8 +69,14 @@ class Settings:
     google_client_id: str | None = field(
         default_factory=lambda: (os.getenv("GOOGLE_CLIENT_ID") or "").strip() or None
     )
+    firebase_project_id: str | None = field(
+        default_factory=lambda: (os.getenv("FIREBASE_PROJECT_ID") or "").strip() or None
+    )
     admin_google_subs: tuple[str, ...] = field(
         default_factory=lambda: tuple(_parse_origins(os.getenv("ADMIN_GOOGLE_SUBS")))
+    )
+    admin_firebase_uids: tuple[str, ...] = field(
+        default_factory=lambda: tuple(_parse_origins(os.getenv("ADMIN_FIREBASE_UIDS")))
     )
     admin_emails: tuple[str, ...] = field(
         default_factory=lambda: tuple(

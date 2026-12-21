@@ -46,6 +46,19 @@ _EXTRA_RED_FLAG_TERMS = [
     ("severe_allergic_reaction", ["anaphylaxis", "throat closing", "gala band", "tongue swollen", "face swollen", "allergic shock"]),
 ]
 
+_GENERIC_FUZZY_TOKENS = {
+    "pain", "paining", "ache", "aching", "hurt", "hurts", "hurting",
+    "in", "on", "at", "my", "the", "a", "an", "is", "are", "was", "of",
+    "to", "for", "and", "or", "with", "while", "have", "having", "has",
+    "feel", "feeling", "very", "bad", "severe", "mild", "side", "left",
+    "right", "upper", "lower", "after", "all", "time", "from", "since",
+    "me", "mein", "ka", "ki", "ke", "ko", "se", "hai", "hain", "ho",
+    "raha", "rahi", "mujhe", "mera", "meri", "mere", "dard", "lag",
+    "bhi", "aur", "aa",
+    "दर्द", "में", "का", "की", "के", "को", "से", "है", "हैं", "हो",
+    "रहा", "रही", "मुझे", "मेरा", "मेरी", "मेरे", "लग", "भी", "और",
+}
+
 _GLOBAL_CRITICAL_PHRASES = [
     "unconscious", "passed out", "behosh", "बेहोश", "heavy bleeding", "uncontrolled bleeding",
     "bahut khoon", "बहुत खून", "seizure", "daura", "दौरा", "suicide", "kill myself",
@@ -84,6 +97,17 @@ def _normalize(text: str) -> str:
     return re.sub(r"\s+", " ", text).strip()
 
 
+def _token_fuzzy_matches(kw_tok: str, q_tok: str) -> bool:
+    if kw_tok == q_tok:
+        return True
+    # Short tokens (e.g. "ear", "eye", "arm", "leg") must match exactly to avoid cross-organ hits.
+    if len(kw_tok) <= 3:
+        return False
+    if _rf_fuzz is not None:
+        return float(_rf_fuzz.ratio(kw_tok, q_tok)) >= 80.0
+    return SequenceMatcher(None, kw_tok, q_tok).ratio() * 100.0 >= 80.0
+
+
 def _similarity(query_norm: str, keyword_norm: str) -> float:
     if not query_norm or not keyword_norm:
         return 0.0
@@ -96,13 +120,34 @@ def _similarity(query_norm: str, keyword_norm: str) -> float:
             return 100.0
 
     # For very short ASCII keywords avoid spurious substring hits
-    if len(keyword_norm) < 4:
+    if keyword_norm.isascii() and len(keyword_norm) < 4:
         return 0.0
 
+    kw_tokens = keyword_norm.split()
+    q_tokens = query_norm.split()
+
+    if len(kw_tokens) == 1:
+        # Exclude generic filler words (e.g. "pain") so they cannot fuzzy-match unrelated terms like "sprain".
+        candidates = (
+            q_tokens
+            if keyword_norm in _GENERIC_FUZZY_TOKENS
+            else [w for w in q_tokens if w not in _GENERIC_FUZZY_TOKENS]
+        )
+        if _rf_fuzz is not None:
+            return max((float(_rf_fuzz.ratio(keyword_norm, w)) for w in candidates), default=0.0)
+        return max((SequenceMatcher(None, keyword_norm, w).ratio() * 100.0 for w in candidates), default=0.0)
+
+    # Multi-word fuzzy match guard: at least one non-generic content token must match
+    # so phrases sharing only stopwords ("pain in my ear" vs "pain in my arm") cannot collide.
+    content_tokens = [t for t in kw_tokens if t not in _GENERIC_FUZZY_TOKENS]
+    if content_tokens:
+        has_content_hit = any(
+            _token_fuzzy_matches(ct, qt) for ct in content_tokens for qt in q_tokens
+        )
+        if not has_content_hit:
+            return 0.0
+
     if _rf_fuzz is not None:
-        if len(keyword_norm.split()) == 1:
-            q_words = query_norm.split()
-            return max((float(_rf_fuzz.ratio(keyword_norm, w)) for w in q_words), default=0.0)
         # Partial ratio catches keywords embedded inside longer sentences
         p_score = float(_rf_fuzz.partial_ratio(keyword_norm, query_norm))
         t_score = float(_rf_fuzz.token_set_ratio(keyword_norm, query_norm))

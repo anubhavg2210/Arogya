@@ -1,5 +1,16 @@
-import React, { useEffect, useMemo, useState } from "react";
-import { apiFetch } from "./api/client";
+import React, { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { apiFetch, setAuthTokenProvider } from "./api/client";
+import {
+  firebaseSignOut,
+  getFirebaseIdToken,
+  isFirebaseConfigured,
+  subscribeFirebaseAuth,
+} from "./lib/firebase";
+import {
+  clearDirectGoogleToken,
+  decodeJwtPayloadForDisplay,
+  getDirectGoogleToken,
+} from "./lib/googleOAuth";
 import Layout from "./components/Layout";
 import HospitalsDiscoveryPage from "./components/HospitalsDiscoveryPage";
 import FamilyPlansPage from "./components/FamilyPlansPage";
@@ -8,6 +19,7 @@ import MedicinesOcrPage from "./components/MedicinesOcrPage";
 import EmergencyPage from "./components/EmergencyPage";
 import AdminPage from "./components/AdminPage";
 import FloatingChatbot from "./components/FloatingChatbot";
+import ResultsPopout from "./components/ResultsPopout";
 import AuthModal from "./components/AuthModal";
 import {
   loadHealthState,
@@ -51,9 +63,31 @@ export default function App() {
   const [highlightedHospitalId, setHighlightedHospitalId] = useState(null);
   const [initialChatPrompt, setInitialChatPrompt] = useState("");
   const [authModalOpen, setAuthModalOpen] = useState(false);
+  const [authGateReason, setAuthGateReason] = useState("");
+  const [autoVoiceTrigger, setAutoVoiceTrigger] = useState(0);
+  const [toast, setToast] = useState("");
+  const [popoutState, setPopoutState] = useState({
+    open: false,
+    query: "",
+    loading: false,
+    result: null,
+    error: "",
+  });
 
   const [store, setStore] = useState(() => loadHealthState());
+  const storeRef = useRef(store);
+  storeRef.current = store;
+  const pendingActionRef = useRef(null);
+  const toastTimerRef = useRef(null);
+
   const [hospitalsMap, setHospitalsMap] = useState({});
+  const [allMapData, setAllMapData] = useState({
+    hospitals: [],
+    labs: [],
+    stores: [],
+    bloodBanks: [],
+    ambulances: [],
+  });
 
   const [coords, setCoords] = useState({
     enabled: true,
@@ -72,6 +106,168 @@ export default function App() {
   useEffect(() => {
     saveHealthState(store);
   }, [store]);
+
+  // Provide the active Firebase JWT or direct Google OAuth ID token to apiFetch
+  // for protected backend endpoints (/api/family, /api/plans, /api/reminders, /api/admin).
+  useEffect(() => {
+    setAuthTokenProvider(async () => {
+      if (isFirebaseConfigured) {
+        const fbToken = await getFirebaseIdToken();
+        if (fbToken) return fbToken;
+      }
+      return getDirectGoogleToken();
+    });
+    return () => setAuthTokenProvider(null);
+  }, []);
+
+  // Keep auth state synchronized with Firebase Auth session (email/password JWT or Firebase Google).
+  useEffect(() => {
+    if (!isFirebaseConfigured) {
+      // Restore non-expired direct Google OAuth session on page reload if present.
+      const existingGoogleToken = getDirectGoogleToken();
+      if (existingGoogleToken) {
+        const payload = decodeJwtPayloadForDisplay(existingGoogleToken);
+        if (payload?.email || payload?.sub) {
+          setStore((prev) => ({
+            ...prev,
+            auth: {
+              ...prev.auth,
+              signedIn: true,
+              mode: "google",
+              provider: "google.com",
+              name: payload.name || payload.email?.split("@")[0] || "Google User",
+              email: payload.email || "",
+              avatarUrl: payload.picture || null,
+              emailVerified: Boolean(payload.email_verified),
+              uid: payload.sub || null,
+            },
+          }));
+        }
+      }
+      return undefined;
+    }
+
+    return subscribeFirebaseAuth((fbUser) => {
+      if (fbUser) {
+        clearDirectGoogleToken();
+        setStore((prev) => ({
+          ...prev,
+          auth: {
+            ...prev.auth,
+            signedIn: true,
+            mode: "firebase",
+            provider: fbUser.provider,
+            name: fbUser.name,
+            email: fbUser.email,
+            avatarUrl: fbUser.avatarUrl,
+            emailVerified: fbUser.emailVerified,
+            uid: fbUser.uid,
+          },
+        }));
+      } else {
+        const googleToken = getDirectGoogleToken();
+        if (googleToken) {
+          const payload = decodeJwtPayloadForDisplay(googleToken);
+          if (payload?.email || payload?.sub) {
+            setStore((prev) => ({
+              ...prev,
+              auth: {
+                ...prev.auth,
+                signedIn: true,
+                mode: "google",
+                provider: "google.com",
+                name: payload.name || payload.email?.split("@")[0] || "Google User",
+                email: payload.email || "",
+                avatarUrl: payload.picture || null,
+                emailVerified: Boolean(payload.email_verified),
+                uid: payload.sub || null,
+              },
+            }));
+            return;
+          }
+        }
+        setStore((prev) =>
+          prev.auth?.mode === "firebase" || prev.auth?.mode === "google"
+            ? {
+                ...prev,
+                auth: {
+                  ...prev.auth,
+                  signedIn: false,
+                  provider: null,
+                  avatarUrl: null,
+                  emailVerified: false,
+                  uid: null,
+                },
+              }
+            : prev
+        );
+      }
+    });
+  }, []);
+
+  const handleFirebaseAuthSuccess = useCallback((fbUser, _idToken, consentOverride) => {
+    clearDirectGoogleToken();
+    setStore((prev) => ({
+      ...prev,
+      auth: {
+        ...prev.auth,
+        signedIn: true,
+        mode: "firebase",
+        provider: fbUser.provider,
+        name: fbUser.name,
+        email: fbUser.email,
+        avatarUrl: fbUser.avatarUrl,
+        emailVerified: fbUser.emailVerified,
+        uid: fbUser.uid,
+        privacyConsent:
+          typeof consentOverride === "boolean"
+            ? consentOverride
+            : Boolean(prev.auth?.privacyConsent),
+      },
+    }));
+  }, []);
+
+  const handleDirectGoogleSuccess = useCallback((gUser, consentOverride) => {
+    setStore((prev) => ({
+      ...prev,
+      auth: {
+        ...prev.auth,
+        signedIn: true,
+        mode: "google",
+        provider: "google.com",
+        name: gUser.name,
+        email: gUser.email,
+        avatarUrl: gUser.avatarUrl,
+        emailVerified: gUser.emailVerified,
+        uid: gUser.sub,
+        privacyConsent:
+          typeof consentOverride === "boolean"
+            ? consentOverride
+            : Boolean(prev.auth?.privacyConsent),
+      },
+    }));
+  }, []);
+
+  const handleSignOut = useCallback(async () => {
+    clearDirectGoogleToken();
+    try {
+      await firebaseSignOut();
+    } catch {
+      // Ignore sign-out errors if Firebase isn't configured
+    }
+    setStore((prev) => ({
+      ...prev,
+      auth: {
+        ...prev.auth,
+        signedIn: false,
+        mode: "demo",
+        provider: null,
+        avatarUrl: null,
+        emailVerified: false,
+        uid: null,
+      },
+    }));
+  }, []);
 
   useEffect(() => {
     const onHash = () => {
@@ -108,14 +304,71 @@ export default function App() {
       .catch(() => {
         setAiHealthStatus({ ok: false, label: "AI Offline" });
       });
+  }, []);
 
-    apiFetch("/api/hospitals?limit=50")
-      .then((res) => {
-        const map = {};
-        for (const h of res.data || []) map[h.hospital_id] = h;
-        setHospitalsMap(map);
-      })
-      .catch(() => {});
+  useEffect(() => {
+    const p = new URLSearchParams({ limit: "50" });
+    if (coords.enabled && coords.lat !== "" && coords.lng !== "") {
+      p.set("lat", coords.lat);
+      p.set("lng", coords.lng);
+    }
+    const qs = p.toString();
+    Promise.all([
+      apiFetch(`/api/hospitals?${qs}`).catch(() => ({ data: [] })),
+      apiFetch(`/api/labs/nearby?${qs}`).catch(() => ({ data: [] })),
+      apiFetch(`/api/medicines/jan-aushadhi/stores?${qs}`).catch(() => ({ data: [] })),
+      apiFetch(`/api/emergency/blood-banks?${qs}`).catch(() => ({ data: [] })),
+      apiFetch(`/api/emergency/ambulances?${qs}`).catch(() => ({ data: [] })),
+    ]).then(([hRes, lRes, sRes, bbRes, aRes]) => {
+      const hospitals = hRes?.data || [];
+      const map = {};
+      for (const h of hospitals) map[h.hospital_id] = h;
+      setHospitalsMap(map);
+      setAllMapData({
+        hospitals,
+        labs: lRes?.data || [],
+        stores: sRes?.data || [],
+        bloodBanks: bbRes?.data || [],
+        ambulances: aRes?.data || [],
+      });
+    });
+  }, [coords.enabled, coords.lat, coords.lng]);
+
+  const showToast = useCallback((msg) => {
+    setToast(msg);
+    if (toastTimerRef.current) clearTimeout(toastTimerRef.current);
+    toastTimerRef.current = setTimeout(() => setToast(""), 3200);
+  }, []);
+
+  const isRealAuth = Boolean(
+    store.auth?.signedIn && (store.auth?.mode === "firebase" || store.auth?.mode === "google")
+  );
+
+  const requireRealAuth = useCallback(
+    (reason, actionFn) => {
+      const currentAuth = storeRef.current.auth;
+      const signedInReal = Boolean(
+        currentAuth?.signedIn && (currentAuth?.mode === "firebase" || currentAuth?.mode === "google")
+      );
+      if (signedInReal) {
+        actionFn?.();
+        return true;
+      }
+      pendingActionRef.current = actionFn || null;
+      setAuthGateReason(reason || "Sign in to continue");
+      setAuthModalOpen(true);
+      return false;
+    },
+    []
+  );
+
+  const handleAuthComplete = useCallback(() => {
+    setAuthGateReason("");
+    const fn = pendingActionRef.current;
+    pendingActionRef.current = null;
+    if (fn) {
+      setTimeout(() => fn(), 0);
+    }
   }, []);
 
   const selectedMember = useMemo(
@@ -133,8 +386,15 @@ export default function App() {
     }));
   };
 
-  const handleAddHospitalPlan = (hospital, specialtyOverride = null) => {
-    if (!selectedMember || !hospital || !store.auth?.privacyConsent) return;
+  const saveHospitalPlan = (hospital, specialtyOverride = null) => {
+    const current = storeRef.current;
+    const member =
+      current.members.find((m) => m.id === current.selectedMemberId) || current.members[0];
+    if (!member || !hospital) return false;
+    if (!current.auth?.privacyConsent) {
+      showToast("Grant storage consent in Family & Plans to save plans.");
+      return false;
+    }
     const estCost = Number(hospital.expected_cost_inr || 0);
     const defaultConsult =
       hospital.category === "govt" ? 20 : hospital.category === "trust" ? 150 : 600;
@@ -157,28 +417,116 @@ export default function App() {
       savingsInr: 0,
       source: "user_selected_demo",
     };
-    updateMember(selectedMember.id, (m) => ({
+    updateMember(member.id, (m) => ({
       ...m,
       plans: [plan, ...(m.plans || [])],
     }));
+    showToast(`Added ${hospital.name} to ${member.name.split(" ")[0]}'s care plan.`);
+    return true;
+  };
+
+  const handleAddHospitalPlan = (hospital, specialtyOverride = null) => {
+    return requireRealAuth(
+      "Sign in to save hospital visits and manage family expense plans",
+      () => saveHospitalPlan(hospital, specialtyOverride)
+    );
   };
 
   const handleAddCostPlan = (planInput) => {
-    if (!selectedMember) return;
-    const plan = {
-      id: makeId("plan"),
-      ...planInput,
-      status: "planned",
-      registeredDate: todayDateString(),
-      source: "ml_cost_estimate_demo",
-    };
-    updateMember(selectedMember.id, (m) => ({
-      ...m,
-      plans: [plan, ...(m.plans || [])],
-    }));
+    return requireRealAuth("Sign in to save cost estimates to your expense plan", () => {
+      const current = storeRef.current;
+      const member =
+        current.members.find((m) => m.id === current.selectedMemberId) || current.members[0];
+      if (!member) return;
+      if (!current.auth?.privacyConsent) {
+        showToast("Grant storage consent in Family & Plans to save plans.");
+        return;
+      }
+      const plan = {
+        id: makeId("plan"),
+        ...planInput,
+        status: "planned",
+        registeredDate: todayDateString(),
+        source: "ml_cost_estimate_demo",
+      };
+      updateMember(member.id, (m) => ({
+        ...m,
+        plans: [plan, ...(m.plans || [])],
+      }));
+      showToast(`Saved "${planInput.treatmentName}" to ${member.name.split(" ")[0]}'s plan.`);
+    });
   };
 
+  const runGlobalSearch = useCallback(
+    async (rawQuery) => {
+      const msg = String(rawQuery || "").trim();
+      if (!msg) return;
+      if (window.location.hash !== "#app") {
+        window.location.hash = "#app";
+      }
+      setView("app");
+      setPopoutState({
+        open: true,
+        query: msg,
+        loading: true,
+        result: null,
+        error: "",
+      });
+      try {
+        const current = storeRef.current;
+        const member =
+          current.members.find((m) => m.id === current.selectedMemberId) || current.members[0];
+        const signedInReal = Boolean(
+          current.auth?.signedIn &&
+            (current.auth?.mode === "firebase" || current.auth?.mode === "google")
+        );
+        const payload = {
+          message: msg,
+          member_id: signedInReal ? member?.id || null : null,
+          member_policies: signedInReal ? (member?.policies || []).map((p) => p.planId) : [],
+        };
+        if (coords.enabled && coords.lat !== "" && coords.lng !== "") {
+          payload.lat = Number(coords.lat);
+          payload.lng = Number(coords.lng);
+        }
+        const res = await apiFetch("/api/chat", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(payload),
+        });
+        setPopoutState({
+          open: true,
+          query: msg,
+          loading: false,
+          result: res.data,
+          error: "",
+        });
+      } catch (err) {
+        setPopoutState({
+          open: true,
+          query: msg,
+          loading: false,
+          result: null,
+          error: err.message,
+        });
+      }
+    },
+    [coords.enabled, coords.lat, coords.lng]
+  );
+
+  const openDocumentsGated = useCallback(() => {
+    requireRealAuth(
+      "Sign in to upload and analyze medical documents, prescriptions, or reports",
+      () => {
+        setPopoutState((prev) => ({ ...prev, open: false }));
+        setActiveTab("ocr");
+        window.scrollTo({ top: 0, behavior: "smooth" });
+      }
+    );
+  }, [requireRealAuth]);
+
   const handleSyncOcrToMember = (memberId, ocrResult, fileName) => {
+    if (!store.auth?.privacyConsent) return false;
     const medMatches = ocrResult?.jan_aushadhi?.matches || [];
     const labMatches = ocrResult?.lab_savings?.matches || [];
     const addMeds = Number(ocrResult?.plan_cost_delta?.add_medicines_inr || 0);
@@ -242,6 +590,7 @@ export default function App() {
         plans: existingPlans,
       };
     });
+    return true;
   };
 
   const handleJumpToHospital = (hospitalId) => {
@@ -262,15 +611,66 @@ export default function App() {
     window.scrollTo({ top: 0 });
   };
 
+  const renderAuthModal = (wrapScope = false) => {
+    if (!authModalOpen) return null;
+    const modal = (
+      <AuthModal
+        auth={store.auth}
+        gateReason={authGateReason}
+        onClose={() => {
+          setAuthModalOpen(false);
+          setAuthGateReason("");
+          pendingActionRef.current = null;
+        }}
+        onFirebaseAuthSuccess={handleFirebaseAuthSuccess}
+        onDirectGoogleSuccess={handleDirectGoogleSuccess}
+        onAuthComplete={handleAuthComplete}
+        onDemoSignIn={({ name, email }) => {
+          clearDirectGoogleToken();
+          setStore((prev) => ({
+            ...prev,
+            auth: {
+              ...prev.auth,
+              signedIn: true,
+              mode: "demo",
+              provider: null,
+              avatarUrl: null,
+              emailVerified: false,
+              uid: null,
+              name,
+              email,
+            },
+          }));
+        }}
+        onSignOut={handleSignOut}
+        onToggleConsent={(val) =>
+          setStore((prev) => ({
+            ...prev,
+            auth: { ...prev.auth, privacyConsent: val },
+          }))
+        }
+      />
+    );
+    return wrapScope ? (
+      <div className="arogyanav-app" style={{ minHeight: 0, position: "relative", zIndex: 10000 }}>
+        {modal}
+      </div>
+    ) : (
+      modal
+    );
+  };
+
   if (view === "admin") {
     return (
-      <AdminPage
-        onBack={() => {
-          window.location.hash = "#app";
-          setView("app");
-          window.scrollTo({ top: 0 });
-        }}
-      />
+      <div className="arogyanav-app">
+        <AdminPage
+          onBack={() => {
+            window.location.hash = "#app";
+            setView("app");
+            window.scrollTo({ top: 0 });
+          }}
+        />
+      </div>
     );
   }
 
@@ -295,18 +695,26 @@ export default function App() {
           aiHealthStatus={aiHealthStatus}
           coords={coords}
           onCoordsChange={setCoords}
-          members={store.members}
-          selectedMember={selectedMember}
+          members={isRealAuth ? store.members : []}
+          selectedMember={isRealAuth ? selectedMember : null}
           onSelectMember={(id) =>
             setStore((prev) => ({ ...prev, selectedMemberId: id }))
           }
           auth={store.auth}
-          onOpenAuth={() => setAuthModalOpen(true)}
+          isRealAuth={isRealAuth}
+          onOpenAuth={() => {
+            setAuthGateReason("");
+            pendingActionRef.current = null;
+            setAuthModalOpen(true);
+          }}
+          onGlobalSearch={runGlobalSearch}
+          onGlobalVoice={() => setAutoVoiceTrigger((c) => c + 1)}
         >
           {activeTab === "hospitals" && (
             <HospitalsDiscoveryPage
               coords={coords}
-              selectedMember={selectedMember}
+              selectedMember={isRealAuth ? selectedMember : null}
+              allMapData={allMapData}
               highlightedHospitalId={highlightedHospitalId}
               onClearHighlight={() => setHighlightedHospitalId(null)}
               onAddHospitalPlan={handleAddHospitalPlan}
@@ -317,6 +725,8 @@ export default function App() {
               members={store.members}
               selectedMember={selectedMember}
               hospitalsById={hospitalsMap}
+              isRealAuth={isRealAuth}
+              onRequireSignIn={(reason) => requireRealAuth(reason)}
               privacyConsent={Boolean(store.auth?.privacyConsent)}
               onGrantConsent={() =>
                 setStore((prev) => ({
@@ -396,7 +806,7 @@ export default function App() {
           )}
           {activeTab === "costs" && (
             <CostCoveragePage
-              selectedMember={selectedMember}
+              selectedMember={isRealAuth ? selectedMember : null}
               onAddCostPlan={handleAddCostPlan}
               onNavigateTab={setActiveTab}
             />
@@ -404,48 +814,61 @@ export default function App() {
           {activeTab === "ocr" && (
             <MedicinesOcrPage
               coords={coords}
-              selectedMember={selectedMember}
+              selectedMember={isRealAuth ? selectedMember : null}
+              isRealAuth={isRealAuth}
+              onRequireSignIn={(reason) => requireRealAuth(reason)}
               onSyncOcrToMember={handleSyncOcrToMember}
               onNavigateTab={setActiveTab}
             />
           )}
-          {activeTab === "emergency" && <EmergencyPage coords={coords} />}
+          {activeTab === "emergency" && (
+            <EmergencyPage coords={coords} allMapData={allMapData} />
+          )}
         </Layout>
 
         <FloatingChatbot
           coords={coords}
-          selectedMember={selectedMember}
+          selectedMember={isRealAuth ? selectedMember : null}
           onJumpToHospital={handleJumpToHospital}
           onAddHospitalPlan={handleAddHospitalPlan}
           onNavigateTab={setActiveTab}
+          onOpenPopout={(state) => setPopoutState({ open: true, ...state })}
+          onAttachDocument={openDocumentsGated}
           initialPrompt={initialChatPrompt}
           onConsumeInitialPrompt={() => setInitialChatPrompt("")}
+          autoVoiceTrigger={autoVoiceTrigger}
+          onConsumeAutoVoice={() => setAutoVoiceTrigger(0)}
         />
 
-        {authModalOpen && (
-          <AuthModal
-            auth={store.auth}
-            onClose={() => setAuthModalOpen(false)}
-            onDemoSignIn={({ name, email }) =>
-              setStore((prev) => ({
-                ...prev,
-                auth: { ...prev.auth, signedIn: true, mode: "demo", name, email },
-              }))
-            }
-            onSignOut={() =>
-              setStore((prev) => ({
-                ...prev,
-                auth: { ...prev.auth, signedIn: false },
-              }))
-            }
-            onToggleConsent={(val) =>
-              setStore((prev) => ({
-                ...prev,
-                auth: { ...prev.auth, privacyConsent: val },
-              }))
-            }
-          />
+        <ResultsPopout
+          open={popoutState.open}
+          query={popoutState.query}
+          result={popoutState.result}
+          loading={popoutState.loading}
+          error={popoutState.error}
+          coords={coords}
+          selectedMember={isRealAuth ? selectedMember : null}
+          allMapData={allMapData}
+          onClose={() => setPopoutState((prev) => ({ ...prev, open: false }))}
+          onNewSearch={runGlobalSearch}
+          onStartVoice={() => {
+            setPopoutState((prev) => ({ ...prev, open: false }));
+            setAutoVoiceTrigger((c) => c + 1);
+          }}
+          onJumpToHospital={handleJumpToHospital}
+          onAddHospitalPlan={handleAddHospitalPlan}
+          onOpenDocuments={openDocumentsGated}
+          onRequireSignIn={(reason) => requireRealAuth(reason)}
+          onNavigateTab={setActiveTab}
+        />
+
+        {toast && (
+          <div className="app-toast" role="status" aria-live="polite">
+            {toast}
+          </div>
         )}
+
+        {renderAuthModal(false)}
       </div>
     );
   }
@@ -461,11 +884,11 @@ export default function App() {
           display: "flex",
           gap: 8,
           alignItems: "center",
-          background: "#0f172a",
-          color: "#fff",
+          background: "#043b27",
+          color: "#f9f8f1",
           padding: "8px 12px",
           borderRadius: 999,
-          boxShadow: "0 10px 25px rgba(15,23,42,0.28)",
+          boxShadow: "0 10px 25px rgba(4,59,39,0.28)",
           fontFamily: "system-ui, sans-serif",
           fontSize: "0.84rem",
         }}
@@ -475,7 +898,7 @@ export default function App() {
             width: 8,
             height: 8,
             borderRadius: "50%",
-            background: healthStatus.ok ? "#22c55e" : "#ef4444",
+            background: healthStatus.ok ? "#dce875" : "#ef4444",
             flexShrink: 0,
           }}
         />
@@ -484,12 +907,12 @@ export default function App() {
           type="button"
           onClick={openApp}
           style={{
-            background: "#0d9488",
-            color: "#fff",
+            background: "#dce875",
+            color: "#043b27",
             border: "none",
             borderRadius: 999,
             padding: "6px 14px",
-            fontWeight: 600,
+            fontWeight: 700,
             cursor: "pointer",
             fontSize: "0.82rem",
             whiteSpace: "nowrap",
@@ -501,10 +924,15 @@ export default function App() {
 
       <div className="hero-and-navigation-root">
         <HeroAndNavigation
+          auth={store.auth}
+          onOpenAuth={() => {
+            setAuthGateReason("");
+            pendingActionRef.current = null;
+            setAuthModalOpen(true);
+          }}
           onHeroSubmit={(text) => {
-            setInitialChatPrompt(text);
             setActiveTab("hospitals");
-            window.location.hash = "#app";
+            runGlobalSearch(text);
           }}
         />
       </div>
@@ -514,6 +942,7 @@ export default function App() {
       <div className="press-recognition-root"><PressRecognition /></div>
       <div className="why-owners-choose-relay-root"><WhyOwnersChooseRelay /></div>
       <div className="footer-and-disclosures-root"><FooterAndDisclosures /></div>
+      {renderAuthModal(true)}
     </div>
   );
 }

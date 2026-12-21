@@ -11,9 +11,16 @@ from app.repositories.cost_coverage_demo_repository import DemoCostCoverageRepos
 from app.repositories.cost_coverage_provider import get_cost_coverage_repository
 from app.repositories.demo_repository import DemoFacilityRepository
 from app.repositories.provider import get_facility_repository
-from app.services.auth import TokenVerifier, VerifiedGoogleIdentity, get_token_verifier
+from app.services.auth import (
+    FirebaseTokenVerifier,
+    TokenVerifier,
+    VerifiedGoogleIdentity,
+    get_firebase_token_verifier,
+    get_token_verifier,
+)
 
 TEST_CLIENT_ID = "test-admin-client.apps.googleusercontent.com"
+TEST_FIREBASE_PROJECT_ID = "arogyanav-admin-test"
 
 
 class _FakeAdminVerifier(TokenVerifier):
@@ -237,3 +244,60 @@ def test_admin_openapi_documented() -> None:
     assert "/api/admin/hospitals/{hospital_id}" in paths and "put" in paths["/api/admin/hospitals/{hospital_id}"]
     assert "/api/admin/costs/{cost_id}" in paths and "put" in paths["/api/admin/costs/{cost_id}"]
     assert "/api/admin/analytics" in paths and "get" in paths["/api/admin/analytics"]
+
+
+def test_admin_firebase_uid_allowed_and_unverified_email_blocked() -> None:
+    import base64
+    import json
+
+    def _jwt_for(iss: str, sub: str) -> str:
+        def _b64(obj: dict[str, str]) -> str:
+            return base64.urlsafe_b64encode(json.dumps(obj).encode()).decode().rstrip("=")
+
+        return f"{_b64({'alg': 'RS256'})}.{_b64({'iss': iss, 'sub': sub})}.sig"
+
+    fb_admin_jwt = _jwt_for(f"https://securetoken.google.com/{TEST_FIREBASE_PROJECT_ID}", "fb-admin-001")
+    fb_spoof_jwt = _jwt_for(f"https://securetoken.google.com/{TEST_FIREBASE_PROJECT_ID}", "attacker-999")
+
+    class _FakeAdminFirebaseVerifier(FirebaseTokenVerifier):
+        def verify_firebase_token(
+            self, token: str, *, project_id: str
+        ) -> VerifiedGoogleIdentity:
+            assert project_id == TEST_FIREBASE_PROJECT_ID
+            if token == fb_admin_jwt:
+                return VerifiedGoogleIdentity(
+                    google_sub="firebase:fb-admin-001",
+                    firebase_uid="fb-admin-001",
+                    email="ops@example.test",
+                    auth_provider="firebase",
+                    email_verified=False,
+                )
+            if token == fb_spoof_jwt:
+                return VerifiedGoogleIdentity(
+                    google_sub="firebase:attacker-999",
+                    firebase_uid="attacker-999",
+                    email="admin.lead@example.test",
+                    auth_provider="firebase",
+                    email_verified=False,
+                )
+            raise UnauthorizedError(code="invalid_token", message="Invalid.", details={})
+
+    settings = Settings(
+        app_env="test",
+        repository_backend="demo",
+        firebase_project_id=TEST_FIREBASE_PROJECT_ID,
+        admin_firebase_uids=("fb-admin-001",),
+        admin_emails=("admin.lead@example.test",),
+    )
+    app = create_app(settings=settings)
+    app.dependency_overrides[get_firebase_token_verifier] = lambda: _FakeAdminFirebaseVerifier()
+    app.dependency_overrides[get_facility_repository] = lambda: DemoFacilityRepository()
+    app.dependency_overrides[get_cost_coverage_repository] = lambda: DemoCostCoverageRepository()
+    client = TestClient(app)
+
+    # Allowed strictly by ADMIN_FIREBASE_UIDS
+    assert client.get("/api/admin/analytics", headers=_auth(fb_admin_jwt)).status_code == 200
+    # Unverified Firebase email/password account matching ADMIN_EMAILS MUST be blocked (403)
+    spoof = client.get("/api/admin/analytics", headers=_auth(fb_spoof_jwt))
+    assert spoof.status_code == 403
+    assert spoof.json()["error"]["code"] == "admin_forbidden"

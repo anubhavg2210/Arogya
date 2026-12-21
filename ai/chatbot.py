@@ -46,6 +46,91 @@ _PLAN_TRIGGER_RE = re.compile(
     r"\b(add to plan|add this|update plan|book|save plan|select hospital|प्लान में जोड़|योजना में जोड़)\b",
     re.IGNORECASE,
 )
+_CANONICAL_SPECIALTIES = {
+    "general medicine": "General Medicine",
+    "general": "General Medicine",
+    "emergency medicine": "Emergency Medicine",
+    "emergency": "Emergency Medicine",
+    "general surgery": "General Surgery",
+    "dentistry": "Dentistry",
+    "dental": "Dentistry",
+    "pulmonology": "Pulmonology",
+    "ophthalmology": "Ophthalmology",
+    "dermatology": "Dermatology",
+    "psychiatry": "Psychiatry",
+    "urology": "Urology",
+    "orthopedics": "Orthopedics",
+    "cardiology": "Cardiology",
+    "ent": "ENT",
+    "gastroenterology": "Gastroenterology",
+    "gynecology": "Gynecology",
+    "neurology": "Neurology",
+    "nephrology": "Nephrology",
+    "oncology": "Oncology",
+    "pediatrics": "Pediatrics",
+}
+
+
+def _normalize_specialty(raw: Any) -> str:
+    if not isinstance(raw, str):
+        return "General Medicine"
+    return _CANONICAL_SPECIALTIES.get(raw.strip().lower(), "General Medicine")
+
+
+def _build_emergency_response(
+    *,
+    reply_text: str,
+    lang: str,
+    sym: dict[str, Any],
+    myth: dict[str, Any],
+    lat: float | None,
+    lng: float | None,
+    llm_engine: str,
+    disclaimer: str,
+) -> dict[str, Any]:
+    er_candidates = [h for h in load_hospitals() if h.get("emergency_available")]
+    er_hospitals: list[dict[str, Any]] = []
+    for h in er_candidates:
+        dist = (
+            haversine_km(lat, lng, h["latitude"], h["longitude"])
+            if (lat is not None and lng is not None and h["latitude"] is not None and h["longitude"] is not None)
+            else None
+        )
+        maps_url = (
+            f"https://www.google.com/maps/search/?api=1&query={h['latitude']},{h['longitude']}"
+            if (h["latitude"] is not None and h["longitude"] is not None)
+            else None
+        )
+        er_hospitals.append(
+            {
+                **h,
+                "distance_km": dist,
+                "distance_method": "haversine_straight_line" if dist is not None else None,
+                "maps_url": maps_url,
+                "app_link": f"/hospitals/{h['hospital_id']}",
+            }
+        )
+    if lat is not None and lng is not None:
+        er_hospitals.sort(key=lambda x: x["distance_km"] if x["distance_km"] is not None else 9999.0)
+    er_hospitals = er_hospitals[:3]
+    ambulances = load_ambulances()[:3]
+    clean_reply = reply_text.strip()
+    return {
+        "reply_text": clean_reply if clean_reply.startswith("🚨") else f"🚨 {clean_reply}",
+        "lang": lang,
+        "is_emergency": True,
+        "emergency_helpline": sym.get("emergency_helpline", "108"),
+        "symptom_routing": sym,
+        "myth_warning": myth if myth["flagged"] else None,
+        "suggested_hospitals": er_hospitals,
+        "ambulances": ambulances,
+        "coverage_summary": None,
+        "journey_steps": [],
+        "action_links": [{"label": "Open Emergency Tab", "route": "/emergency"}, {"label": "Call 108", "route": "tel:108"}],
+        "plan_update_payload": None,
+        "llm_engine": llm_engine,
+        "disclaimer": disclaimer,
+    }
 
 
 def _check_policy_coverage(
@@ -191,49 +276,16 @@ def handle_chat(
 
     # 3. Emergency short-circuit (sort nearest-first when GPS supplied & attach maps_url)
     if sym["is_emergency_red_flag"]:
-        er_candidates = [h for h in load_hospitals() if h.get("emergency_available")]
-        er_hospitals: list[dict[str, Any]] = []
-        for h in er_candidates:
-            dist = (
-                haversine_km(lat, lng, h["latitude"], h["longitude"])
-                if (lat is not None and lng is not None and h["latitude"] is not None and h["longitude"] is not None)
-                else None
-            )
-            maps_url = (
-                f"https://www.google.com/maps/search/?api=1&query={h['latitude']},{h['longitude']}"
-                if (h["latitude"] is not None and h["longitude"] is not None)
-                else None
-            )
-            er_hospitals.append(
-                {
-                    **h,
-                    "distance_km": dist,
-                    "distance_method": "haversine_straight_line" if dist is not None else None,
-                    "maps_url": maps_url,
-                    "app_link": f"/hospitals/{h['hospital_id']}",
-                }
-            )
-        if lat is not None and lng is not None:
-            er_hospitals.sort(key=lambda x: x["distance_km"] if x["distance_km"] is not None else 9999.0)
-        er_hospitals = er_hospitals[:3]
-        ambulances = load_ambulances()[:3]
-        reply = sym["red_flag_warning"] or sym["safe_home_remedy"]
-        return {
-            "reply_text": f"🚨 {reply}",
-            "lang": detected_lang,
-            "is_emergency": True,
-            "emergency_helpline": sym.get("emergency_helpline", "108"),
-            "symptom_routing": sym,
-            "myth_warning": myth if myth["flagged"] else None,
-            "suggested_hospitals": er_hospitals,
-            "ambulances": ambulances,
-            "coverage_summary": None,
-            "journey_steps": [],
-            "action_links": [{"label": "Open Emergency Tab", "route": "/emergency"}, {"label": "Call 108", "route": "tel:108"}],
-            "plan_update_payload": None,
-            "llm_engine": "deterministic_emergency_guard",
-            "disclaimer": disclaimer,
-        }
+        return _build_emergency_response(
+            reply_text=sym["red_flag_warning"] or sym["safe_home_remedy"] or "Call 108 immediately.",
+            lang=detected_lang,
+            sym=sym,
+            myth=myth,
+            lat=lat,
+            lng=lng,
+            llm_engine="deterministic_emergency_guard",
+            disclaimer=disclaimer,
+        )
 
     # 4. Hospital ranking + ML cost predictions (only when symptom matched or hospital query)
     specialty = sym.get("recommended_specialty") or "General Medicine"
@@ -321,28 +373,136 @@ def handle_chat(
     reply_text = "\n\n".join(parts)
     llm_engine = "deterministic_offline"
 
-    # 9. Optional Groq -> OpenRouter phrasing polish (never overrides red flags or invents hospitals/prices!)
-    if llm_client is not None and not myth["flagged"] and (sym["routing_status"] == "matched" or coverage_summary):
+    # 9. Optional Groq -> OpenRouter phrasing polish & unmatched-symptom fallback
+    # (never overrides deterministic red flags or invents hospitals/prices!)
+    if llm_client is not None and not myth["flagged"]:
         lang_label = "natural Hindi (Devanagari)" if detected_lang == "hi" else "clear concise English"
-        polished = llm_client.complete_json(
-            system_prompt=(
-                "You are ArogyaNav, a careful Indian healthcare navigation assistant. "
-                "NEVER diagnose, NEVER prescribe medicines, NEVER invent hospital names or prices, "
-                "ALWAYS keep ABHA explained as NOT insurance if mentioned, and keep reply under 120 words. "
-                'Return STRICT JSON: {"reply_text": "..."}.'
-            ),
-            user_prompt=(
-                f"User ({lang_label}): {message}\n"
-                f"Grounded safe guidance: {sym.get('safe_home_remedy')}\n"
-                f"Specialty: {specialty}\n"
-                f"Top hospital option: {top_hosp['name'] if top_hosp else None} | cost={top_hosp.get('expected_cost_inr') if top_hosp else None}\n"
-                f"Coverage info: {coverage_summary['checks'] if coverage_summary else None}\n"
-                f"Rewrite warmly and concisely in {lang_label} keeping all facts accurate."
-            ),
-        )
-        if polished and isinstance(polished.get("reply_text"), str) and polished["reply_text"].strip():
-            reply_text = polished["reply_text"].strip()
-            llm_engine = str(polished.get("_provider", "cloud"))
+        if sym["routing_status"] == "matched" or coverage_summary:
+            polished = llm_client.complete_json(
+                system_prompt=(
+                    "You are ArogyaNav, a careful Indian healthcare navigation assistant. "
+                    "NEVER diagnose, NEVER name, suggest, or prescribe ANY medicine or OTC drug "
+                    "(no paracetamol, ibuprofen, antibiotics, antacids, etc.), NEVER invent hospital names or prices, "
+                    "ALWAYS keep ABHA explained as NOT insurance if mentioned, briefly mention key red-flag "
+                    "warning signs when relevant (e.g. severe/sudden pain, lower-right pain with fever/vomiting, "
+                    "pregnancy bleeding, breathing trouble), and keep reply under 130 words. "
+                    "Set is_potential_emergency to true ONLY if the user explicitly describes an urgent red-flag emergency "
+                    "right now (severe sudden pain, pregnancy bleeding/severe pain, blood in vomit/stool, stroke signs, etc.). "
+                    'Return STRICT JSON: {"reply_text": "...", "is_potential_emergency": false}.'
+                ),
+                user_prompt=(
+                    f"User ({lang_label}): {message}\n"
+                    f"Grounded safe guidance: {sym.get('safe_home_remedy')}\n"
+                    f"Red-flag guidance (condense briefly if relevant): {sym.get('red_flag_warning')}\n"
+                    f"Specialty: {specialty}\n"
+                    f"Top hospital option: {top_hosp['name'] if top_hosp else None} | cost={top_hosp.get('expected_cost_inr') if top_hosp else None}\n"
+                    f"Coverage info: {coverage_summary['checks'] if coverage_summary else None}\n"
+                    f"Rewrite warmly and concisely in {lang_label} keeping all facts accurate."
+                ),
+            )
+            if polished and isinstance(polished.get("reply_text"), str) and polished["reply_text"].strip():
+                provider = str(polished.get("_provider", "cloud"))
+                if polished.get("is_potential_emergency") is True:
+                    sym = {
+                        **sym,
+                        "is_emergency_red_flag": True,
+                        "recommended_specialty": "Emergency Medicine",
+                        "hospital_search_specialty": "Emergency",
+                        "red_flag_warning": polished["reply_text"].strip(),
+                        "action_hint": "open_emergency_tab",
+                    }
+                    return _build_emergency_response(
+                        reply_text=polished["reply_text"].strip(),
+                        lang=detected_lang,
+                        sym=sym,
+                        myth=myth,
+                        lat=lat,
+                        lng=lng,
+                        llm_engine=f"{provider}_emergency_guard",
+                        disclaimer=disclaimer,
+                    )
+                reply_text = polished["reply_text"].strip()
+                llm_engine = provider
+        else:
+            allowed_specs = ", ".join(sorted(set(_CANONICAL_SPECIALTIES.values())))
+            guided = llm_client.complete_json(
+                system_prompt=(
+                    "You are ArogyaNav, a careful Indian healthcare navigation assistant. "
+                    "The user's message did not match the static symptom dictionary. "
+                    "NEVER diagnose, NEVER name, suggest, or prescribe ANY medicine, drug, or OTC painkiller "
+                    "(no ibuprofen, paracetamol, antibiotics, antacids, etc.) or dosage, "
+                    "and NEVER invent hospital names or prices. "
+                    "If it describes a health concern or symptom: share brief safe non-medicinal comfort guidance "
+                    "(if appropriate), ask 2-3 concise clarifying questions (location, duration, and relevant red flags "
+                    "like fever, vomiting, trouble breathing, or pregnancy), and recommend the safest specialty. "
+                    "Set is_potential_emergency to true ONLY for urgent red-flag signs (severe sudden pain, chest pain, "
+                    "breathing trouble, stroke signs, heavy bleeding, fainting, poisoning, self-harm, sudden vision loss). "
+                    "Set is_health_query to false for greetings or non-medical chatter. "
+                    "Keep reply_text warm and under 120 words. "
+                    'Return STRICT JSON: {"reply_text": "...", "recommended_specialty": "General Medicine", '
+                    '"is_health_query": true, "is_potential_emergency": false}.'
+                ),
+                user_prompt=(
+                    f"User ({lang_label}): {message}\n"
+                    f"Allowed specialties: {allowed_specs}\n"
+                    f"Respond in {lang_label}."
+                ),
+            )
+            if guided and isinstance(guided.get("reply_text"), str) and guided["reply_text"].strip():
+                provider = str(guided.get("_provider", "cloud"))
+                if guided.get("is_potential_emergency") is True:
+                    sym = {
+                        **sym,
+                        "is_emergency_red_flag": True,
+                        "recommended_specialty": "Emergency Medicine",
+                        "hospital_search_specialty": "Emergency",
+                        "red_flag_warning": guided["reply_text"].strip(),
+                        "action_hint": "open_emergency_tab",
+                    }
+                    return _build_emergency_response(
+                        reply_text=guided["reply_text"].strip(),
+                        lang=detected_lang,
+                        sym=sym,
+                        myth=myth,
+                        lat=lat,
+                        lng=lng,
+                        llm_engine=f"{provider}_emergency_guard",
+                        disclaimer=disclaimer,
+                    )
+                reply_text = guided["reply_text"].strip()
+                llm_engine = provider
+                if guided.get("is_health_query") is True and not suggested_hospitals:
+                    specialty = _normalize_specialty(guided.get("recommended_specialty"))
+                    sym = {
+                        **sym,
+                        "recommended_specialty": specialty,
+                        "hospital_search_specialty": specialty,
+                    }
+                    suggested_hospitals = rank_hospitals(
+                        specialty=specialty,
+                        lat=lat,
+                        lng=lng,
+                        preference=preference,
+                        scheme=None,
+                        limit=3,
+                        cost_estimator=predict_cost,
+                    )
+                    top_hosp = suggested_hospitals[0] if suggested_hospitals else None
+                    journey = _build_journey(specialty, top_hosp, detected_lang, None)
+                    if top_hosp:
+                        action_links.append({"label": f"View {top_hosp['name']}", "route": top_hosp["app_link"]})
+                        if top_hosp.get("maps_url"):
+                            action_links.append({"label": "Open in Google Maps", "route": top_hosp["maps_url"]})
+                        plan_payload = {
+                            "ready_to_add": bool(_PLAN_TRIGGER_RE.search(message)),
+                            "member_id": member_id,
+                            "hospital_id": top_hosp["hospital_id"],
+                            "hospital_name": top_hosp["name"],
+                            "specialty": specialty,
+                            "estimated_opd_cost": top_hosp.get("estimated_opd_cost"),
+                            "app_link": top_hosp["app_link"],
+                            "maps_url": top_hosp.get("maps_url"),
+                        }
 
     return {
         "reply_text": reply_text,

@@ -85,8 +85,9 @@ def create_app(settings: Settings | None = None) -> FastAPI:
             "ArogyaNav Backend (HackXCraft — Bhopal, MP) — Modules 1-5 + AI/ML Track:\n"
             "- **Modules 1-3:** Facility Discovery & Comparison, Cost Estimation & "
             "Deterministic Coverage Rules, Local OCR & Jan Aushadhi Store Discovery.\n"
-            "- **Modules 4-5:** Google-authenticated Family Profiles, Healthcare Plans, "
-            "Reminders, Safe Admin APIs, Emergency Services, and Deterministic Symptom Routing.\n"
+            "- **Modules 4-5:** Firebase Auth (Email/Password JWT & Google) + Google OAuth-authenticated "
+            "Family Profiles, Healthcare Plans, Reminders, Safe Admin APIs, Emergency Services, and "
+            "Deterministic Symptom Routing.\n"
             "- **AI/ML Track (`/api/ai/*`, `/api/chat`):** Multi-target ExtraTrees ML Cost "
             "Estimator, Fuzzy EN/HI/Hinglish Symptom Router, Local RapidOCR (+ opt-in "
             "Gemini/OpenRouter Vision), Report Summarizer, Myth & Bill Overcharge Guard, "
@@ -106,9 +107,9 @@ def create_app(settings: Settings | None = None) -> FastAPI:
             "- OCR output, medicine matches, and chatbot guidance are unconfirmed candidates "
             "only — NOT medical diagnoses or substitution advice. Confirm changes with a "
             "qualified doctor or pharmacist.\n"
-            "- Module 4/Admin endpoints require `Authorization: Bearer <Google ID token>` and "
-            "return HTTP 503 if `GOOGLE_CLIENT_ID` (or admin allowlist) is not configured. "
-            "In-memory user data is local demo-only and blocked when `APP_ENV=production`."
+            "- Module 4/Admin endpoints require `Authorization: Bearer <Firebase or Google ID token>` and "
+            "return HTTP 503 if neither `FIREBASE_PROJECT_ID` nor `GOOGLE_CLIENT_ID` (or admin allowlist) "
+            "is configured. In-memory user data is local demo-only and blocked when `APP_ENV=production`."
         ),
         docs_url="/docs",
         redoc_url="/redoc",

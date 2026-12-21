@@ -1,0 +1,490 @@
+import React, { useEffect, useState } from "react";
+import {
+  apiFetch,
+  buildMapsUrl,
+  formatInr,
+  humanizeLabel,
+  humanizeReasonText,
+  sanitizeTelHref,
+} from "../api/client";
+import { getHospitalImage } from "../state/healthStore";
+import FacilityMap from "./FacilityMap";
+
+export default function ResultsPopout({
+  open,
+  query,
+  result,
+  loading,
+  error,
+  coords,
+  selectedMember,
+  allMapData,
+  onClose,
+  onNewSearch,
+  onStartVoice,
+  onJumpToHospital,
+  onAddHospitalPlan,
+  onOpenDocuments,
+  onRequireSignIn,
+  onNavigateTab,
+}) {
+  const [followUp, setFollowUp] = useState("");
+  const [comparison, setComparison] = useState([]);
+  const [compLoading, setCompLoading] = useState(false);
+
+  const specialty =
+    result?.symptom_routing?.recommended_specialty ||
+    result?.suggested_hospitals?.[0]?.specialties?.[0] ||
+    "General Medicine";
+
+  useEffect(() => {
+    if (!open || !result || result.is_emergency) {
+      setComparison([]);
+      return;
+    }
+    let cancelled = false;
+    const isSurgery = /surgery|operation|replacement|cataract|angioplasty|सर्जरी|ऑपरेशन/i.test(
+      query || ""
+    );
+    const txType = isSurgery ? "surgery" : "consultation";
+    const roomCat = isSurgery ? "semi_private" : "opd";
+
+    setCompLoading(true);
+    Promise.all(
+      ["govt", "trust", "private", "corporate"].map((cat) =>
+        apiFetch("/api/ai/cost/predict", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            city_tier: "tier_2",
+            hospital_category: cat,
+            specialty,
+            treatment_type: txType,
+            room_category: roomCat,
+            include_addons: true,
+          }),
+        })
+          .then((res) => ({ category: cat, txType, ...res.data }))
+          .catch(() => null)
+      )
+    )
+      .then((items) => {
+        if (!cancelled) setComparison(items.filter(Boolean));
+      })
+      .finally(() => {
+        if (!cancelled) setCompLoading(false);
+      });
+
+    return () => {
+      cancelled = true;
+    };
+  }, [open, result, specialty, query]);
+
+  if (!open) return null;
+
+  const suggested = Array.isArray(result?.suggested_hospitals)
+    ? result.suggested_hospitals
+    : [];
+  const abhaNote = result?.coverage_summary?.abha_clarification;
+  const coverageChecks = Array.isArray(result?.coverage_summary?.checks)
+    ? result.coverage_summary.checks.filter(
+        (c) => !(abhaNote && c.is_insurance === false && c.plan_id === "abha_id")
+      )
+    : [];
+  const journey = Array.isArray(result?.journey_steps) ? result.journey_steps : [];
+
+  const handleFollowUpSubmit = (e) => {
+    e.preventDefault();
+    if (!followUp.trim()) return;
+    onNewSearch(followUp.trim());
+    setFollowUp("");
+  };
+
+  return (
+    <div
+      className="modal-backdrop popout-backdrop"
+      role="dialog"
+      aria-modal="true"
+      aria-label="ArogyaNav Search & Voice Results"
+      onClick={(e) => {
+        if (e.target === e.currentTarget) onClose();
+      }}
+    >
+      <div className="popout-sheet">
+        <div className="popout-header">
+          <div style={{ minWidth: 0, flex: 1 }}>
+            <div className="popout-kicker">
+              ArogyaNav Results · {result?.lang === "hi" ? "हिंदी / Hinglish" : "English / Hinglish"}
+            </div>
+            <h2>{query ? `“${query}”` : "Care & Cost Results"}</h2>
+          </div>
+          <div className="header-controls">
+            <button
+              type="button"
+              className="btn btn-lime btn-sm"
+              onClick={onStartVoice}
+            >
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                <path d="M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3Z" />
+                <path d="M19 10v2a7 7 0 0 1-14 0v-2" />
+                <line x1="12" x2="12" y1="19" y2="22" />
+              </svg>
+              Speak Again
+            </button>
+            <button
+              type="button"
+              className="btn btn-secondary btn-sm"
+              onClick={onOpenDocuments}
+            >
+              📎 Upload Report / Rx
+            </button>
+            <button
+              type="button"
+              className="btn btn-secondary btn-sm"
+              onClick={onClose}
+              aria-label="Close results"
+            >
+              ✕
+            </button>
+          </div>
+        </div>
+
+        <div className="popout-body">
+          {loading && (
+            <div className="popout-loading">
+              <div className="voice-bars" aria-hidden="true">
+                <span /><span /><span /><span /><span />
+              </div>
+              <strong>Analyzing symptoms, nearby Bhopal hospitals, costs &amp; coverage…</strong>
+            </div>
+          )}
+
+          {error && <div className="alert alert-err">{error}</div>}
+
+          {!loading && result && (
+            <>
+              {/* EMERGENCY PRIORITY BANNER */}
+              {result.is_emergency && (
+                <section className="emergency-hero">
+                  <div>
+                    <div className="emergency-kicker">Emergency Red Flag Detected</div>
+                    <h3 style={{ margin: "4px 0 6px", fontSize: "1.25rem" }}>
+                      {result.symptom_routing?.red_flag_warning || result.reply_text}
+                    </h3>
+                  </div>
+                  <div className="emergency-cta-group">
+                    <a className="btn-emergency-dial" href={`tel:${result.emergency_helpline || "108"}`}>
+                      Call {result.emergency_helpline || "108"} Now
+                    </a>
+                    <button
+                      type="button"
+                      className="btn-emergency-alt"
+                      style={{ cursor: "pointer" }}
+                      onClick={() => {
+                        onClose();
+                        onNavigateTab("emergency");
+                      }}
+                    >
+                      Open Emergency Map →
+                    </button>
+                  </div>
+                </section>
+              )}
+
+              {/* SAFE FIRST-STEP REMEDY + REPLY */}
+              {!result.is_emergency && (
+                <section className="popout-summary-card">
+                  <div className="inline-meta" style={{ marginTop: 0, marginBottom: 8 }}>
+                    {result.symptom_routing?.recommended_specialty &&
+                      (result.symptom_routing?.routing_status === "matched" ||
+                        suggested.length > 0) && (
+                        <span className="badge badge-ok">
+                          Specialty: {result.symptom_routing.recommended_specialty}
+                        </span>
+                      )}
+                    <span className="badge badge-info">
+                      Engine: {humanizeLabel(result.llm_engine || "hybrid")}
+                    </span>
+                  </div>
+                  <div style={{ whiteSpace: "pre-line", fontSize: "0.95rem", lineHeight: 1.55 }}>
+                    {result.reply_text}
+                  </div>
+                  {result.myth_warning?.flagged && Array.isArray(result.myth_warning.flags) && (
+                    <div className="alert alert-warn" style={{ marginTop: 10, marginBottom: 0 }}>
+                      <strong>Safety Check:</strong>{" "}
+                      {result.myth_warning.flags.map((f) => f.warning).join(" ")}
+                    </div>
+                  )}
+                </section>
+              )}
+
+              {/* POLICY / ABHA COVERAGE */}
+              <section className="card" style={{ marginBottom: 16 }}>
+                <div className="card-header" style={{ marginBottom: abhaNote || coverageChecks.length > 0 ? 8 : 0 }}>
+                  <div>
+                    <h3 style={{ margin: 0, fontSize: "1rem" }}>
+                      Insurance &amp; ABHA Coverage Check
+                    </h3>
+                    {!abhaNote && coverageChecks.length === 0 && (
+                      <p className="muted" style={{ marginTop: 4 }}>
+                        Sign in to automatically check your linked PM-JAY, CGHS, LIC, or private policy — or test any scheme publicly in Cost &amp; Coverage. (Note: ABHA is a health record ID, not insurance.)
+                      </p>
+                    )}
+                  </div>
+                  {!abhaNote && coverageChecks.length === 0 && (
+                    <div className="header-controls">
+                      {!selectedMember && onRequireSignIn && (
+                        <button
+                          type="button"
+                          className="btn btn-lime btn-sm"
+                          onClick={() =>
+                            onRequireSignIn("Sign in to check your family's linked policies and coverage")
+                          }
+                        >
+                          Sign In to Check My Policies
+                        </button>
+                      )}
+                      <button
+                        type="button"
+                        className="btn btn-secondary btn-sm"
+                        onClick={() => {
+                          onClose();
+                          onNavigateTab("costs");
+                        }}
+                      >
+                        Check Any Scheme →
+                      </button>
+                    </div>
+                  )}
+                </div>
+                {abhaNote && (
+                  <div className="alert alert-info" style={{ marginBottom: 8 }}>
+                    {humanizeReasonText(abhaNote)}
+                  </div>
+                )}
+                {coverageChecks.length > 0 && (
+                  <div className="popout-coverage-grid">
+                    {coverageChecks.map((c) => (
+                      <div className="popout-cov-item" key={c.plan_id}>
+                        <div className="inline-meta" style={{ marginTop: 0, justifyContent: "space-between" }}>
+                          <strong>{c.plan_name}</strong>
+                          <span
+                            className={`badge ${
+                              c.coverage_status === "likely_covered"
+                                ? "badge-ok"
+                                : c.coverage_status === "likely_not_covered"
+                                ? "badge-err"
+                                : "badge-warn"
+                            }`}
+                          >
+                            {humanizeLabel(c.coverage_status)}
+                          </span>
+                        </div>
+                        <div className="muted" style={{ marginTop: 4, fontSize: "0.82rem" }}>
+                          {humanizeReasonText(c.reason)}
+                        </div>
+                      </div>
+                    ))}
+                  </div>
+                )}
+              </section>
+
+              {/* COST COMPARISON ACROSS HOSPITAL CATEGORIES */}
+              {!result.is_emergency && (compLoading || comparison.length > 0) && (
+                <section className="card" style={{ marginBottom: 16 }}>
+                  <div className="card-header" style={{ marginBottom: 10 }}>
+                    <div>
+                      <h2>Cost Comparison — {specialty}</h2>
+                      <p className="muted">
+                        Indicative ML gross pre-insurance comparison across hospital categories in Bhopal.
+                      </p>
+                    </div>
+                    <button
+                      type="button"
+                      className="btn btn-secondary btn-sm"
+                      onClick={() => {
+                        onClose();
+                        onNavigateTab("costs");
+                      }}
+                    >
+                      Open Cost Estimator →
+                    </button>
+                  </div>
+                  {compLoading ? (
+                    <div className="muted">Comparing categories…</div>
+                  ) : (
+                    <div className="popout-cost-strip">
+                      {comparison.map((c) => (
+                        <div className="popout-cost-box" key={c.category}>
+                          <div className="label">{humanizeLabel(c.category)}</div>
+                          <div className="value">{formatInr(c.expected_inr)}</div>
+                          <div className="muted" style={{ fontSize: "0.75rem" }}>
+                            Range {formatInr(c.low_inr)} – {formatInr(c.high_inr)}
+                          </div>
+                          <div className="muted" style={{ fontSize: "0.72rem", marginTop: 3 }}>
+                            {humanizeLabel(c.txType)} · Base {formatInr(c.breakdown?.base_treatment_inr)}
+                          </div>
+                        </div>
+                      ))}
+                    </div>
+                  )}
+                </section>
+              )}
+
+              {/* RANKED HOSPITALS */}
+              {suggested.length > 0 && (
+                <section className="card" style={{ marginBottom: 16 }}>
+                  <div className="card-header" style={{ marginBottom: 10 }}>
+                    <div>
+                      <h2>Recommended Hospitals ({suggested.length})</h2>
+                      <p className="muted">
+                        Ranked by distance, estimated cost, facilities, and scheme compatibility.
+                      </p>
+                    </div>
+                  </div>
+                  <div className="popout-hosp-grid">
+                    {suggested.map((h) => {
+                      const maps = h.maps_url || buildMapsUrl(h.latitude, h.longitude);
+                      const tel = sanitizeTelHref(h.phone);
+                      return (
+                        <article className="popout-hosp-card" key={h.hospital_id}>
+                          <img
+                            src={getHospitalImage(h)}
+                            alt={h.name}
+                            className="popout-hosp-img"
+                          />
+                          <div style={{ padding: 12, display: "flex", flexDirection: "column", gap: 6, flex: 1 }}>
+                            <div className="inline-meta" style={{ marginTop: 0 }}>
+                              <span className="badge badge-solid">{humanizeLabel(h.category)}</span>
+                              {h.distance_km != null && (
+                                <span className="badge">{h.distance_km} km</span>
+                              )}
+                              {h.expected_cost_inr != null && (
+                                <span className="badge badge-ok">~{formatInr(h.expected_cost_inr)}</span>
+                              )}
+                            </div>
+                            <strong style={{ fontSize: "0.94rem", color: "var(--text)" }}>
+                              {h.name}
+                            </strong>
+                            {(h.why_recommended_en || []).length > 0 && (
+                              <div className="muted" style={{ fontSize: "0.78rem" }}>
+                                {h.why_recommended_en[0]}
+                              </div>
+                            )}
+                            <div className="hosp-card-actions">
+                              <button
+                                type="button"
+                                className="btn btn-primary btn-sm"
+                                onClick={() => onAddHospitalPlan(h, specialty)}
+                              >
+                                + Add to Plan
+                              </button>
+                              <button
+                                type="button"
+                                className="btn btn-secondary btn-sm"
+                                onClick={() => {
+                                  onClose();
+                                  onJumpToHospital(h.hospital_id);
+                                }}
+                              >
+                                View
+                              </button>
+                              {maps && (
+                                <a className="btn btn-secondary btn-sm" href={maps} target="_blank" rel="noreferrer">
+                                  Map ↗
+                                </a>
+                              )}
+                              {tel && (
+                                <a className="btn btn-secondary btn-sm" href={tel}>
+                                  Call
+                                </a>
+                              )}
+                            </div>
+                          </div>
+                        </article>
+                      );
+                    })}
+                  </div>
+                </section>
+              )}
+
+              {/* INTERACTIVE MAP */}
+              <section className="card" style={{ marginBottom: 16 }}>
+                <div className="card-header" style={{ marginBottom: 10 }}>
+                  <div>
+                    <h2>Nearby Map View</h2>
+                    <p className="muted">
+                      Hover pins for hospitals, labs, Jan Aushadhi shops, blood banks, and ambulances.
+                    </p>
+                  </div>
+                </div>
+                <FacilityMap
+                  hospitals={suggested.length > 0 ? suggested : allMapData?.hospitals || []}
+                  labs={allMapData?.labs || []}
+                  stores={allMapData?.stores || []}
+                  bloodBanks={allMapData?.bloodBanks || []}
+                  ambulances={allMapData?.ambulances || []}
+                  coords={coords}
+                  highlightedHospitalId={suggested[0]?.hospital_id || null}
+                  height={270}
+                  compact
+                />
+              </section>
+
+              {/* 5-STEP CARE JOURNEY */}
+              {journey.length > 0 && (
+                <section className="card" style={{ marginBottom: 8 }}>
+                  <h3 style={{ margin: "0 0 8px", fontSize: "1rem" }}>
+                    5-Step Care &amp; Savings Plan
+                  </h3>
+                  <div className="journey-list">
+                    {journey.map((step, idx) => (
+                      <div className="journey-step" key={idx}>
+                        <div className="step-num">{step.step || idx + 1}</div>
+                        <div>
+                          <strong>{step.title || step.action}</strong>
+                          {step.detail && <div className="muted">{step.detail}</div>}
+                        </div>
+                      </div>
+                    ))}
+                  </div>
+                </section>
+              )}
+
+              {result.disclaimer && (
+                <p className="disclaimer">{result.disclaimer}</p>
+              )}
+            </>
+          )}
+        </div>
+
+        <form className="popout-footer" onSubmit={handleFollowUpSubmit}>
+          <button
+            type="button"
+            className="chatbot-mic-btn"
+            onClick={onStartVoice}
+            title="Speak follow-up"
+            aria-label="Speak follow-up query"
+          >
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#043b27" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+              <path d="M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3Z" />
+              <path d="M19 10v2a7 7 0 0 1-14 0v-2" />
+              <line x1="12" x2="12" y1="19" y2="22" />
+            </svg>
+          </button>
+          <input
+            id="popout-followup-input"
+            name="popout_followup"
+            type="text"
+            value={followUp}
+            onChange={(e) => setFollowUp(e.target.value)}
+            placeholder="Ask a follow-up in English, Hindi, or Hinglish…"
+          />
+          <button type="submit" className="btn btn-lime btn-sm">
+            Search
+          </button>
+        </form>
+      </div>
+    </div>
+  );
+}

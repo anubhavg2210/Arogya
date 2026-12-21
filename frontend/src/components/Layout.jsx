@@ -19,10 +19,24 @@ export default function Layout({
   selectedMember,
   onSelectMember,
   auth,
+  isRealAuth,
   onOpenAuth,
+  onGlobalSearch,
+  onGlobalVoice,
   children,
 }) {
   const [locMsg, setLocMsg] = useState("");
+  const [searchText, setSearchText] = useState("");
+
+  const handleSearchSubmit = (e) => {
+    e.preventDefault();
+    const trimmed = searchText.trim();
+    if (!trimmed) {
+      onGlobalVoice?.();
+      return;
+    }
+    onGlobalSearch?.(trimmed);
+  };
 
   const handleUseLocation = () => {
     setLocMsg("");
@@ -83,8 +97,32 @@ export default function Layout({
           <span className={`pill ${aiHealthStatus.ok ? "ok" : "err"}`}>
             {aiHealthStatus.label}
           </span>
-          <button type="button" className="btn btn-secondary btn-sm" onClick={onOpenAuth}>
-            {auth?.signedIn ? `${auth.name.split(" ")[0]} (Demo)` : "Google Sign In"}
+          <button
+            type="button"
+            className={`btn btn-sm ${isRealAuth ? "btn-secondary" : "btn-lime"}`}
+            onClick={onOpenAuth}
+          >
+            {isRealAuth ? (
+              <>
+                {auth.avatarUrl ? (
+                  <img
+                    src={auth.avatarUrl}
+                    alt=""
+                    className="topbar-avatar"
+                    referrerPolicy="no-referrer"
+                  />
+                ) : null}
+                <span>
+                  {(auth.name || "Account").split(" ")[0]} (
+                  {auth.mode === "google" || auth.provider === "google.com"
+                    ? "Google"
+                    : "JWT"}
+                  )
+                </span>
+              </>
+            ) : (
+              "Sign In"
+            )}
           </button>
         </div>
       </header>
@@ -163,6 +201,38 @@ export default function Layout({
             Use Bhopal Demo Location
           </button>
         </div>
+      </div>
+
+      <div className="global-search-bar">
+        <form className="global-search-form" onSubmit={handleSearchSubmit}>
+          <div className="global-search-wrap">
+            <input
+              id="global-health-search"
+              name="global_health_search"
+              type="text"
+              value={searchText}
+              onChange={(e) => setSearchText(e.target.value)}
+              placeholder="Describe your health problem, hospital, cost, or speak via mic (EN / हिंदी / Hinglish)..."
+              aria-label="Global health search"
+            />
+            <button
+              type="button"
+              className="global-mic-btn"
+              onClick={() => onGlobalVoice?.()}
+              title="Open Wispr-Flow Voice Assistant"
+              aria-label="Speak your health query"
+            >
+              <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="#043b27" strokeWidth="2.1" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                <path d="M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3Z" />
+                <path d="M19 10v2a7 7 0 0 1-14 0v-2" />
+                <line x1="12" x2="12" y1="19" y2="22" />
+              </svg>
+            </button>
+          </div>
+          <button type="submit" className="btn btn-lime">
+            {searchText.trim() ? "Search" : "Voice AI"}
+          </button>
+        </form>
       </div>
 
       <main className="main-content">{children}</main>
