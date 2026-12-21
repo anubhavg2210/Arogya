@@ -529,6 +529,22 @@ def test_ocr_short_line_no_false_med_match_and_narrative_summary(client) -> None
     assert labs["matches"] == []
     assert "X-Ray Abdomen" in labs["mentioned_tests_not_in_catalog"]
 
+    # OCR typo with omitted strength (e.g. "PAPACETAMOL") surfaces catalog options flagged confirm_strength
+    para = _match_medicines("Medicine\nPAPACETAMOL\nDose Route Start date Frequency\n8 QDS")
+    para_ids = {m["med_id"] for m in para["matches"]}
+    assert "MED_001" in para_ids  # Paracetamol 500mg
+    assert "MED_002" in para_ids  # Paracetamol 650mg
+    assert all(m["strength_confirmed"] is False for m in para["matches"])
+    assert all(m["match_confidence"] == "confirm_strength" for m in para["matches"])
+    # Mutually-exclusive unconfirmed strengths are NOT double-counted into automatic totals
+    assert para["total_jan_aushadhi_inr"] == 0.0
+
+    # Explicit strength ("Paracetamol 500mg") still blocks conflicting 650mg!
+    para500 = _match_medicines("Tab Paracetamol 500mg 1-0-1")
+    para500_ids = {m["med_id"] for m in para500["matches"]}
+    assert "MED_001" in para500_ids
+    assert "MED_002" not in para500_ids
+
     # Narrative reports without numeric blood markers produce excerpt bullets offline (never "no markers detected")
     summary = summarize_lab_report(
         "Capsule Endoscopy Report\nImpression: Multiple Jejuno-ileal ulcers.\nPossibilities: IBD, TB, Ischemic.\nAdv: 1. Xray abdomen to look for capsule.",

@@ -146,7 +146,11 @@ export default function MedicinesOcrPage({
       });
       const data = res.data;
       setOcrResult(data);
-      setSelectedMedIds((data?.jan_aushadhi?.matches || []).map((m, idx) => m.med_id || String(idx)));
+      setSelectedMedIds(
+        (data?.jan_aushadhi?.matches || [])
+          .filter((m) => m.strength_confirmed !== false)
+          .map((m, idx) => m.med_id || String(idx))
+      );
       setSelectedLabKeys((data?.lab_savings?.matches || []).map((t, idx) => `${t.recommended_lab_id || "lab"}-${t.test_name || idx}`));
       setReviewNotes(data?.raw_text || "");
     } catch (err) {
@@ -525,23 +529,30 @@ export default function MedicinesOcrPage({
               <div style={{ marginTop: 12 }}>
                 <h3 style={{ fontSize: "0.9rem", marginBottom: 4 }}>Jan Aushadhi Matches (Select to include in plan)</h3>
                 <p className="muted" style={{ fontSize: "0.78rem", marginBottom: 6 }}>
-                  Source: <code>medicines_jan_aushadhi.csv</code> — Confirm salt &amp; strength with a pharmacist or doctor before switching.
+                  Source: <code>medicines_jan_aushadhi.csv</code> — Confirm salt &amp; strength with a pharmacist or doctor before switching. Live store stock is not checked online.
                 </p>
+                {ocrResult.jan_aushadhi.matches.some((m) => m.strength_confirmed === false) && (
+                  <div className="alert alert-warn" style={{ marginBottom: 8, padding: "8px 10px", fontSize: "0.8rem" }}>
+                    <strong>Confirm exact strength:</strong> Strength (mg/ml) wasn&apos;t clearly visible on this scan. Multiple catalog options are shown unchecked below — tick the exact strength prescribed by your doctor.
+                  </div>
+                )}
                 <div className="table-wrap">
                   <table>
                     <thead>
                       <tr>
                         <th>Use</th>
                         <th>Medicine / Salt</th>
-                        <th>Jan Aushadhi</th>
-                        <th>Retail</th>
+                        <th>Jan Aushadhi Rate</th>
+                        <th>Retail Avg</th>
                         <th>Savings</th>
+                        <th>Availability</th>
                       </tr>
                     </thead>
                     <tbody>
                       {ocrResult.jan_aushadhi.matches.map((m, idx) => {
                         const key = m.med_id || String(idx);
                         const checked = selectedMedIds.includes(key);
+                        const needsStrength = m.strength_confirmed === false;
                         return (
                         <tr key={key}>
                           <td>
@@ -557,15 +568,31 @@ export default function MedicinesOcrPage({
                             />
                           </td>
                           <td>
-                            <strong>{m.matched_term || m.generic_salt}</strong>
-                            <div className="muted">{m.generic_salt} · {m.match_confidence || "candidate"}</div>
+                            <strong>{m.generic_salt}</strong>
+                            <div className="inline-meta" style={{ marginTop: 3 }}>
+                              <span className="muted" style={{ fontSize: "0.76rem" }}>
+                                {humanizeLabel(m.dosage_form)} · {m.pack_size || "—"}
+                                {m.matched_term ? ` · OCR: ${m.matched_term}` : ""}
+                              </span>
+                              <span className={`badge ${needsStrength ? "badge-warn" : "badge-ok"}`}>
+                                {needsStrength ? "Confirm strength" : humanizeLabel(m.match_confidence || "candidate")}
+                              </span>
+                            </div>
                           </td>
-                          <td className="nowrap">{formatInr(m.jan_aushadhi_price_inr)}</td>
+                          <td className="nowrap"><strong>{formatInr(m.jan_aushadhi_price_inr)}</strong></td>
                           <td className="nowrap">{formatInr(m.avg_retail_brand_price_inr)}</td>
                           <td className="nowrap">
                             {m.savings_inr != null ? (
                               <span className="badge badge-ok">Save {formatInr(m.savings_inr)}</span>
                             ) : "—"}
+                          </td>
+                          <td className="nowrap">
+                            <span className="badge badge-info">
+                              {m.jan_aushadhi_code ? `JA #${m.jan_aushadhi_code}` : "Catalog listed"}
+                            </span>
+                            <div className="muted" style={{ fontSize: "0.7rem", marginTop: 2 }}>
+                              Call Kendra for stock
+                            </div>
                           </td>
                         </tr>
                         );
@@ -573,6 +600,59 @@ export default function MedicinesOcrPage({
                     </tbody>
                   </table>
                 </div>
+
+                {Array.isArray(ocrResult.nearest_jan_aushadhi_stores) &&
+                  ocrResult.nearest_jan_aushadhi_stores.length > 0 && (
+                    <div className="subpanel" style={{ marginTop: 10, padding: "10px 12px" }}>
+                      <div style={{ fontSize: "0.84rem", fontWeight: 700, marginBottom: 6 }}>
+                        Nearest Jan Aushadhi Kendras (Confirm live stock &amp; rate by phone)
+                      </div>
+                      <div style={{ display: "flex", flexDirection: "column", gap: 6 }}>
+                        {ocrResult.nearest_jan_aushadhi_stores.map((s) => {
+                          const tel = sanitizeTelHref(s.phone);
+                          const maps = buildMapsUrl(s.latitude, s.longitude);
+                          return (
+                            <div
+                              key={s.store_id}
+                              style={{
+                                display: "flex",
+                                justifyContent: "space-between",
+                                alignItems: "flex-start",
+                                flexWrap: "wrap",
+                                gap: 8,
+                                fontSize: "0.79rem",
+                                paddingBottom: 6,
+                                borderBottom: "1px dashed var(--border)",
+                              }}
+                            >
+                              <div style={{ minWidth: 0, flex: "1 1 200px" }}>
+                                <strong>{s.kendra_name}</strong>
+                                {s.distance_km != null && (
+                                  <span className="badge" style={{ marginLeft: 6 }}>{s.distance_km} km</span>
+                                )}
+                                <div className="muted">{s.address}</div>
+                                {s.operating_hours && (
+                                  <div className="muted">Hours: {s.operating_hours}</div>
+                                )}
+                              </div>
+                              <div className="meta-links" style={{ marginTop: 0 }}>
+                                {tel && (
+                                  <a className="contact-link" href={tel}>
+                                    {s.phone}
+                                  </a>
+                                )}
+                                {maps && (
+                                  <a className="map-link" href={maps} target="_blank" rel="noreferrer">
+                                    Directions ↗
+                                  </a>
+                                )}
+                              </div>
+                            </div>
+                          );
+                        })}
+                      </div>
+                    </div>
+                  )}
               </div>
             )}
 

@@ -184,8 +184,107 @@ def _has_garbled_ocr(lines: list[str]) -> bool:
     return False
 
 
+_SALT_NOISE_TOKENS = {
+    "tablet",
+    "tablets",
+    "tab",
+    "tabs",
+    "capsule",
+    "capsules",
+    "cap",
+    "caps",
+    "syrup",
+    "suspension",
+    "oral",
+    "paediatric",
+    "pediatric",
+    "injection",
+    "inj",
+    "drop",
+    "drops",
+    "cream",
+    "gel",
+    "ointment",
+    "ip",
+    "bp",
+    "usp",
+    "pr",
+    "sr",
+    "er",
+    "xr",
+    "dt",
+    "mg",
+    "mcg",
+    "g",
+    "ml",
+    "iu",
+    "sodium",
+    "hydrochloride",
+    "potassium",
+    "hcl",
+    "plus",
+}
+
+
+def _active_salt_tokens(generic_salt: str) -> list[str]:
+    """Extract canonical active ingredient words from a catalog generic_salt string."""
+    cleaned = re.sub(r"\b\d+(?:\.\d+)?\s*(?:mg|mcg|g|ml|iu|%)\b", " ", generic_salt.lower())
+    cleaned = re.sub(r"[^a-z]+", " ", cleaned).replace("amoxycillin", "amoxicillin")
+    tokens: list[str] = []
+    for tok in cleaned.split():
+        if len(tok) >= 5 and tok not in _SALT_NOISE_TOKENS and tok not in tokens:
+            tokens.append(tok)
+    return tokens
+
+
+def _match_line_for_salt(salt_tokens: list[str], norm_lines: list[str]) -> tuple[float, str, str] | None:
+    """Match active salt token(s) against individual OCR lines (handles R->P typos like PAPACETAMOL)."""
+    if not salt_tokens or any(len(t) < 6 for t in salt_tokens):
+        return None
+    best: tuple[float, str, str] | None = None
+    for ln in norm_lines:
+        words = [w for w in ln.split() if len(w) >= 5 and not w.isdigit()]
+        if not words:
+            continue
+        scores: list[float] = []
+        hit_words: list[str] = []
+        for s_tok in salt_tokens:
+            if re.search(rf"\b{re.escape(s_tok)}\b", ln):
+                scores.append(100.0)
+                hit_words.append(s_tok)
+                continue
+            if _rf_fuzz is None:
+                scores.append(0.0)
+                continue
+            best_w = ""
+            best_sc = 0.0
+            for w in words:
+                if len(w) < len(s_tok) - 2 or len(w) > len(s_tok) + 2:
+                    continue
+                sc = float(_rf_fuzz.ratio(s_tok, w))
+                if sc > best_sc:
+                    best_sc = sc
+                    best_w = w
+            scores.append(best_sc)
+            if best_w:
+                hit_words.append(best_w)
+        if scores and min(scores) >= 86.0:
+            avg_sc = sum(scores) / len(scores)
+            if best is None or avg_sc > best[0]:
+                best = (avg_sc, ln, " + ".join(hit_words))
+    return best
+
+
 def _match_medicines(text: str, extra_names: list[str] | None = None) -> dict[str, Any]:
-    """Match scanned text against medicines_jan_aushadhi.csv with strict threshold."""
+    """Match scanned text against medicines_jan_aushadhi.csv with safe strength handling.
+
+    - Conflicting explicit strengths (e.g. 500mg vs 650mg) are strictly blocked.
+    - When a prescription names a valid single salt or OCR-typo variant (e.g. "PAPACETAMOL")
+      with NO strength specified, catalog options are surfaced marked
+      ``strength_confirmed=False`` / ``match_confidence="confirm_strength"`` so the user
+      can see indicative Jan Aushadhi rates, availability codes, and nearby stores while
+      confirming the exact strength with their doctor or pharmacist.
+    """
     meds = load_medicines()
     haystack_lines = [ln.strip() for ln in (text or "").splitlines() if ln.strip()]
     if extra_names:
@@ -216,7 +315,9 @@ def _match_medicines(text: str, extra_names: list[str] | None = None) -> dict[st
 
     matched: list[dict[str, Any]] = []
     seen_ids: set[str] = set()
+    confirmed_salt_keys: set[tuple[str, ...]] = set()
 
+    # Pass 1: Exact / brand+strength / full salt+strength matches
     for m in meds:
         best_score = 0.0
         matched_term = None
@@ -271,11 +372,15 @@ def _match_medicines(text: str, extra_names: list[str] | None = None) -> dict[st
         # Strict threshold (86) to prevent dangerous wrong-salt substitution guesses
         if best_score >= 86.0 and m["med_id"] not in seen_ids:
             seen_ids.add(m["med_id"])
+            salt_key = tuple(_active_salt_tokens(m["generic_salt"]))
+            if salt_key:
+                confirmed_salt_keys.add(salt_key)
             matched.append(
                 {
                     "med_id": m["med_id"],
                     "matched_term": matched_term,
                     "match_confidence": "exact" if best_score >= 95 else "close",
+                    "strength_confirmed": True,
                     "match_score": round(best_score, 1),
                     "generic_salt": m["generic_salt"],
                     "common_brands": m["common_brands"],
@@ -286,6 +391,7 @@ def _match_medicines(text: str, extra_names: list[str] | None = None) -> dict[st
                     "avg_retail_brand_price_inr": m["avg_retail_brand_price_inr"],
                     "savings_inr": m["savings_inr"],
                     "savings_percent": m["savings_percent"],
+                    "availability_status": "catalog_listed_confirm_stock",
                     "confirmation_notice": (
                         "Unconfirmed candidate match — always verify exact salt and strength "
                         "with your prescribing doctor or Jan Aushadhi pharmacist before switching."
@@ -293,8 +399,57 @@ def _match_medicines(text: str, extra_names: list[str] | None = None) -> dict[st
                 }
             )
 
-    total_retail = round(sum(x["avg_retail_brand_price_inr"] or 0.0 for x in matched), 2)
-    total_ja = round(sum(x["jan_aushadhi_price_inr"] or 0.0 for x in matched), 2)
+    # Pass 2: Base active-salt fallback ONLY when that salt had NO strength-confirmed match
+    # (e.g. OCR read "PAPACETAMOL" or "PARACETAMOL" with no mg/ml printed on the prescription).
+    for m in meds:
+        if m["med_id"] in seen_ids:
+            continue
+        salt_tokens = _active_salt_tokens(m["generic_salt"])
+        salt_key = tuple(salt_tokens)
+        if not salt_tokens or salt_key in confirmed_salt_keys:
+            continue
+        hit = _match_line_for_salt(salt_tokens, norm_lines)
+        if hit is None:
+            continue
+        score, matched_line, hit_word = hit
+        line_strengths = set(re.findall(r"\b(\d+(?:\.\d+)?)\s*(?:mg|mcg|g|ml)\b", matched_line))
+        salt_strengths = set(re.findall(r"\b(\d+(?:\.\d+)?)\s*(?:mg|mcg|g|ml)\b", m["generic_salt"].lower()))
+        # If the matched line explicitly specifies a strength, never show conflicting strengths
+        if line_strengths and salt_strengths and not line_strengths.issubset(salt_strengths):
+            continue
+        strength_ok = bool(line_strengths and line_strengths.issubset(salt_strengths))
+        seen_ids.add(m["med_id"])
+        matched.append(
+            {
+                "med_id": m["med_id"],
+                "matched_term": hit_word.upper() if hit_word else m["generic_salt"],
+                "match_confidence": "close" if strength_ok else "confirm_strength",
+                "strength_confirmed": strength_ok,
+                "match_score": round(score, 1),
+                "generic_salt": m["generic_salt"],
+                "common_brands": m["common_brands"],
+                "dosage_form": m["dosage_form"],
+                "pack_size": m["pack_size"],
+                "jan_aushadhi_code": m["jan_aushadhi_code"],
+                "jan_aushadhi_price_inr": m["jan_aushadhi_price_inr"],
+                "avg_retail_brand_price_inr": m["avg_retail_brand_price_inr"],
+                "savings_inr": m["savings_inr"],
+                "savings_percent": m["savings_percent"],
+                "availability_status": "catalog_listed_confirm_stock",
+                "confirmation_notice": (
+                    "Strength not detected in scan — confirm exact strength/form (e.g. tablet mg vs syrup) "
+                    "with your prescribing doctor or Jan Aushadhi pharmacist before buying."
+                    if not strength_ok
+                    else "Verify exact salt and strength with your prescribing doctor or pharmacist before switching."
+                ),
+            }
+        )
+
+    # Sum only strength-confirmed items automatically so mutually-exclusive strengths (500mg + 650mg + syrup)
+    # are never double-counted in the default plan cost delta.
+    billable = [x for x in matched if x.get("strength_confirmed", True)]
+    total_retail = round(sum(x["avg_retail_brand_price_inr"] or 0.0 for x in billable), 2)
+    total_ja = round(sum(x["jan_aushadhi_price_inr"] or 0.0 for x in billable), 2)
     return {
         "matches": matched,
         "total_retail_inr": total_retail,

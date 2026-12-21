@@ -328,7 +328,7 @@ def handle_chat(
     suggested_hospitals: list[dict[str, Any]] = []
     hospital_comparison: dict[str, Any] | None = None
     wants_hospitals = sym["routing_status"] == "matched" or re.search(
-        r"\b(hospital|doctor|clinic|compare|cost|feature|policy|insurance|pm-?jay|ayushman|cghs|lic|bhel|bhopal|अस्पताल|डॉक्टर|तुलना|खर्च)\b",
+        r"\b(hospital|doctor|clinic|compare|cost|feature|policy|insurance|covered|coverage|surgery|operation|replacement|cataract|pm-?jay|ayushman|cghs|lic|bhel|bhopal)\b|अस्पताल|डॉक्टर|तुलना|खर्च|सर्जरी|ऑपरेशन",
         message,
         re.I,
     )
