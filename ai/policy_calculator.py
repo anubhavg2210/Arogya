@@ -16,7 +16,7 @@ import re
 from typing import Any
 
 from ai.cost_predictor import predict_cost
-from ai.data_loader import haversine_km, load_hospitals, load_insurance_rules
+from ai.data_loader import haversine_km, hospital_matches_specialty, load_hospitals, load_insurance_rules
 
 _OPD_TYPES = {"opd", "consultation", "outpatient"}
 _IPD_TYPES = {"ipd", "hospitalization", "inpatient", "surgery", "day care"}
@@ -25,10 +25,12 @@ _ROOM_RANK: dict[str, int] = {
     "opd": 0,
     "general ward": 1,
     "general": 1,
+    "entitlement based": 1,
     "semi private": 2,
     "private": 3,
     "deluxe": 4,
     "suite": 5,
+    "icu": 6,
 }
 
 _ROOM_LABELS: dict[str, str] = {
@@ -74,11 +76,20 @@ def _scheme_matches_hospital(rule: dict[str, Any], cashless_schemes: list[str] |
     aliases.add(_norm(rule.get("plan_id")))
     aliases.add(_norm(rule.get("plan_name")))
     hosp_schemes = {_norm(s) for s in cashless_schemes if s}
-    return any(
-        alias and hs and (alias == hs or alias in hs or hs in alias)
-        for alias in aliases
-        for hs in hosp_schemes
-    )
+    for alias in aliases:
+        if not alias:
+            continue
+        for hs in hosp_schemes:
+            if not hs:
+                continue
+            if alias == hs:
+                return True
+            if len(alias) >= 4 and len(hs) >= 4 and (
+                re.search(rf"\b{re.escape(alias)}\b", hs)
+                or re.search(rf"\b{re.escape(hs)}\b", alias)
+            ):
+                return True
+    return False
 
 
 def _infer_policy_ids_from_text(message: str) -> list[str]:
@@ -95,6 +106,44 @@ def _infer_policy_ids_from_text(message: str) -> list[str]:
         if re.search(pat, low, re.I):
             found.append(pid)
     return found
+
+
+def _compute_waterfall_net(
+    amount: float,
+    unique_ids: list[str],
+    rules_by_id: dict[str, dict[str, Any]],
+    *,
+    is_opd: bool,
+    is_ipd: bool,
+    spec_norm: str,
+    hospital_cashless_schemes: list[str] | None,
+) -> float:
+    remaining = max(0.0, float(amount))
+    for pid in unique_ids:
+        rule = rules_by_id[pid]
+        if not rule.get("is_insurance", False):
+            continue
+        if is_opd and not rule.get("covers_opd", False):
+            continue
+        if is_ipd and not rule.get("covers_hospitalization", False):
+            continue
+        cats = {_norm(c) for c in rule.get("covered_categories", [])}
+        cat_ok = (not spec_norm) or (spec_norm in cats) or (spec_norm == "general" and "general medicine" in cats)
+        if not cat_ok:
+            continue
+        provider_type = rule.get("provider_type", "")
+        empaneled = _scheme_matches_hospital(rule, hospital_cashless_schemes)
+        if provider_type in {"government_scheme", "employer_group"} and not empaneled:
+            continue
+        if remaining <= 0:
+            break
+        copay_pct = float(rule.get("copay_percent") or 0.0)
+        annual_limit = rule.get("annual_limit_inr")
+        eligible_after_copay = max(0.0, remaining * (1.0 - copay_pct / 100.0))
+        deduction = min(eligible_after_copay, float(annual_limit)) if (annual_limit is not None and float(annual_limit) > 0) else eligible_after_copay
+        deduction_int = min(int(round(deduction)), int(round(remaining)))
+        remaining = max(0.0, remaining - deduction_int)
+    return remaining
 
 
 def calculate_multi_policy_oop(
@@ -313,9 +362,32 @@ def calculate_multi_policy_oop(
     gross_exp_int = int(round(gross_exp))
     net_exp_int = int(round(remaining))
     covered_int = max(0, gross_exp_int - net_exp_int)
-    ratio = (net_exp_int / gross_exp_int) if gross_exp_int > 0 else 1.0
-    net_low_int = int(round(gross_lo * ratio))
-    net_high_int = int(round(gross_hi * ratio))
+    net_low_int = int(
+        round(
+            _compute_waterfall_net(
+                gross_lo,
+                unique_ids,
+                rules_by_id,
+                is_opd=is_opd,
+                is_ipd=is_ipd,
+                spec_norm=spec_norm,
+                hospital_cashless_schemes=hospital_cashless_schemes,
+            )
+        )
+    )
+    net_high_int = int(
+        round(
+            _compute_waterfall_net(
+                gross_hi,
+                unique_ids,
+                rules_by_id,
+                is_opd=is_opd,
+                is_ipd=is_ipd,
+                spec_norm=spec_norm,
+                hospital_cashless_schemes=hospital_cashless_schemes,
+            )
+        )
+    )
 
     return {
         "gross_low_inr": int(round(gross_lo)),
@@ -336,6 +408,9 @@ def compare_hospitals_with_policies(
     specialty: str = "General Medicine",
     treatment_type: str = "surgery",
     room_category: str = "semi_private",
+    city_tier: str = "tier_2",
+    stay_days: int | None = None,
+    num_tests: int | None = None,
     plan_ids: list[str] | None = None,
     hospital_ids: list[str] | None = None,
     lat: float | None = None,
@@ -347,17 +422,24 @@ def compare_hospitals_with_policies(
     """Compare hospitals side-by-side: features vs gross cost vs post-policy net OOP."""
     all_hospitals = load_hospitals()
     spec_low = (specialty or "").strip().lower()
+    specialty_fallback_used = False
 
     if hospital_ids:
         id_set = {str(h).strip() for h in hospital_ids if h}
         candidates = [h for h in all_hospitals if h["hospital_id"] in id_set]
+    elif spec_low in {"emergency", "emergency medicine"}:
+        candidates = [h for h in all_hospitals if h.get("emergency_available") is True]
+        if not candidates:
+            candidates = list(all_hospitals)
+            specialty_fallback_used = True
     else:
         candidates = [
             h for h in all_hospitals
-            if not spec_low or any(spec_low in s.lower() or s.lower() in spec_low for s in h.get("specialties", []))
+            if not specialty or hospital_matches_specialty(h, specialty)
         ]
         if not candidates:
             candidates = list(all_hospitals)
+            specialty_fallback_used = True
 
     # Cache ML cost predictions per hospital category to stay ultra-fast (<5ms)
     cost_cache: dict[str, dict[str, Any]] = {}
@@ -370,11 +452,13 @@ def compare_hospitals_with_policies(
         cat = str(h.get("category") or "private").lower()
         if cat not in cost_cache:
             cost_cache[cat] = predict_cost(
-                city_tier="tier_2",
+                city_tier=city_tier or "tier_2",
                 hospital_category=cat,
                 specialty=specialty or "General Medicine",
                 treatment_type=tx_clean,
                 room_category=room_clean,
+                stay_days=stay_days,
+                num_tests=num_tests,
                 include_addons=include_addons,
             )
         gross = cost_cache[cat]
@@ -410,8 +494,8 @@ def compare_hospitals_with_policies(
                 "distance_km": dist,
                 "rating": h.get("rating"),
                 "operating_hours": h.get("operating_hours"),
-                "emergency_available": bool(h.get("emergency_available")),
-                "abdm_enabled": bool(h.get("abdm_enabled")),
+                "emergency_available": h.get("emergency_available"),
+                "abdm_enabled": h.get("abdm_enabled"),
                 "specialties": h.get("specialties", []),
                 "facilities": h.get("facilities", []),
                 "room_tiers": h.get("room_tiers", []),
@@ -419,6 +503,9 @@ def compare_hospitals_with_policies(
                 "features_count": len(h.get("facilities", [])) + (2 if h.get("emergency_available") else 0) + (1 if h.get("abdm_enabled") else 0),
                 "breakdown": gross.get("breakdown"),
                 "confidence_level": gross.get("confidence_level"),
+                "confidence_score": gross.get("confidence_score"),
+                "data_source": gross.get("data_source"),
+                "data_status": gross.get("data_status"),
                 **oop,
                 "maps_url": maps_url,
                 "app_link": f"/hospitals/{h['hospital_id']}",
@@ -430,9 +517,9 @@ def compare_hospitals_with_policies(
     elif preference == "best_facilities":
         items.sort(key=lambda x: (-x["features_count"], -(x["rating"] or 0.0), x["net_expected_inr"]))
     elif preference == "lowest_gross_cost":
-        items.sort(key=lambda x: (x["gross_expected_inr"], x["distance_km"] or 9999.0))
+        items.sort(key=lambda x: (x["gross_expected_inr"], x["distance_km"] if x["distance_km"] is not None else 9999.0))
     else:
-        items.sort(key=lambda x: (x["net_expected_inr"], -x["features_count"], x["distance_km"] or 9999.0))
+        items.sort(key=lambda x: (x["net_expected_inr"], -x["features_count"], x["distance_km"] if x["distance_km"] is not None else 9999.0))
 
     items = items[:limit]
     rules_by_id = {r["plan_id"]: r["plan_name"] for r in load_insurance_rules()}
@@ -440,8 +527,10 @@ def compare_hospitals_with_policies(
 
     return {
         "specialty": specialty or "General Medicine",
+        "specialty_fallback_used": specialty_fallback_used,
         "treatment_type": tx_clean,
         "room_category": room_clean,
+        "city_tier": city_tier or "tier_2",
         "include_addons": include_addons,
         "selected_plan_ids": selected_clean,
         "selected_plan_names": [rules_by_id[p] for p in selected_clean],

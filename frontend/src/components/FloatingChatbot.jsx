@@ -348,6 +348,22 @@ export default function FloatingChatbot({
     }
   };
 
+  useEffect(() => {
+    if (!open) return undefined;
+    const onKey = (e) => {
+      if (e.key === "Escape") {
+        stopVoice();
+        setOpen(false);
+      }
+    };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, [open]);
+
+  useEffect(() => {
+    document.documentElement.lang = langMode === "hi" ? "hi" : "en";
+  }, [langMode]);
+
   const handleSubmit = (e) => {
     e.preventDefault();
     sendMessage(input, { popout: true });
@@ -461,6 +477,13 @@ export default function FloatingChatbot({
 
               {lastAssistant?.payload && (
                 <div className="voice-last-card">
+                  {lastAssistant.payload?.symptom_routing?.recommended_specialty && !lastAssistant.payload?.is_emergency && (
+                    <div className="inline-meta" style={{ marginBottom: 6 }}>
+                      <span className="badge badge-info">
+                        Specialty: {lastAssistant.payload.symptom_routing.recommended_specialty}
+                      </span>
+                    </div>
+                  )}
                   <div style={{ fontSize: "0.8rem", lineHeight: 1.4 }}>
                     {String(lastAssistant.text || "").slice(0, 180)}
                     {String(lastAssistant.text || "").length > 180 ? "…" : ""}
@@ -485,6 +508,11 @@ export default function FloatingChatbot({
                   </div>
                 </div>
               )}
+
+              <div className="chat-disclaimer" style={{ textAlign: "center", width: "100%" }}>
+                {lastAssistant?.payload?.disclaimer ||
+                  "Navigation guidance only — not a medical diagnosis. In an emergency, call 108/112."}
+              </div>
 
               <div className="voice-doc-strip">
                 <button
@@ -512,6 +540,14 @@ export default function FloatingChatbot({
               {messages.map((m, idx) => (
                 <div key={idx} className={`chat-bubble ${m.role}`}>
                   <div style={{ whiteSpace: "pre-line" }}>{m.text}</div>
+
+                  {m.payload?.symptom_routing?.recommended_specialty && !m.payload?.is_emergency && (
+                    <div className="inline-meta" style={{ marginTop: 6 }}>
+                      <span className="badge badge-info">
+                        Suggested Specialty: {m.payload.symptom_routing.recommended_specialty}
+                      </span>
+                    </div>
+                  )}
 
                   {m.payload?.is_emergency && (
                     <div className="alert alert-err" style={{ margin: "8px 0 0", padding: "8px 10px" }}>
@@ -605,6 +641,27 @@ export default function FloatingChatbot({
                         })}
                       </div>
                     )}
+
+                  {Array.isArray(m.payload?.journey_steps) && m.payload.journey_steps.length > 0 && (
+                    <div className="chat-remedy-box" style={{ background: "#f8fafc", borderColor: "#d5e0d9" }}>
+                      <strong>Care Journey ({m.payload.journey_steps.length} steps):</strong>
+                      <ol style={{ margin: "4px 0 0", paddingLeft: 18, fontSize: "0.77rem", lineHeight: 1.4 }}>
+                        {m.payload.journey_steps.map((step, sIdx) => (
+                          <li key={step.step || sIdx}>
+                            <strong>{step.title || `Step ${step.step || sIdx + 1}`}:</strong>{" "}
+                            {step.detail || step.description || ""}
+                          </li>
+                        ))}
+                      </ol>
+                    </div>
+                  )}
+
+                  {m.payload && (
+                    <div className="chat-disclaimer">
+                      {m.payload.disclaimer ||
+                        "Navigation guidance only — not a medical diagnosis. Always consult a qualified doctor."}
+                    </div>
+                  )}
 
                   {m.payload && onOpenPopout && (
                     <div className="meta-links" style={{ marginTop: 6 }}>

@@ -233,6 +233,9 @@ def predict_cost(
         assumptions.append(f"Assumed num_tests={tests_norm}.")
     else:
         tests_norm = max(0, min(12, int(num_tests)))
+        if ttype_norm == "diagnostic" and tests_norm == 0:
+            tests_norm = 1
+            assumptions.append("Adjusted num_tests=1 minimum for diagnostic visit.")
 
     X = pd.DataFrame(
         [
@@ -262,14 +265,16 @@ def predict_cost(
     expected_out = gross_total if include_addons else base_c
 
     tree_low, tree_high, cv = _tree_spread_bounds(pipeline, X, max(gross_total, 1.0))
-    # Ensure tight sensible band: low <= expected <= high
+    cal_rel = float(bundle.get("calibrated_rel_halfwidth") or 0.22)
     scale = (expected_out / gross_total) if gross_total > 0 else 1.0
-    low_out = _round10(min(expected_out, max(tree_low * scale, expected_out * 0.78)))
-    high_out = _round10(max(expected_out, min(tree_high * scale, expected_out * 1.25)))
+    # Combine tree spread with conformal OOF residual quantile so empirical coverage stays honest
+    half_cal = expected_out * cal_rel
+    low_out = _round10(max(0.0, min(tree_low * scale, expected_out - half_cal)))
+    high_out = _round10(max(tree_high * scale, expected_out + half_cal))
     if low_out == expected_out and expected_out > 0:
-        low_out = _round10(expected_out * 0.88)
+        low_out = _round10(expected_out * 0.85)
     if high_out == expected_out and expected_out > 0:
-        high_out = _round10(expected_out * 1.12)
+        high_out = _round10(expected_out * 1.15)
 
     # Confidence indicator based on tree spread & fallback usage
     conf_score = round(max(0.25, min(0.92, 1.0 - cv * 1.5 - (0.20 if spec_fallback else 0.0) - (0.05 if assumptions else 0.0))), 2)
@@ -307,8 +312,8 @@ def predict_cost(
         "confidence_level": conf_level,
         "confidence_score": conf_score,
         "confidence_basis": (
-            "Ensemble tree variance across synthetic training data; lowered if specialty "
-            "fallback or default assumptions were applied."
+            f"Conformal 5-fold OOF residual quantile (±{cal_rel*100:.0f}%) combined with ensemble "
+            "tree variance across synthetic training data; lowered on fallback or defaults."
         ),
         "specialty_fallback_used": spec_fallback,
         "assumptions": assumptions,

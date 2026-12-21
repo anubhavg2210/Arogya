@@ -113,3 +113,18 @@ def update_plan(
     return envelope_json_response(
         family_service.update_plan(repo, user, plan_instance_id, payload)
     )
+
+
+@router.delete(
+    "/{plan_instance_id}",
+    responses={**_AUTH_RESPONSES, 404: {"model": ErrorResponse}},
+    summary="Delete an owned healthcare plan",
+)
+def delete_plan(
+    plan_instance_id: str,
+    user: UserProfile = Depends(get_current_user),
+    repo: UserDataRepository = Depends(get_user_data_repository),
+) -> JSONResponse:
+    return envelope_json_response(
+        family_service.delete_plan(repo, user, plan_instance_id)
+    )

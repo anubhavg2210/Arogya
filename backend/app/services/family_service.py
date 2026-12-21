@@ -30,21 +30,28 @@ DEMO_STORE_NOTE = (
     "(not persistent, not multi-worker safe, blocked when APP_ENV=production)."
 )
 
+POSTGRES_STORE_NOTE = (
+    "Module 4 user profiles, family members, plans, and reminders are persisted in PostgreSQL "
+    "with owner-scoped queries (user_id isolation)."
+)
+
 
 def _user_meta(
     *,
+    repo: UserDataRepository | None = None,
     count: int | None = None,
     total: int | None = None,
     limit: int | None = None,
     offset: int | None = None,
     extra_notes: list[str] | None = None,
 ) -> ResponseMeta:
-    notes = [DEMO_STORE_NOTE]
+    is_persistent = bool(getattr(repo, "is_persistent", False))
+    notes = [POSTGRES_STORE_NOTE if is_persistent else DEMO_STORE_NOTE]
     if extra_notes:
         notes.extend(extra_notes)
     kwargs: dict[str, Any] = {
-        "source": "synthetic_demo",
-        "data_status": "synthetic",
+        "source": "provider_supplied" if is_persistent else "synthetic_demo",
+        "data_status": "unverified" if is_persistent else "synthetic",
         "last_verified": None,
         "notes": notes,
     }
@@ -64,8 +71,8 @@ def _user_meta(
 # ---------------------------------------------------------------------------
 
 
-def get_me(user: UserProfile) -> ApiResponse[UserProfile]:
-    return ApiResponse(data=user, meta=_user_meta(), error=None)
+def get_me(user: UserProfile, repo: UserDataRepository | None = None) -> ApiResponse[UserProfile]:
+    return ApiResponse(data=user, meta=_user_meta(repo=repo), error=None)
 
 
 def update_preferences(
@@ -92,7 +99,7 @@ def update_preferences(
             message="Authenticated user record was not found.",
             details={},
         )
-    return ApiResponse(data=updated, meta=_user_meta(), error=None)
+    return ApiResponse(data=updated, meta=_user_meta(repo=repo), error=None)
 
 
 # ---------------------------------------------------------------------------
@@ -108,7 +115,7 @@ def create_member(
     member = repo.create_member(user.user_id, payload.model_dump())
     return ApiResponse(
         data=member,
-        meta=_user_meta(),
+        meta=_user_meta(repo=repo),
         error=None,
     )
 
@@ -120,7 +127,7 @@ def list_members(
     members = repo.list_members(user.user_id)
     return ApiResponse(
         data=members,
-        meta=_user_meta(count=len(members), total=len(members)),
+        meta=_user_meta(repo=repo, count=len(members), total=len(members)),
         error=None,
     )
 
@@ -139,7 +146,7 @@ def get_member(
         )
     return ApiResponse(
         data=member,
-        meta=_user_meta(),
+        meta=_user_meta(repo=repo),
         error=None,
     )
 
@@ -179,7 +186,7 @@ def update_member(
         )
     return ApiResponse(
         data=member,
-        meta=_user_meta(),
+        meta=_user_meta(repo=repo),
         error=None,
     )
 
@@ -217,7 +224,7 @@ def delete_member(
         )
     return ApiResponse(
         data=DeleteMemberData(deleted=True, member_id=member_id),
-        meta=_user_meta(),
+        meta=_user_meta(repo=repo),
         error=None,
     )
 
@@ -251,7 +258,7 @@ def create_plan(
             message="Family member was not found.",
             details={},
         )
-    return ApiResponse(data=plan, meta=_user_meta(), error=None)
+    return ApiResponse(data=plan, meta=_user_meta(repo=repo), error=None)
 
 
 def list_plans(
@@ -276,7 +283,7 @@ def list_plans(
     page = all_plans[offset : offset + limit]
     return ApiResponse(
         data=page,
-        meta=_user_meta(count=len(page), total=total, limit=limit, offset=offset),
+        meta=_user_meta(repo=repo, count=len(page), total=total, limit=limit, offset=offset),
         error=None,
     )
 
@@ -293,7 +300,7 @@ def get_plan(
             message="Healthcare plan was not found.",
             details={},
         )
-    return ApiResponse(data=plan, meta=_user_meta(), error=None)
+    return ApiResponse(data=plan, meta=_user_meta(repo=repo), error=None)
 
 
 def update_plan(
@@ -345,7 +352,26 @@ def update_plan(
             message="Healthcare plan was not found.",
             details={},
         )
-    return ApiResponse(data=updated, meta=_user_meta(), error=None)
+    return ApiResponse(data=updated, meta=_user_meta(repo=repo), error=None)
+
+
+def delete_plan(
+    repo: UserDataRepository,
+    user: UserProfile,
+    plan_instance_id: str,
+) -> ApiResponse[dict[str, Any]]:
+    deleted = repo.delete_plan(user.user_id, plan_instance_id)
+    if not deleted:
+        raise NotFoundError(
+            code="plan_not_found",
+            message="Healthcare plan was not found.",
+            details={},
+        )
+    return ApiResponse(
+        data={"deleted": True, "plan_instance_id": plan_instance_id},
+        meta=_user_meta(repo=repo),
+        error=None,
+    )
 
 
 # ---------------------------------------------------------------------------
@@ -383,7 +409,7 @@ def create_reminder(
             message="Family member was not found.",
             details={},
         )
-    return ApiResponse(data=reminder, meta=_user_meta(), error=None)
+    return ApiResponse(data=reminder, meta=_user_meta(repo=repo), error=None)
 
 
 def list_reminders(
@@ -404,7 +430,7 @@ def list_reminders(
         )
 
     all_reminders = repo.list_reminders(
-        user.user_id,
+        user_id=user.user_id,
         member_id=member_id,
         upcoming_only=upcoming_only,
         is_completed=is_completed,
@@ -413,7 +439,7 @@ def list_reminders(
     page = all_reminders[offset : offset + limit]
     return ApiResponse(
         data=page,
-        meta=_user_meta(count=len(page), total=total, limit=limit, offset=offset),
+        meta=_user_meta(repo=repo, count=len(page), total=total, limit=limit, offset=offset),
         error=None,
     )
 
@@ -446,4 +472,23 @@ def update_reminder(
             message="Reminder was not found.",
             details={},
         )
-    return ApiResponse(data=updated, meta=_user_meta(), error=None)
+    return ApiResponse(data=updated, meta=_user_meta(repo=repo), error=None)
+
+
+def delete_reminder(
+    repo: UserDataRepository,
+    user: UserProfile,
+    reminder_id: str,
+) -> ApiResponse[dict[str, Any]]:
+    deleted = repo.delete_reminder(user.user_id, reminder_id)
+    if not deleted:
+        raise NotFoundError(
+            code="reminder_not_found",
+            message="Reminder was not found.",
+            details={},
+        )
+    return ApiResponse(
+        data={"deleted": True, "reminder_id": reminder_id},
+        meta=_user_meta(repo=repo),
+        error=None,
+    )

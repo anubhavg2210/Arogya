@@ -73,13 +73,15 @@ export default function CostCoveragePage({ coords, selectedMember, onAddCostPlan
   useEffect(() => {
     apiFetch("/api/hospitals?limit=50")
       .then((res) => setHospitals(res.data || []))
-      .catch(() => {});
+      .catch((err) => setCostError(`Could not load hospital list: ${err.message}`));
     fetch("/data/insurance_rules.json")
       .then((r) => (r.ok ? r.json() : []))
       .then((data) => {
         if (Array.isArray(data)) setRules(data);
       })
-      .catch(() => {});
+      .catch(() => {
+        // Fallback demo policy list remains active when static /data mount is unavailable
+      });
   }, []);
 
   const policyOptions = (rules.length > 0 ? rules : FALLBACK_POLICIES).filter(
@@ -682,6 +684,30 @@ export default function CostCoveragePage({ coords, selectedMember, onAddCostPlan
                 <div className="value">{formatInr(mlCostResult.expected_inr)}</div>
               </div>
             </div>
+            <div className="inline-meta" style={{ marginBottom: 8 }}>
+              <span className="badge badge-info">
+                Confidence: {humanizeLabel(mlCostResult.confidence_level)}
+                {mlCostResult.confidence_score != null
+                  ? ` (${Math.round(Number(mlCostResult.confidence_score) * 100)}%)`
+                  : ""}
+              </span>
+              <span className="badge">
+                Source: {mlCostResult.data_source || mlCostResult.source || "synthetic_demo"}
+              </span>
+              <span className="badge badge-warn">
+                Status: {humanizeLabel(mlCostResult.data_status || "synthetic")}
+              </span>
+            </div>
+            {mlCostResult.confidence_basis && (
+              <p className="muted" style={{ fontSize: "0.78rem", marginBottom: 8 }}>
+                {mlCostResult.confidence_basis}
+              </p>
+            )}
+            {Array.isArray(mlCostResult.assumptions) && mlCostResult.assumptions.length > 0 && (
+              <p className="muted" style={{ fontSize: "0.76rem", marginBottom: 8 }}>
+                <strong>Assumptions:</strong> {mlCostResult.assumptions.join(" · ")}
+              </p>
+            )}
             {mlCostResult.breakdown && (
               <div className="table-wrap">
                 <table>

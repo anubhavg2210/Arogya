@@ -76,6 +76,14 @@ export default function AuthModal({
   const gsiCallbacksRef = useRef({ onDirectGoogleSuccess, onClose, onAuthComplete, consentChoice });
   gsiCallbacksRef.current = { onDirectGoogleSuccess, onClose, onAuthComplete, consentChoice };
 
+  useEffect(() => {
+    const onKey = (e) => {
+      if (e.key === "Escape") onClose?.();
+    };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, [onClose]);
+
   const isRealSession =
     Boolean(auth?.signedIn) && (auth?.mode === "firebase" || auth?.mode === "google");
 

@@ -79,6 +79,10 @@ def list_hospitals(
     max_distance_km: float | None = None,
     emergency: bool | None = None,
     abdm_enabled: bool | None = None,
+    max_fee_inr: float | None = None,
+    facility: str | None = None,
+    cashless_scheme: str | None = None,
+    available_day: str | None = None,
     limit: int = 20,
     offset: int = 0,
 ) -> ApiResponse[list[HospitalWithDoctors]]:
@@ -92,6 +96,9 @@ def list_hospitals(
 
     specialty_lower = specialty.strip().lower() if specialty and specialty.strip() else None
     category_lower = category.strip().lower() if category and category.strip() else None
+    facility_lower = facility.strip().lower() if facility and facility.strip() else None
+    scheme_lower = cashless_scheme.strip().lower() if cashless_scheme and cashless_scheme.strip() else None
+    day_prefix = available_day.strip().lower()[:3] if available_day and available_day.strip() else None
 
     matched_entries: list[tuple[Hospital, list[Doctor], float | None]] = []
 
@@ -101,6 +108,14 @@ def list_hospitals(
         if emergency is not None and hospital.emergency_available is not emergency:
             continue
         if abdm_enabled is not None and hospital.abdm_enabled is not abdm_enabled:
+            continue
+        if facility_lower is not None and not any(
+            facility_lower in f.lower() for f in hospital.facilities
+        ):
+            continue
+        if scheme_lower is not None and not any(
+            scheme_lower in s.lower() for s in hospital.cashless_schemes
+        ):
             continue
 
         all_doctors = doctors_map.get(hospital.hospital_id, [])
@@ -112,6 +127,22 @@ def list_hospitals(
                 continue
         else:
             nested_doctors = all_doctors
+
+        if max_fee_inr is not None:
+            nested_doctors = [
+                d for d in nested_doctors
+                if d.consultation_fee_inr is not None and d.consultation_fee_inr <= max_fee_inr
+            ]
+            if not nested_doctors:
+                continue
+
+        if day_prefix is not None:
+            nested_doctors = [
+                d for d in nested_doctors
+                if any(str(day).strip().lower().startswith(day_prefix) for day in d.availability_days)
+            ]
+            if not nested_doctors:
+                continue
 
         distance_km = _compute_distance(coords, hospital.latitude, hospital.longitude)
         if max_distance_km is not None:
@@ -152,6 +183,44 @@ def list_hospitals(
         include_abdm_note=True,
     )
     return ApiResponse(data=items, meta=meta, error=None)
+
+
+def list_doctors(
+    repo: FacilityRepository,
+    *,
+    specialty: str | None = None,
+    hospital_id: str | None = None,
+    max_fee_inr: float | None = None,
+    available_day: str | None = None,
+) -> ApiResponse[list[dict]]:
+    hospitals = repo.list_hospitals()
+    hosp_by_id = {h.hospital_id: h for h in hospitals}
+    if hospital_id:
+        h_ids = [hospital_id] if hospital_id in hosp_by_id else []
+    else:
+        h_ids = list(hosp_by_id.keys())
+    doctors_map = repo.list_doctors_for_hospitals(h_ids)
+    spec_low = specialty.strip().lower() if specialty and specialty.strip() else None
+    day_prefix = available_day.strip().lower()[:3] if available_day and available_day.strip() else None
+
+    out: list[dict] = []
+    prov: list = []
+    for hid in h_ids:
+        h = hosp_by_id[hid]
+        for d in doctors_map.get(hid, []):
+            if spec_low and spec_low not in d.specialty.lower():
+                continue
+            if max_fee_inr is not None and (d.consultation_fee_inr is None or d.consultation_fee_inr > max_fee_inr):
+                continue
+            if day_prefix and not any(str(day).strip().lower().startswith(day_prefix) for day in d.availability_days):
+                continue
+            row = d.model_dump()
+            row["hospital_name"] = h.name
+            row["hospital_category"] = h.category
+            out.append(row)
+            prov.append(d)
+    meta = build_response_meta(prov, count=len(out), total=len(out))
+    return ApiResponse(data=out, meta=meta, error=None)
 
 
 def get_hospital_detail(

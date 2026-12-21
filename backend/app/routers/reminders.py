@@ -99,3 +99,18 @@ def update_reminder(
     return envelope_json_response(
         family_service.update_reminder(repo, user, reminder_id, payload)
     )
+
+
+@router.delete(
+    "/{reminder_id}",
+    responses={**_AUTH_RESPONSES, 404: {"model": ErrorResponse}},
+    summary="Delete an owned reminder",
+)
+def delete_reminder(
+    reminder_id: str,
+    user: UserProfile = Depends(get_current_user),
+    repo: UserDataRepository = Depends(get_user_data_repository),
+) -> JSONResponse:
+    return envelope_json_response(
+        family_service.delete_reminder(repo, user, reminder_id)
+    )

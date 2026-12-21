@@ -179,6 +179,7 @@ function Headline() {
             <img
               key={src}
               src={src}
+              alt=""
               style={{
                 left: `calc(50% + ${(i - 2) * 90 - 75}px)`,
                 top: 288 - i * 30,

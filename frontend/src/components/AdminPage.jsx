@@ -27,6 +27,8 @@ export default function AdminPage({ onBack }) {
 
   // Edit Cost Record form
   const [costId, setCostId] = useState("COST_001");
+  const [costHospitalId, setCostHospitalId] = useState("");
+  const [costCityTier, setCostCityTier] = useState("tier_2");
   const [costTreatment, setCostTreatment] = useState("Total Knee Replacement (Unilateral)");
   const [costType, setCostType] = useState("surgery");
   const [costSpecialty, setCostSpecialty] = useState("Orthopedics");
@@ -35,6 +37,9 @@ export default function AdminPage({ onBack }) {
   const [costMin, setCostMin] = useState("145000");
   const [costExpected, setCostExpected] = useState("175000");
   const [costMax, setCostMax] = useState("215000");
+  const [costDiag, setCostDiag] = useState("");
+  const [costMeds, setCostMeds] = useState("");
+  const [costFollowup, setCostFollowup] = useState("");
   const [costConfidence, setCostConfidence] = useState("medium");
   const [costDataSource, setCostDataSource] = useState("admin_portal_update");
 
@@ -160,6 +165,8 @@ export default function AdminPage({ onBack }) {
         method: "PUT",
         headers: authHeaders(),
         body: JSON.stringify({
+          hospital_id: costHospitalId.trim() || null,
+          city_tier: costCityTier.trim() || null,
           treatment_name: costTreatment.trim(),
           treatment_type: costType,
           specialty: costSpecialty.trim(),
@@ -168,6 +175,9 @@ export default function AdminPage({ onBack }) {
           cost_min_inr: minV,
           cost_expected_inr: expV,
           cost_max_inr: maxV,
+          est_diagnostics_inr: costDiag !== "" ? Number(costDiag) : null,
+          est_medicines_inr: costMeds !== "" ? Number(costMeds) : null,
+          est_followup_inr: costFollowup !== "" ? Number(costFollowup) : null,
           confidence_level: costConfidence,
           data_source: costDataSource.trim() || "admin_portal_update",
         }),
@@ -207,18 +217,32 @@ export default function AdminPage({ onBack }) {
             </p>
           </div>
         </div>
-        <form onSubmit={handleSaveToken} style={{ display: "flex", gap: 10, flexWrap: "wrap" }}>
-          <input
-            type="password"
-            value={adminToken}
-            onChange={(e) => setAdminToken(e.target.value)}
-            placeholder="Optional: paste Firebase or Google ID Token (Bearer)"
-            aria-label="Firebase or Google ID Token"
-            style={{ flex: "1 1 320px" }}
-          />
+        <form onSubmit={handleSaveToken} style={{ display: "flex", gap: 10, flexWrap: "wrap", alignItems: "flex-end" }}>
+          <label className="field" htmlFor="adm-bearer-token" style={{ flex: "1 1 320px" }}>
+            Bearer Token Override (Optional if already signed in)
+            <input
+              id="adm-bearer-token"
+              type="password"
+              value={adminToken}
+              onChange={(e) => setAdminToken(e.target.value)}
+              placeholder="Paste Firebase or Google ID Token"
+            />
+          </label>
           <button type="submit" className="btn btn-primary btn-sm" disabled={loading}>
             {loading ? "Verifying..." : "Authenticate & Refresh"}
           </button>
+          {adminToken && (
+            <button
+              type="button"
+              className="btn btn-secondary btn-sm"
+              onClick={() => {
+                sessionStorage.removeItem("arogyanav_admin_token");
+                setAdminToken("");
+              }}
+            >
+              Clear Token
+            </button>
+          )}
         </form>
         {statusMsg && <div className="alert alert-ok" style={{ marginTop: 10 }}>{statusMsg}</div>}
         {errorMsg && <div className="alert alert-err" style={{ marginTop: 10 }}>{errorMsg}</div>}
@@ -380,6 +404,18 @@ export default function AdminPage({ onBack }) {
                 Cost Record ID
                 <input id="adm-cost-id" value={costId} onChange={(e) => setCostId(e.target.value)} required />
               </label>
+              <label className="field" htmlFor="adm-cost-hosp">
+                Hospital ID (Optional)
+                <input id="adm-cost-hosp" value={costHospitalId} onChange={(e) => setCostHospitalId(e.target.value)} placeholder="e.g. HOSP_008" />
+              </label>
+              <label className="field" htmlFor="adm-cost-tier">
+                City Tier
+                <select id="adm-cost-tier" value={costCityTier} onChange={(e) => setCostCityTier(e.target.value)}>
+                  <option value="tier_1">Tier 1</option>
+                  <option value="tier_2">Tier 2</option>
+                  <option value="tier_3">Tier 3</option>
+                </select>
+              </label>
               <label className="field" htmlFor="adm-cost-type">
                 Treatment Type
                 <select id="adm-cost-type" value={costType} onChange={(e) => setCostType(e.target.value)}>
@@ -427,6 +463,18 @@ export default function AdminPage({ onBack }) {
               <label className="field" htmlFor="adm-cost-max">
                 Max Cost (INR)
                 <input id="adm-cost-max" type="number" min="0" value={costMax} onChange={(e) => setCostMax(e.target.value)} required />
+              </label>
+              <label className="field" htmlFor="adm-cost-diag">
+                Est. Diagnostics (INR)
+                <input id="adm-cost-diag" type="number" min="0" value={costDiag} onChange={(e) => setCostDiag(e.target.value)} placeholder="Optional" />
+              </label>
+              <label className="field" htmlFor="adm-cost-meds">
+                Est. Medicines (INR)
+                <input id="adm-cost-meds" type="number" min="0" value={costMeds} onChange={(e) => setCostMeds(e.target.value)} placeholder="Optional" />
+              </label>
+              <label className="field" htmlFor="adm-cost-fup">
+                Est. Follow-up (INR)
+                <input id="adm-cost-fup" type="number" min="0" value={costFollowup} onChange={(e) => setCostFollowup(e.target.value)} placeholder="Optional" />
               </label>
               <label className="field" htmlFor="adm-cost-conf">
                 Confidence Level

@@ -43,6 +43,15 @@ export default function ResultsPopout({
   const [hospCompare, setHospCompare] = useState(null);
   const [hospCmpLoading, setHospCmpLoading] = useState(false);
 
+  useEffect(() => {
+    if (!open) return undefined;
+    const onKey = (e) => {
+      if (e.key === "Escape") onClose?.();
+    };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, [open, onClose]);
+
   const specialty =
     result?.symptom_routing?.recommended_specialty ||
     result?.suggested_hospitals?.[0]?.specialties?.[0] ||
@@ -542,15 +551,28 @@ export default function ResultsPopout({
                               {h.expected_cost_inr != null && (
                                 <span className="badge badge-ok">~{formatInr(h.expected_cost_inr)}</span>
                               )}
+                              {h.confidence_level && (
+                                <span className="badge badge-info">
+                                  Conf: {humanizeLabel(h.confidence_level)}
+                                </span>
+                              )}
                             </div>
                             <strong style={{ fontSize: "0.94rem", color: "var(--text)" }}>
                               {h.name}
                             </strong>
-                            {(h.why_recommended_en || []).length > 0 && (
-                              <div className="muted" style={{ fontSize: "0.78rem" }}>
-                                {h.why_recommended_en[0]}
-                              </div>
-                            )}
+                            {(() => {
+                              const reasons =
+                                result?.lang === "hi" && Array.isArray(h.why_recommended_hi) && h.why_recommended_hi.length > 0
+                                  ? h.why_recommended_hi
+                                  : h.why_recommended_en || [];
+                              return reasons.length > 0 ? (
+                                <ul className="muted" style={{ fontSize: "0.76rem", margin: "2px 0 0", paddingLeft: 16 }}>
+                                  {reasons.map((r, rIdx) => (
+                                    <li key={rIdx}>{r}</li>
+                                  ))}
+                                </ul>
+                              ) : null;
+                            })()}
                             <div className="hosp-card-actions">
                               <button
                                 type="button"

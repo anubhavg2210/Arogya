@@ -151,12 +151,12 @@ def create_app(settings: Settings | None = None) -> FastAPI:
     repo_root = Path(__file__).resolve().parents[2]
     data_dir = repo_root / "data"
     frontend_dist = repo_root / "frontend" / "dist"
-    frontend_dir = frontend_dist if frontend_dist.is_dir() else (repo_root / "frontend")
     if data_dir.is_dir():
         application.mount("/data", StaticFiles(directory=str(data_dir)), name="data")
-    if frontend_dir.is_dir():
+    # Never fall back to mounting raw frontend/ (it contains frontend/.env).
+    if frontend_dist.is_dir():
         application.mount(
-            "/", StaticFiles(directory=str(frontend_dir), html=True), name="frontend"
+            "/", StaticFiles(directory=str(frontend_dist), html=True), name="frontend"
         )
 
     return application

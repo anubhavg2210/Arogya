@@ -30,7 +30,11 @@ from ai.symptom_router import (
 )
 
 _POLICY_TRIGGER_RE = re.compile(
-    r"\b(ayushman|pm-?jay|pmjay|cghs|lic|bhel|policybazaar|policy|insurance|cover|coverage|cashless|bima|बीमा|आयुष्मान|कवर|पॉलिसी)\b",
+    r"\b(ayushman|pm-?jay|pmjay|cghs|lic|bhel|policybazaar|policy|insurance|cover|covered|coverage|cashless|bima)\b|बीमा|आयुष्मान|कवर|पॉलिसी",
+    re.IGNORECASE,
+)
+_UNSAFE_DIAGNOSIS_RE = re.compile(
+    r"\b(you definitely have|confirmed diagnosis|i diagnose you with|you are diagnosed with|take \d+\s*mg)\b",
     re.IGNORECASE,
 )
 _PLAN_TRIGGER_RE = re.compile(
@@ -301,7 +305,7 @@ def handle_chat(
         inferred_room = "semi_private"
     if re.search(r"\b(private\s+room|single\s+room)\b", message, re.I) and inferred_tx_type != "opd":
         inferred_room = "private"
-    elif re.search(r"\b(general\s+ward|general)\b", message, re.I) and inferred_tx_type != "opd":
+    elif re.search(r"\b(general\s+ward)\b", message, re.I) and inferred_tx_type != "opd":
         inferred_room = "general_ward"
 
     mentioned_policies = infer_policy_ids_from_text(message)
@@ -329,12 +333,19 @@ def handle_chat(
         re.I,
     )
     if wants_hospitals:
+        active_scheme_hint = (
+            "PM-JAY" if "pmjay_demo" in effective_policies else (
+                "CGHS" if "cghs_demo" in effective_policies else (
+                    "BHEL" if "bhel_demo" in effective_policies else None
+                )
+            )
+        )
         suggested_hospitals = rank_hospitals(
             specialty=specialty,
             lat=lat,
             lng=lng,
             preference=preference,
-            scheme="PM-JAY" if ("pmjay_demo" in effective_policies) else None,
+            scheme=active_scheme_hint,
             limit=3,
             cost_estimator=predict_cost,
         )
@@ -385,9 +396,13 @@ def handle_chat(
                 lang=detected_lang,
             )
 
-    # 6. Personalized 5-step journey
+    # 6. Personalized 5-step journey (also generated for direct specialty/cost/surgery queries)
     top_hosp = suggested_hospitals[0] if suggested_hospitals else None
-    journey = _build_journey(specialty, top_hosp, detected_lang, sym.get("safe_home_remedy")) if sym["routing_status"] == "matched" else []
+    journey = (
+        _build_journey(specialty, top_hosp, detected_lang, sym.get("safe_home_remedy"))
+        if (sym["routing_status"] == "matched" or (top_hosp and wants_hospitals))
+        else []
+    )
 
     # 7. Action links & optional My Plans payload
     action_links: list[dict[str, str]] = []
@@ -500,8 +515,11 @@ def handle_chat(
                         llm_engine=f"{provider}_emergency_guard",
                         disclaimer=disclaimer,
                     )
-                reply_text = polished["reply_text"].strip()
-                llm_engine = provider
+                if _UNSAFE_DIAGNOSIS_RE.search(polished["reply_text"]):
+                    llm_engine = "deterministic_safety_override"
+                else:
+                    reply_text = polished["reply_text"].strip()
+                    llm_engine = provider
         else:
             allowed_specs = ", ".join(sorted(set(_CANONICAL_SPECIALTIES.values())))
             guided = llm_client.complete_json(
@@ -548,8 +566,11 @@ def handle_chat(
                         llm_engine=f"{provider}_emergency_guard",
                         disclaimer=disclaimer,
                     )
-                reply_text = guided["reply_text"].strip()
-                llm_engine = provider
+                if _UNSAFE_DIAGNOSIS_RE.search(guided["reply_text"]):
+                    llm_engine = "deterministic_safety_override"
+                else:
+                    reply_text = guided["reply_text"].strip()
+                    llm_engine = provider
                 if guided.get("is_health_query") is True and not suggested_hospitals:
                     specialty = _normalize_specialty(guided.get("recommended_specialty"))
                     sym = {

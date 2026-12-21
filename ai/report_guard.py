@@ -71,8 +71,9 @@ MYTH_RULES: list[dict[str, Any]] = [
         "id": "stop_prescribed_meds",
         "severity": "high",
         "keywords": [
-            "stop insulin", "stop bp medicine", "stop diabetes pill", "stop taking medicine",
-            "quit my medicine", "replace insulin", "dawai band kar", "dawa band",
+            "stop insulin", "stop bp medicine", "stop my bp", "stop bp tablet",
+            "stop diabetes pill", "stop taking medicine", "quit my medicine",
+            "replace insulin", "dawai band kar", "dawa band",
             "insuline band", "bp ki goli band", "दवा बंद कर", "इंसुलिन बंद",
         ],
         "warning_en": "Do not stop, skip, or replace doctor-prescribed medicines (such as insulin, BP, thyroid, or heart tablets) on your own. Always discuss changes with your prescribing doctor.",
@@ -105,19 +106,28 @@ MYTH_RULES: list[dict[str, Any]] = [
 
 
 def _extract_number_near(text: str, end_idx: int) -> float | None:
-    """Grab the first realistic numeric value shortly after a lab marker name."""
+    """Grab the first realistic numeric value shortly after a lab marker name, honoring Indian/lab units."""
     window = text[end_idx : end_idx + 45]
     # Remove parenthesized marker tags like (25-OH) before reading numeric value
     window = re.sub(r"\([^)]*\)", " ", window)
-    # Remove reference ranges like "12.0 - 17.5" only after capturing first value
-    match = re.search(r"[:=\-\s]{0,6}(\d{1,3}(?:,\d{3})+|\d+(?:\.\d+)?)", window)
+    match = re.search(
+        r"[:=\-\s]{0,6}(\d{1,3}(?:,\d{3})+|\d+(?:\.\d+)?)\s*(lakhs?|lacs?|thousands?|k/u?l|x\s*10\^?3|×\s*10\^?3|x10³|×10³)?",
+        window,
+        re.IGNORECASE,
+    )
     if not match:
         return None
     raw_num = match.group(1).replace(",", "")
     try:
-        return float(raw_num)
+        val = float(raw_num)
     except ValueError:
         return None
+    unit_hint = (match.group(2) or "").lower().replace(" ", "")
+    if unit_hint in {"lakh", "lakhs", "lac", "lacs"}:
+        val *= 100000.0
+    elif unit_hint in {"thousand", "thousands", "k/ul", "k/l", "x10^3", "x103", "×10^3", "×103", "x10³", "×10³"}:
+        val *= 1000.0
+    return val
 
 
 def parse_lab_markers(ocr_text: str) -> list[dict[str, Any]]:
@@ -344,11 +354,19 @@ def summarize_lab_report(
 
 
 def detect_health_myths(text: str, lang: str = "en") -> dict[str, Any]:
-    """Detect viral miracle-cure claims, unsafe remedies, or stopping-med advice."""
+    """Detect viral miracle-cure claims, unsafe remedies, or stopping-med advice (negation-aware)."""
     low = (text or "").strip().lower()
     flags: list[dict[str, Any]] = []
     for rule in MYTH_RULES:
-        hits = [kw for kw in rule["keywords"] if kw in low]
+        hits: list[str] = []
+        for kw in rule["keywords"]:
+            idx = low.find(kw)
+            if idx == -1:
+                continue
+            prefix = low[max(0, idx - 18) : idx]
+            if re.search(r"\b(never|don'?t|do not|avoid|kabhi mat|mat|न करें|कभी न)\s+$", prefix):
+                continue
+            hits.append(kw)
         if hits:
             flags.append(
                 {
@@ -432,8 +450,9 @@ def _best_benchmark_for_item(item_name: str) -> dict[str, Any] | None:
                     "score": sc,
                 }
 
-    # 2. Check medicines (brand names + generic salt, with numeric mg/mcg/g/ml strength guard)
+    # 2. Check medicines (brand names + generic salt, with numeric strength guard)
     item_strengths = set(re.findall(r"\b(\d+(?:\.\d+)?)\s*(?:mg|mcg|g|ml)\b", low))
+    item_plain_nums = set(re.findall(r"\b(500|650|625|400|325|100|75|40|10)\b", low))
     for m in load_medicines():
         cands = [b.lower() for b in m["common_brands"]] + [m["generic_salt"].lower()]
         for cand in cands:
@@ -441,7 +460,11 @@ def _best_benchmark_for_item(item_name: str) -> dict[str, Any] | None:
             if len(base) < 3:
                 continue
             cand_strengths = set(re.findall(r"\b(\d+(?:\.\d+)?)\s*(?:mg|mcg|g|ml)\b", cand))
+            cand_plain_nums = set(re.findall(r"\b(500|650|625|400|325|100|75|40|10)\b", cand))
             if item_strengths and cand_strengths and not item_strengths.intersection(cand_strengths):
+                continue
+            # If item specifies no strength at all (e.g., plain "Dolo"), avoid blind strength-specific match
+            if not item_strengths and not item_plain_nums and cand_plain_nums and len(cand.split()) > 1:
                 continue
             sc = 100.0 if re.search(rf"\b{re.escape(base)}\b", low) else (
                 float(_rf_fuzz.partial_ratio(cand, low))
@@ -504,8 +527,15 @@ def audit_bill_items(
             checked.append({"item_name": name, "billed_inr": billed, "status": "no_benchmark"})
             continue
 
-        expected_ref = float(bench["benchmark_expected_inr"])
-        alt_price = bench.get("low_cost_alternative_inr")
+        qty = 1
+        qty_m = re.search(r"\b(?:qty[:\s]*|x\s*)(\d{1,2})\b|\b(\d{1,2})\s*(?:strips?|packs?|bottles?|tabs?|vials?)\b", name, re.I)
+        if qty_m:
+            raw_q = int(qty_m.group(1) or qty_m.group(2) or "1")
+            if 1 <= raw_q <= 20:
+                qty = raw_q
+
+        expected_ref = float(bench["benchmark_expected_inr"]) * qty
+        alt_price = float(bench["low_cost_alternative_inr"]) * qty if bench.get("low_cost_alternative_inr") is not None else None
         ratio = round(billed / expected_ref, 2)
         if ratio >= 2.0:
             severity = "high_alert"

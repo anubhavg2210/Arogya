@@ -85,8 +85,11 @@ export function loadHealthState() {
           }))
       : [];
     const auth =
-      parsed.auth && parsed.auth.mode !== "demo"
-        ? parsed.auth
+      parsed.auth && typeof parsed.auth === "object" && parsed.auth.mode !== "demo"
+        ? {
+            ...parsed.auth,
+            privacyConsent: Boolean(parsed.auth.privacyConsent),
+          }
         : createDefaultState().auth;
     const selectedMemberId = members.some((m) => m.id === parsed.selectedMemberId)
       ? parsed.selectedMemberId
@@ -99,6 +102,44 @@ export function loadHealthState() {
     };
   } catch {
     return createDefaultState();
+  }
+}
+
+export function loadAccountExtras(uid) {
+  if (!uid) return {};
+  try {
+    const raw = localStorage.getItem(`arogyanav_extras_${uid}`);
+    const parsed = raw ? JSON.parse(raw) : {};
+    return parsed && typeof parsed === "object" ? parsed : {};
+  } catch {
+    return {};
+  }
+}
+
+export function saveAccountExtras(uid, members) {
+  if (!uid || !Array.isArray(members)) return;
+  try {
+    const map = {};
+    for (const m of members) {
+      if (!m?.id || isDemoMember(m)) continue;
+      map[m.id] = {
+        policies: Array.isArray(m.policies) ? m.policies : [],
+        medications: Array.isArray(m.medications) ? m.medications : [],
+        reports: Array.isArray(m.reports) ? m.reports : [],
+      };
+    }
+    localStorage.setItem(`arogyanav_extras_${uid}`, JSON.stringify(map));
+  } catch {
+    // Ignore storage quota errors
+  }
+}
+
+export function clearAccountExtras(uid) {
+  if (!uid) return;
+  try {
+    localStorage.removeItem(`arogyanav_extras_${uid}`);
+  } catch {
+    // Ignore storage errors
   }
 }
 

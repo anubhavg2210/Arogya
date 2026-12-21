@@ -7,7 +7,7 @@ const capabilities = [
   '40 Diagnostic Test Prices',
   '29 Treatment Cost Benchmarks',
   '6 Coverage & Scheme Rules',
-  'ML Cost Model (R² 0.9566)',
+  'ML Cost Model (R² 0.9289)',
   'Local RapidOCR + EN/HI Triage',
 ];
 
