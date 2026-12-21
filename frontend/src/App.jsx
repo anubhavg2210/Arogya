@@ -6,6 +6,7 @@ import FamilyPlansPage from "./components/FamilyPlansPage";
 import CostCoveragePage from "./components/CostCoveragePage";
 import MedicinesOcrPage from "./components/MedicinesOcrPage";
 import EmergencyPage from "./components/EmergencyPage";
+import AdminPage from "./components/AdminPage";
 import FloatingChatbot from "./components/FloatingChatbot";
 import AuthModal from "./components/AuthModal";
 import {
@@ -31,6 +32,9 @@ import FooterAndDisclosures from "./sections/footer-and-disclosures/App.jsx";
 import "./sections/footer-and-disclosures/style.css";
 
 const parseHash = (hash) => {
+  if (hash === "#admin" || (typeof window !== "undefined" && window.location.pathname === "/admin")) {
+    return { view: "admin", tab: null };
+  }
   if (hash === "#app/emergency") return { view: "app", tab: "emergency" };
   if (hash === "#app/hospitals") return { view: "app", tab: "hospitals" };
   if (hash === "#app/plans") return { view: "app", tab: "plans" };
@@ -130,7 +134,7 @@ export default function App() {
   };
 
   const handleAddHospitalPlan = (hospital, specialtyOverride = null) => {
-    if (!selectedMember || !hospital) return;
+    if (!selectedMember || !hospital || !store.auth?.privacyConsent) return;
     const estCost = Number(hospital.expected_cost_inr || 0);
     const defaultConsult =
       hospital.category === "govt" ? 20 : hospital.category === "trust" ? 150 : 600;
@@ -258,6 +262,18 @@ export default function App() {
     window.scrollTo({ top: 0 });
   };
 
+  if (view === "admin") {
+    return (
+      <AdminPage
+        onBack={() => {
+          window.location.hash = "#app";
+          setView("app");
+          window.scrollTo({ top: 0 });
+        }}
+      />
+    );
+  }
+
   if (view === "app") {
     return (
       <div className="arogyanav-app">
@@ -301,6 +317,26 @@ export default function App() {
               members={store.members}
               selectedMember={selectedMember}
               hospitalsById={hospitalsMap}
+              privacyConsent={Boolean(store.auth?.privacyConsent)}
+              onGrantConsent={() =>
+                setStore((prev) => ({
+                  ...prev,
+                  auth: { ...prev.auth, privacyConsent: true },
+                }))
+              }
+              onRevokeAndClearConsent={() =>
+                setStore((prev) => ({
+                  ...prev,
+                  auth: { ...prev.auth, privacyConsent: false },
+                  members: prev.members.map((m) => ({
+                    ...m,
+                    medications: [],
+                    reports: [],
+                    plans: [],
+                    reminders: [],
+                  })),
+                }))
+              }
               onSelectMember={(id) =>
                 setStore((prev) => ({ ...prev, selectedMemberId: id }))
               }

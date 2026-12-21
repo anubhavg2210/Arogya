@@ -242,6 +242,10 @@ export default function EmergencyPage({ coords }) {
           </div>
         </div>
 
+        <div className="alert alert-warn" style={{ marginBottom: 12 }}>
+          <strong>Synthetic Snapshot Notice:</strong> Blood group statuses below are static demo snapshots (<code>source: synthetic_demo</code>), not real-time inventory. Always call the blood bank directly to confirm availability before traveling.
+        </div>
+
         {bloodBanks.length === 0 ? (
           <p className="muted">No blood banks matched the selected blood group.</p>
         ) : (

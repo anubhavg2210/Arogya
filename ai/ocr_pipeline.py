@@ -333,7 +333,7 @@ def analyze_document(
     ocr_engine = _get_rapidocr()
     lines: list[str] = []
     scores: list[float] = []
-    engine_used = "rapidocr_local"
+    engine_used = "rapidocr_local" if ocr_engine is not None else "ocr_unavailable"
     warnings: list[str] = []
 
     if ocr_engine is not None:

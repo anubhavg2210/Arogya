@@ -14,7 +14,7 @@ const trails = [
   "/trail-emergency.jpg",
 ];
 const stats = [
-  { key: "hospitals", target: 25, suffix: "+", label: "Bhopal hospitals mapped." },
+  { key: "hospitals", target: 10, suffix: "", label: "Bhopal hospitals mapped." },
   { key: "labs", target: 40, suffix: "", label: "lab & imaging test prices." },
   { key: "markups", staticValue: "₹0", label: "hidden markups or guesswork." },
 ];
@@ -203,7 +203,7 @@ export default function App() {
     const el = labels.current;
     if (!el) return;
     if (matchMedia("(prefers-reduced-motion:reduce)").matches) {
-      setCounts({ hospitals: 25, labs: 40 });
+      setCounts({ hospitals: 10, labs: 40 });
       return;
     }
     let rafId;
@@ -217,7 +217,7 @@ export default function App() {
           const t = Math.min(1, (now - start) / duration);
           const eased = 1 - Math.pow(1 - t, 3);
           setCounts({
-            hospitals: Math.round(25 * eased),
+            hospitals: Math.round(10 * eased),
             labs: Math.round(40 * eased),
           });
           if (t < 1) {

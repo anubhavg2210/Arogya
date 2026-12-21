@@ -150,7 +150,17 @@ export default function Layout({
             className="btn btn-secondary btn-sm"
             onClick={handleUseLocation}
           >
-            Use GPS / Bhopal Demo
+            Use My GPS
+          </button>
+          <button
+            type="button"
+            className="btn btn-secondary btn-sm"
+            onClick={() => {
+              onCoordsChange({ enabled: true, lat: "23.2338", lng: "77.4195" });
+              setLocMsg("Using Bhopal demo location (23.2338, 77.4195).");
+            }}
+          >
+            Use Bhopal Demo Location
           </button>
         </div>
       </div>

@@ -8,6 +8,7 @@ import {
   sanitizeTelHref,
 } from "../api/client";
 import { getHospitalImage } from "../state/healthStore";
+import FacilityMap from "./FacilityMap";
 
 export default function HospitalsDiscoveryPage({
   coords,
@@ -107,6 +108,14 @@ export default function HospitalsDiscoveryPage({
           </button>
         </div>
       )}
+
+      {/* INTERACTIVE FACILITY MAP */}
+      <FacilityMap
+        hospitals={hospitals}
+        labs={labs}
+        coords={coords}
+        highlightedHospitalId={highlightedHospitalId}
+      />
 
       {/* SECTION 1: REGISTERED HOSPITALS WITH PHOTOS */}
       <section className="card">

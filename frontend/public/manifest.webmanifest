@@ -1,0 +1,16 @@
+{
+  "name": "ArogyaNav — Smart Healthcare Navigator",
+  "short_name": "ArogyaNav",
+  "description": "AI-powered healthcare cost, coverage, diagnostics, Jan Aushadhi, and emergency navigation platform.",
+  "start_url": "/#app",
+  "display": "standalone",
+  "background_color": "#f9f8f1",
+  "theme_color": "#0d9488",
+  "icons": [
+    {
+      "src": "/stats-hospital.jpg",
+      "sizes": "512x512",
+      "type": "image/jpeg"
+    }
+  ]
+}
