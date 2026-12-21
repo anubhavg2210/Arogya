@@ -228,7 +228,6 @@ export default function AdminPage({ onBack }) {
         <section className="card" style={{ marginBottom: 16 }}>
           <div className="card-header">
             <h2>Anonymized Catalog Analytics</h2>
-            <span className="badge badge-info">GET /api/admin/analytics</span>
           </div>
           <div className="stat-row-3">
             <div className="stat-box">
@@ -372,7 +371,7 @@ export default function AdminPage({ onBack }) {
           <div className="card-header">
             <div>
               <h2>Update Indicative Treatment Cost</h2>
-              <p className="muted">Updates <code>PUT /api/admin/costs/&#123;cost_id&#125;</code> reflected in the Cost Estimator.</p>
+              <p className="muted">Updates are reflected immediately in the Cost Estimator.</p>
             </div>
           </div>
           <form onSubmit={handleCostSubmit}>

@@ -10,6 +10,14 @@ import {
 import { getHospitalImage } from "../state/healthStore";
 import FacilityMap from "./FacilityMap";
 
+const POPOUT_POLICIES = [
+  { id: "pmjay_demo", label: "PM-JAY" },
+  { id: "cghs_demo", label: "CGHS" },
+  { id: "bhel_demo", label: "BHEL" },
+  { id: "lic_health_demo", label: "LIC (10% co-pay)" },
+  { id: "private_floater_demo", label: "Private Floater" },
+];
+
 export default function ResultsPopout({
   open,
   query,
@@ -31,11 +39,74 @@ export default function ResultsPopout({
   const [followUp, setFollowUp] = useState("");
   const [comparison, setComparison] = useState([]);
   const [compLoading, setCompLoading] = useState(false);
+  const [selectedPolicies, setSelectedPolicies] = useState([]);
+  const [hospCompare, setHospCompare] = useState(null);
+  const [hospCmpLoading, setHospCmpLoading] = useState(false);
 
   const specialty =
     result?.symptom_routing?.recommended_specialty ||
     result?.suggested_hospitals?.[0]?.specialties?.[0] ||
     "General Medicine";
+
+  const isSurgery = /surgery|operation|replacement|cataract|angioplasty|सर्जरी|ऑपरेशन/i.test(
+    query || ""
+  );
+  const txType = isSurgery ? "surgery" : "consultation";
+  const roomCat = isSurgery ? "semi_private" : "opd";
+
+  // Seed pop-out policy pills from server-detected comparison or linked member policies
+  useEffect(() => {
+    if (!open || !result) return;
+    const fromApi = result?.hospital_comparison?.selected_plan_ids;
+    if (Array.isArray(fromApi) && fromApi.length > 0) {
+      setSelectedPolicies(fromApi.filter((id) => id && id !== "abha_id"));
+    } else if (Array.isArray(selectedMember?.policies) && selectedMember.policies.length > 0) {
+      setSelectedPolicies(
+        Array.from(
+          new Set(selectedMember.policies.map((p) => p.planId).filter((id) => id && id !== "abha_id"))
+        )
+      );
+    } else {
+      setSelectedPolicies([]);
+    }
+  }, [open, result]);
+
+  useEffect(() => {
+    if (!open || !result || result.is_emergency) {
+      setHospCompare(null);
+      return;
+    }
+    let cancelled = false;
+    setHospCmpLoading(true);
+    const payload = {
+      specialty,
+      treatment_type: txType,
+      room_category: roomCat,
+      plan_ids: selectedPolicies,
+      preference: "lowest_net_cost",
+      include_addons: true,
+      limit: 5,
+    };
+    if (coords?.enabled && coords.lat !== "" && coords.lng !== "") {
+      payload.lat = Number(coords.lat);
+      payload.lng = Number(coords.lng);
+    }
+    apiFetch("/api/ai/compare", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(payload),
+    })
+      .then((res) => {
+        if (!cancelled) setHospCompare(res.data);
+      })
+      .catch(() => {})
+      .finally(() => {
+        if (!cancelled) setHospCmpLoading(false);
+      });
+    return () => {
+      cancelled = true;
+    };
+  }, [open, result, specialty, txType, roomCat, selectedPolicies, coords?.enabled, coords?.lat, coords?.lng]);
 
   useEffect(() => {
     if (!open || !result || result.is_emergency) {
@@ -43,11 +114,6 @@ export default function ResultsPopout({
       return;
     }
     let cancelled = false;
-    const isSurgery = /surgery|operation|replacement|cataract|angioplasty|सर्जरी|ऑपरेशन/i.test(
-      query || ""
-    );
-    const txType = isSurgery ? "surgery" : "consultation";
-    const roomCat = isSurgery ? "semi_private" : "opd";
 
     setCompLoading(true);
     Promise.all(
@@ -328,6 +394,128 @@ export default function ResultsPopout({
                       ))}
                     </div>
                   )}
+                </section>
+              )}
+
+              {/* HOSPITAL FEATURES vs COST PLAN vs AFTER-POLICY COMPARISON */}
+              {!result.is_emergency && (
+                <section className="card" style={{ marginBottom: 16 }}>
+                  <div className="card-header" style={{ marginBottom: 8 }}>
+                    <div>
+                      <h2>Hospitals: Features vs. Cost After Policies ({specialty})</h2>
+                      <p className="muted">
+                        Toggle 1 or multiple policies below to recalculate estimated out-of-pocket cost live.
+                      </p>
+                    </div>
+                    <button
+                      type="button"
+                      className="btn btn-secondary btn-sm"
+                      onClick={() => {
+                        onClose();
+                        onNavigateTab("costs");
+                      }}
+                    >
+                      Full Comparison →
+                    </button>
+                  </div>
+
+                  <div className="policy-pill-strip" style={{ marginBottom: 12 }}>
+                    {POPOUT_POLICIES.map((p) => {
+                      const active = selectedPolicies.includes(p.id);
+                      return (
+                        <button
+                          key={p.id}
+                          type="button"
+                          aria-pressed={active}
+                          className={`policy-pill ${active ? "active" : ""} ${p.idOnly ? "id-only" : ""}`}
+                          onClick={() =>
+                            setSelectedPolicies((prev) =>
+                              prev.includes(p.id) ? prev.filter((x) => x !== p.id) : [...prev, p.id]
+                            )
+                          }
+                        >
+                          {active ? "✓ " : "+ "}{p.label}
+                        </button>
+                      );
+                    })}
+                    {selectedPolicies.length > 0 && (
+                      <button
+                        type="button"
+                        className="btn btn-secondary btn-sm"
+                        onClick={() => setSelectedPolicies([])}
+                      >
+                        Clear
+                      </button>
+                    )}
+                  </div>
+
+                  {hospCmpLoading ? (
+                    <div className="muted">Calculating post-policy costs…</div>
+                  ) : hospCompare?.hospitals?.length > 0 ? (
+                    <div className="table-wrap">
+                      <table className="popout-compare-table">
+                        <thead>
+                          <tr>
+                            <th>Hospital &amp; Features</th>
+                            <th>Gross Cost</th>
+                            <th>After Policies ({selectedPolicies.length})</th>
+                            <th>Action</th>
+                          </tr>
+                        </thead>
+                        <tbody>
+                          {hospCompare.hospitals.map((h) => (
+                            <tr key={h.hospital_id}>
+                              <td>
+                                <strong>{h.name}</strong>
+                                <div className="inline-meta" style={{ marginTop: 3 }}>
+                                  <span className="badge badge-solid">{humanizeLabel(h.category)}</span>
+                                  {h.distance_km != null && <span className="badge">{h.distance_km} km</span>}
+                                  {h.emergency_available && <span className="badge badge-err">24×7 ER</span>}
+                                  {h.abdm_enabled && <span className="badge badge-ok">ABDM</span>}
+                                </div>
+                                {(h.facilities || []).length > 0 && (
+                                  <div className="muted" style={{ fontSize: "0.72rem", marginTop: 2 }}>
+                                    {h.facilities.slice(0, 4).join(" · ")}
+                                  </div>
+                                )}
+                              </td>
+                              <td className="nowrap">
+                                <strong>{formatInr(h.gross_expected_inr)}</strong>
+                                <div className="muted" style={{ fontSize: "0.72rem" }}>
+                                  {formatInr(h.gross_low_inr)}–{formatInr(h.gross_high_inr)}
+                                </div>
+                              </td>
+                              <td className="nowrap">
+                                <strong style={{ color: "var(--primary)", fontSize: "0.96rem" }}>
+                                  {formatInr(h.net_expected_inr)}
+                                </strong>
+                                {h.total_covered_inr > 0 ? (
+                                  <div>
+                                    <span className="badge badge-ok">
+                                      −{formatInr(h.total_covered_inr)} ({h.coverage_percent}%)
+                                    </span>
+                                  </div>
+                                ) : (
+                                  <div className="muted" style={{ fontSize: "0.71rem" }}>
+                                    {selectedPolicies.length > 0 ? "No deduction" : "Full bill"}
+                                  </div>
+                                )}
+                              </td>
+                              <td className="nowrap">
+                                <button
+                                  type="button"
+                                  className="btn btn-primary btn-sm"
+                                  onClick={() => onAddHospitalPlan(h, specialty)}
+                                >
+                                  + Plan
+                                </button>
+                              </td>
+                            </tr>
+                          ))}
+                        </tbody>
+                      </table>
+                    </div>
+                  ) : null}
                 </section>
               )}
 

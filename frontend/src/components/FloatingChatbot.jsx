@@ -557,13 +557,31 @@ export default function FloatingChatbot({
                       <div className="chat-hosp-list">
                         {m.payload.suggested_hospitals.map((h) => {
                           const maps = h.maps_url || buildMapsUrl(h.latitude, h.longitude);
+                          const hasPolicyDiff =
+                            h.net_expected_inr != null &&
+                            h.gross_expected_inr != null &&
+                            h.net_expected_inr < h.gross_expected_inr;
                           return (
                             <div className="chat-hosp-card" key={h.hospital_id}>
                               <div style={{ fontWeight: 700, fontSize: "0.82rem" }}>{h.name}</div>
                               <div className="muted" style={{ fontSize: "0.75rem" }}>
                                 {humanizeLabel(h.category)}
                                 {h.distance_km != null ? ` · ${h.distance_km} km` : ""}
-                                {h.expected_cost_inr != null ? ` · ~${formatInr(h.expected_cost_inr)}` : ""}
+                                {hasPolicyDiff
+                                  ? ` · Gross ${formatInr(h.gross_expected_inr)} → Net ${formatInr(h.net_expected_inr)}`
+                                  : h.expected_cost_inr != null
+                                  ? ` · ~${formatInr(h.expected_cost_inr)}`
+                                  : ""}
+                              </div>
+                              <div className="inline-meta" style={{ marginTop: 3 }}>
+                                {h.emergency_available && <span className="badge badge-err">24×7 ER</span>}
+                                {h.abdm_enabled && <span className="badge badge-ok">ABDM</span>}
+                                {(h.facilities || []).slice(0, 2).map((f) => (
+                                  <span className="badge badge-soft" key={f}>{f}</span>
+                                ))}
+                                {hasPolicyDiff && (
+                                  <span className="badge badge-ok">Save {formatInr(h.total_covered_inr)}</span>
+                                )}
                               </div>
                               <div className="meta-links" style={{ marginTop: 5, fontSize: "0.75rem" }}>
                                 <button

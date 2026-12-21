@@ -20,6 +20,7 @@ from typing import Any
 from ai.cost_predictor import predict_cost
 from ai.data_loader import haversine_km, load_ambulances, load_hospitals, load_insurance_rules, rank_hospitals
 from ai.llm_client import LLMClient
+from ai.policy_calculator import compare_hospitals_with_policies, infer_policy_ids_from_text
 from ai.report_guard import detect_health_myths
 from ai.symptom_router import (
     NON_DIAGNOSIS_DISCLAIMER_EN,
@@ -71,10 +72,37 @@ _CANONICAL_SPECIALTIES = {
 }
 
 
+_PROCEDURE_SPECIALTY_PATTERNS: list[tuple[str, str]] = [
+    (r"\b(knee|joint|bone|spine|fracture|hip\s+replacement|orthop(?:a?edic|a?edics)?|ligament|acl|घुटन|हड्डी|जोड़)\b", "Orthopedics"),
+    (r"\b(heart|cardiac|cardio|angioplasty|bypass|stent|pacemaker|ecg|echo|दिल|हृदय)\b", "Cardiology"),
+    (r"\b(cataract|eye|retina|glaucoma|lasik|ophthalm|आंख|मोतियाबिंद)\b", "Ophthalmology"),
+    (r"\b(delivery|c-?section|pregnancy|maternity|gynec|uterus|ovary|fibroid|गर्भ|प्रसव)\b", "Gynecology"),
+    (r"\b(kidney|dialysis|renal|nephro|किडनी|गुर्दा)\b", "Nephrology"),
+    (r"\b(urine|urinary|prostate|kidney\s+stone|urol|मूत्र|पथरी)\b", "Urology"),
+    (r"\b(tooth|dental|dentist|root\s+canal|braces|gum|दांत)\b", "Dentistry"),
+    (r"\b(skin|eczema|psoriasis|acne|dermat|rash|त्वचा)\b", "Dermatology"),
+    (r"\b(brain|neuro|migraine|epilepsy|seizure|parkinson|मस्तिष्क)\b", "Neurology"),
+    (r"\b(stomach|gastro|ulcer|endoscopy|colonoscopy|liver|jaundice|acidity|पेट|लिवर)\b", "Gastroenterology"),
+    (r"\b(lung|pulmon|asthma|copd|pneumonia|bronchitis|फेफड़|दमा)\b", "Pulmonology"),
+    (r"\b(ear|nose|throat|sinus|tonsil|\bent\b|कान|नाक|गला)\b", "ENT"),
+    (r"\b(cancer|tumor|chemo|radiation|oncol|biopsy|कैंसर)\b", "Oncology"),
+    (r"\b(child|pediat|infant|baby|newborn|बच्चे|शिशु)\b", "Pediatrics"),
+    (r"\b(mental|depression|anxiety|psychiat|therapy|मानसिक|अवसाद)\b", "Psychiatry"),
+    (r"\b(hernia|appendix|appendectomy|gallbladder|piles|laparoscop|general\s+surgery|हर्निया|अपेंडिक्स)\b", "General Surgery"),
+]
+
+
 def _normalize_specialty(raw: Any) -> str:
     if not isinstance(raw, str):
         return "General Medicine"
     return _CANONICAL_SPECIALTIES.get(raw.strip().lower(), "General Medicine")
+
+
+def _infer_specialty_from_text(message: str) -> str | None:
+    for pat, spec in _PROCEDURE_SPECIALTY_PATTERNS:
+        if re.search(pat, message or "", re.I):
+            return spec
+    return None
 
 
 def _build_emergency_response(
@@ -287,35 +315,100 @@ def handle_chat(
             disclaimer=disclaimer,
         )
 
-    # 4. Hospital ranking + ML cost predictions (only when symptom matched or hospital query)
-    specialty = sym.get("recommended_specialty") or "General Medicine"
+    # 4. Infer treatment type, room tier, and active single/multiple policies
+    inferred_tx_type = "opd"
+    inferred_room = "opd"
+    if re.search(r"\b(surgery|operation|operate|knee replacement|cataract|angioplasty|सर्जरी|ऑपरेशन)\b", message, re.I):
+        inferred_tx_type = "surgery"
+        inferred_room = "semi_private"
+    elif re.search(r"\b(ipd|inpatient|hospitali[sz]ation|admit|admission|ward|भर्ती)\b", message, re.I):
+        inferred_tx_type = "ipd"
+        inferred_room = "semi_private"
+    if re.search(r"\b(private\s+room|single\s+room)\b", message, re.I) and inferred_tx_type != "opd":
+        inferred_room = "private"
+    elif re.search(r"\b(general\s+ward|general)\b", message, re.I) and inferred_tx_type != "opd":
+        inferred_room = "general_ward"
+
+    mentioned_policies = infer_policy_ids_from_text(message)
+    effective_policies: list[str] = []
+    for pid in list(member_policies or []) + mentioned_policies:
+        if pid and pid not in effective_policies:
+            effective_policies.append(pid)
+
+    # 5. Hospital ranking + ML cost predictions + post-policy comparison
+    specialty = sym.get("recommended_specialty")
+    if sym["routing_status"] != "matched" or not specialty:
+        inferred_spec = _infer_specialty_from_text(message)
+        specialty = inferred_spec or specialty or "General Medicine"
+        if inferred_spec and sym["routing_status"] != "matched":
+            sym = {
+                **sym,
+                "recommended_specialty": inferred_spec,
+                "hospital_search_specialty": inferred_spec,
+            }
     suggested_hospitals: list[dict[str, Any]] = []
-    if sym["routing_status"] == "matched" or re.search(r"\b(hospital|doctor|clinic|compare|cost|bhopal|अस्पताल|डॉक्टर)\b", message, re.I):
+    hospital_comparison: dict[str, Any] | None = None
+    wants_hospitals = sym["routing_status"] == "matched" or re.search(
+        r"\b(hospital|doctor|clinic|compare|cost|feature|policy|insurance|pm-?jay|ayushman|cghs|lic|bhel|bhopal|अस्पताल|डॉक्टर|तुलना|खर्च)\b",
+        message,
+        re.I,
+    )
+    if wants_hospitals:
         suggested_hospitals = rank_hospitals(
             specialty=specialty,
             lat=lat,
             lng=lng,
             preference=preference,
-            scheme="PM-JAY" if ("pmjay_demo" in (member_policies or []) or "pmjay" in message.lower() or "ayushman" in message.lower()) else None,
+            scheme="PM-JAY" if ("pmjay_demo" in effective_policies) else None,
             limit=3,
             cost_estimator=predict_cost,
         )
-
-    # 5. Policy / ABHA coverage check (infer surgery/ipd vs opd from user phrasing)
-    coverage_summary = None
-    inferred_tx_type = "opd"
-    if re.search(r"\b(surgery|operation|operate|knee replacement|cataract|angioplasty|सर्जरी|ऑपरेशन)\b", message, re.I):
-        inferred_tx_type = "surgery"
-    elif re.search(r"\b(ipd|inpatient|hospitali[sz]ation|admit|admission|ward|भर्ती)\b", message, re.I):
-        inferred_tx_type = "ipd"
-    if _POLICY_TRIGGER_RE.search(message):
-        coverage_summary = _check_policy_coverage(
-            message=message,
-            member_policies=member_policies,
+        hospital_comparison = compare_hospitals_with_policies(
             specialty=specialty,
             treatment_type=inferred_tx_type,
-            lang=detected_lang,
+            room_category=inferred_room,
+            plan_ids=effective_policies,
+            lat=lat,
+            lng=lng,
+            preference="lowest_net_cost" if effective_policies else ("nearest" if preference == "nearest" else "lowest_net_cost"),
+            include_addons=True,
+            limit=15,
         )
+        comp_by_id = {c["hospital_id"]: c for c in hospital_comparison["hospitals"]}
+        hospital_comparison["hospitals"] = hospital_comparison["hospitals"][:6]
+        hospital_comparison["comparison_count"] = len(hospital_comparison["hospitals"])
+        enriched_suggested: list[dict[str, Any]] = []
+        for h in suggested_hospitals:
+            c = comp_by_id.get(h["hospital_id"])
+            if c:
+                enriched_suggested.append(
+                    {
+                        **h,
+                        "gross_expected_inr": c["gross_expected_inr"],
+                        "net_expected_inr": c["net_expected_inr"],
+                        "total_covered_inr": c["total_covered_inr"],
+                        "coverage_percent": c["coverage_percent"],
+                        "applied_policies": c["applied_policies"],
+                        "room_warnings": c["room_warnings"],
+                        "gross_low_inr": c["gross_low_inr"],
+                        "gross_high_inr": c["gross_high_inr"],
+                    }
+                )
+            else:
+                enriched_suggested.append(h)
+        suggested_hospitals = enriched_suggested
+
+    # 6. Policy / ABHA coverage check
+    coverage_summary = None
+    if _POLICY_TRIGGER_RE.search(message) or effective_policies:
+        if _POLICY_TRIGGER_RE.search(message):
+            coverage_summary = _check_policy_coverage(
+                message=message,
+                member_policies=effective_policies or None,
+                specialty=specialty,
+                treatment_type=inferred_tx_type,
+                lang=detected_lang,
+            )
 
     # 6. Personalized 5-step journey
     top_hosp = suggested_hospitals[0] if suggested_hospitals else None
@@ -352,16 +445,28 @@ def handle_chat(
             if top_hosp.get("distance_km") is not None
             else ""
         )
-        cost_txt = f"₹{int(top_hosp['expected_cost_inr'])}" if top_hosp.get("expected_cost_inr") is not None else "N/A"
+        display_gross = (
+            top_hosp.get("gross_expected_inr")
+            if top_hosp.get("gross_expected_inr") is not None
+            else top_hosp.get("expected_cost_inr")
+        )
+        cost_txt = f"₹{int(display_gross):,}" if display_gross is not None else "N/A"
+        net_note = ""
+        if effective_policies and top_hosp.get("net_expected_inr") is not None and top_hosp.get("gross_expected_inr") is not None:
+            net_note = (
+                f" | पॉलिसी के बाद अनुमानित खर्च: ₹{int(top_hosp['net_expected_inr']):,} (पहले ₹{int(top_hosp['gross_expected_inr']):,})"
+                if detected_lang == "hi"
+                else f" | est. after selected policies: ₹{int(top_hosp['net_expected_inr']):,} (gross ₹{int(top_hosp['gross_expected_inr']):,})"
+            )
         if detected_lang == "hi":
             parts.append(
                 f"यदि आराम न मिले तो **{specialty}** विशेषज्ञ से मिलें। चयनित प्राथमिकता अनुसार उपयुक्त विकल्प: "
-                f"**{top_hosp['name']}** (अनुमानित OPD: {cost_txt}{dist_txt})।"
+                f"**{top_hosp['name']}** (अनुमानित {inferred_tx_type.upper()}: {cost_txt}{dist_txt}{net_note})।"
             )
         else:
             parts.append(
                 f"If it doesn't improve, consider a **{specialty}** specialist. Best match for selected preferences: "
-                f"**{top_hosp['name']}** (indicative OPD: {cost_txt}{dist_txt})."
+                f"**{top_hosp['name']}** (indicative {inferred_tx_type.upper()}: {cost_txt}{dist_txt}{net_note})."
             )
     if coverage_summary and coverage_summary.get("abha_clarification"):
         parts.append(coverage_summary["abha_clarification"])
@@ -395,7 +500,8 @@ def handle_chat(
                     f"Grounded safe guidance: {sym.get('safe_home_remedy')}\n"
                     f"Red-flag guidance (condense briefly if relevant): {sym.get('red_flag_warning')}\n"
                     f"Specialty: {specialty}\n"
-                    f"Top hospital option: {top_hosp['name'] if top_hosp else None} | cost={top_hosp.get('expected_cost_inr') if top_hosp else None}\n"
+                    f"Top hospital option: {top_hosp['name'] if top_hosp else None} | gross={top_hosp.get('gross_expected_inr') if top_hosp else None} | net_after_policies={top_hosp.get('net_expected_inr') if top_hosp else None} | policies={effective_policies}\n"
+                    f"Comparison summary (name, category, gross_inr, net_after_policies_inr, facilities): {[(c['name'], c['category'], c['gross_expected_inr'], c['net_expected_inr'], c['facilities'][:3]) for c in (hospital_comparison['hospitals'][:3] if hospital_comparison else [])]}\n"
                     f"Coverage info: {coverage_summary['checks'] if coverage_summary else None}\n"
                     f"Rewrite warmly and concisely in {lang_label} keeping all facts accurate."
                 ),
@@ -512,6 +618,7 @@ def handle_chat(
         "symptom_routing": sym,
         "myth_warning": myth if myth["flagged"] else None,
         "suggested_hospitals": suggested_hospitals,
+        "hospital_comparison": hospital_comparison,
         "coverage_summary": coverage_summary,
         "journey_steps": journey,
         "action_links": action_links,

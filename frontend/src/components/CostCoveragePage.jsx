@@ -1,10 +1,50 @@
 import React, { useEffect, useState } from "react";
-import { apiFetch, formatInr, humanizeLabel, humanizeReasonText } from "../api/client";
+import { apiFetch, buildMapsUrl, formatInr, humanizeLabel, humanizeReasonText, sanitizeTelHref } from "../api/client";
 
-export default function CostCoveragePage({ selectedMember, onAddCostPlan, onNavigateTab }) {
+const SPECIALTIES = [
+  "Orthopedics",
+  "Cardiology",
+  "General Medicine",
+  "General Surgery",
+  "Ophthalmology",
+  "Gynecology",
+  "Pediatrics",
+  "Gastroenterology",
+  "Pulmonology",
+  "ENT",
+  "Neurology",
+  "Nephrology",
+  "Oncology",
+  "Urology",
+  "Dermatology",
+  "Dentistry",
+  "Psychiatry",
+  "Emergency Medicine",
+];
+
+const FALLBACK_POLICIES = [
+  { plan_id: "pmjay_demo", plan_name: "Ayushman Bharat (PM-JAY)", is_insurance: true, copay_percent: 0 },
+  { plan_id: "cghs_demo", plan_name: "CGHS", is_insurance: true, copay_percent: 0 },
+  { plan_id: "bhel_demo", plan_name: "BHEL Employee Health Scheme", is_insurance: true, copay_percent: 0 },
+  { plan_id: "lic_health_demo", plan_name: "LIC Health Plan", is_insurance: true, copay_percent: 10 },
+  { plan_id: "private_floater_demo", plan_name: "Private / Policybazaar Floater", is_insurance: true, copay_percent: 0 },
+];
+
+export default function CostCoveragePage({ coords, selectedMember, onAddCostPlan, onNavigateTab }) {
   const [hospitals, setHospitals] = useState([]);
   const [rules, setRules] = useState([]);
   const [savedNotice, setSavedNotice] = useState(false);
+  const [savedCompareId, setSavedCompareId] = useState(null);
+
+  // Side-by-side hospital comparison with single/multiple policies
+  const [cmpSpecialty, setCmpSpecialty] = useState("Orthopedics");
+  const [cmpTxType, setCmpTxType] = useState("surgery");
+  const [cmpRoom, setCmpRoom] = useState("semi_private");
+  const [cmpPref, setCmpPref] = useState("lowest_net_cost");
+  const [cmpPolicies, setCmpPolicies] = useState(["pmjay_demo"]);
+  const [cmpLoading, setCmpLoading] = useState(false);
+  const [cmpError, setCmpError] = useState("");
+  const [cmpResult, setCmpResult] = useState(null);
 
   // Cost estimator state
   const [treatmentName, setTreatmentName] = useState("Total Knee Replacement (Unilateral)");
@@ -41,6 +81,53 @@ export default function CostCoveragePage({ selectedMember, onAddCostPlan, onNavi
       })
       .catch(() => {});
   }, []);
+
+  const policyOptions = (rules.length > 0 ? rules : FALLBACK_POLICIES).filter(
+    (r) => r.is_insurance !== false && r.plan_id !== "abha_id"
+  );
+
+  const toggleCmpPolicy = (pid) => {
+    setCmpPolicies((prev) =>
+      prev.includes(pid) ? prev.filter((id) => id !== pid) : [...prev, pid]
+    );
+  };
+
+  useEffect(() => {
+    let cancelled = false;
+    setCmpLoading(true);
+    setCmpError("");
+    const effectiveRoom = cmpTxType === "opd" || cmpTxType === "consultation" ? "opd" : cmpRoom;
+    const payload = {
+      specialty: cmpSpecialty,
+      treatment_type: cmpTxType,
+      room_category: effectiveRoom,
+      plan_ids: cmpPolicies,
+      preference: cmpPref,
+      include_addons: true,
+      limit: 8,
+    };
+    if (coords?.enabled && coords.lat !== "" && coords.lng !== "") {
+      payload.lat = Number(coords.lat);
+      payload.lng = Number(coords.lng);
+    }
+    apiFetch("/api/ai/compare", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(payload),
+    })
+      .then((res) => {
+        if (!cancelled) setCmpResult(res.data);
+      })
+      .catch((err) => {
+        if (!cancelled) setCmpError(err.message);
+      })
+      .finally(() => {
+        if (!cancelled) setCmpLoading(false);
+      });
+    return () => {
+      cancelled = true;
+    };
+  }, [cmpSpecialty, cmpTxType, cmpRoom, cmpPref, cmpPolicies, coords?.enabled, coords?.lat, coords?.lng]);
 
   const handleEstimateBoth = async (e) => {
     e.preventDefault();
@@ -115,7 +202,314 @@ export default function CostCoveragePage({ selectedMember, onAddCostPlan, onNavi
   };
 
   return (
-    <div className="grid-2">
+    <div>
+      {/* FULL-WIDTH HOSPITAL COST vs FEATURES COMPARISON WITH MULTI-POLICY STACKING */}
+      <section className="card" style={{ marginBottom: 18 }}>
+        <div className="card-header">
+          <div>
+            <h2>Compare Hospitals: Cost Plan vs. Features (1 or Multiple Policies)</h2>
+            <p className="muted">
+              Select <strong>none, one, or multiple policies</strong> to see each Bhopal hospital&apos;s features, gross ML cost plan, policy-by-policy deduction waterfall, and estimated out-of-pocket cost.
+            </p>
+          </div>
+        </div>
+
+        <div className="form-grid">
+          <label className="field" htmlFor="cmp-specialty">
+            Specialty
+            <select
+              id="cmp-specialty"
+              name="cmp_specialty"
+              value={cmpSpecialty}
+              onChange={(e) => setCmpSpecialty(e.target.value)}
+            >
+              {SPECIALTIES.map((s) => (
+                <option key={s} value={s}>{s}</option>
+              ))}
+            </select>
+          </label>
+          <label className="field" htmlFor="cmp-tx-type">
+            Treatment Type
+            <select
+              id="cmp-tx-type"
+              name="cmp_tx_type"
+              value={cmpTxType}
+              onChange={(e) => {
+                const next = e.target.value;
+                setCmpTxType(next);
+                if (next === "opd" || next === "consultation") setCmpRoom("opd");
+                else if (cmpRoom === "opd") setCmpRoom("semi_private");
+              }}
+            >
+              <option value="surgery">Surgery</option>
+              <option value="ipd">IPD (Inpatient)</option>
+              <option value="opd">OPD (Outpatient)</option>
+              <option value="consultation">Consultation</option>
+              <option value="day_care">Day Care</option>
+              <option value="diagnostic">Diagnostic</option>
+            </select>
+          </label>
+          <label className="field" htmlFor="cmp-room">
+            Room Tier
+            <select
+              id="cmp-room"
+              name="cmp_room"
+              value={cmpTxType === "opd" || cmpTxType === "consultation" ? "opd" : cmpRoom}
+              disabled={cmpTxType === "opd" || cmpTxType === "consultation"}
+              onChange={(e) => setCmpRoom(e.target.value)}
+            >
+              <option value="general_ward">General Ward</option>
+              <option value="semi_private">Semi-Private</option>
+              <option value="private">Private</option>
+              <option value="deluxe">Deluxe</option>
+              <option value="opd">OPD</option>
+            </select>
+          </label>
+          <label className="field" htmlFor="cmp-pref">
+            Sort By
+            <select
+              id="cmp-pref"
+              name="cmp_pref"
+              value={cmpPref}
+              onChange={(e) => setCmpPref(e.target.value)}
+            >
+              <option value="lowest_net_cost">Lowest Out-of-Pocket</option>
+              <option value="lowest_gross_cost">Lowest Gross Cost</option>
+              <option value="best_facilities">Most Features &amp; Rating</option>
+              <option value="nearest">Nearest Distance</option>
+            </select>
+          </label>
+        </div>
+
+        <div style={{ marginTop: 12 }}>
+          <div className="hosp-group-label" style={{ marginBottom: 6 }}>
+            Apply Policies (Select 1 or Multiple — Government/Employer claims apply first, Private top-ups next)
+          </div>
+          <div className="policy-pill-strip" role="group" aria-label="Select policies to apply">
+            {policyOptions.map((r) => {
+              const active = cmpPolicies.includes(r.plan_id);
+              const isIdOnly = r.is_insurance === false;
+              return (
+                <button
+                  key={r.plan_id}
+                  type="button"
+                  aria-pressed={active}
+                  className={`policy-pill ${active ? "active" : ""} ${isIdOnly ? "id-only" : ""}`}
+                  onClick={() => toggleCmpPolicy(r.plan_id)}
+                >
+                  <span>{active ? "✓ " : "+ "}</span>
+                  <span>{r.plan_name.replace(" (Demo)", "")}</span>
+                  {isIdOnly && <span className="pill-subtag">ID only</span>}
+                  {r.is_insurance && r.copay_percent > 0 && (
+                    <span className="pill-subtag">{r.copay_percent}% co-pay</span>
+                  )}
+                </button>
+              );
+            })}
+            {cmpPolicies.length > 0 && (
+              <button
+                type="button"
+                className="btn btn-secondary btn-sm"
+                onClick={() => setCmpPolicies([])}
+              >
+                Clear All
+              </button>
+            )}
+            {selectedMember && (selectedMember.policies || []).some((p) => p.planId !== "abha_id") && (
+              <button
+                type="button"
+                className="btn btn-lime btn-sm"
+                onClick={() =>
+                  setCmpPolicies(
+                    Array.from(
+                      new Set(
+                        selectedMember.policies
+                          .map((p) => p.planId)
+                          .filter((id) => id && id !== "abha_id")
+                      )
+                    )
+                  )
+                }
+              >
+                Use {selectedMember.name.split(" ")[0]}&apos;s Policies
+              </button>
+            )}
+          </div>
+        </div>
+
+        {cmpError && <div className="alert alert-err" style={{ marginTop: 12 }}>{cmpError}</div>}
+
+        {cmpLoading ? (
+          <p className="muted" style={{ marginTop: 14 }}>Comparing hospitals &amp; recalculating policies…</p>
+        ) : cmpResult?.hospitals?.length > 0 ? (
+          <>
+            <p className="mobile-scroll-hint" style={{ marginTop: 12 }}>
+              Swipe table horizontally to compare features, policy deductions &amp; net cost →
+            </p>
+            <div className="table-wrap" style={{ marginTop: 12 }}>
+              <table className="compare-table">
+                <thead>
+                  <tr>
+                    <th>Hospital &amp; Features</th>
+                    <th>Gross Cost Plan</th>
+                    <th>After Applied Policies ({cmpPolicies.length})</th>
+                    <th>Est. Out-of-Pocket</th>
+                    <th>Action</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {cmpResult.hospitals.map((h) => {
+                    const tel = sanitizeTelHref(h.phone);
+                    const maps = h.maps_url || buildMapsUrl(h.latitude, h.longitude);
+                    return (
+                      <tr key={h.hospital_id}>
+                        <td style={{ minWidth: 230 }}>
+                          <div className="inline-meta" style={{ marginTop: 0 }}>
+                            <strong>{h.name}</strong>
+                          </div>
+                          <div className="inline-meta" style={{ marginTop: 4 }}>
+                            <span className="badge badge-solid">{humanizeLabel(h.category)}</span>
+                            {h.rating != null && <span className="badge badge-warn">★ {Number(h.rating).toFixed(1)}</span>}
+                            {h.distance_km != null && <span className="badge">{h.distance_km} km</span>}
+                            {h.emergency_available && <span className="badge badge-err">24×7 ER</span>}
+                            {h.abdm_enabled && <span className="badge badge-ok">ABDM</span>}
+                          </div>
+                          {(h.facilities || []).length > 0 && (
+                            <div className="chip-list" style={{ marginTop: 6 }}>
+                              {h.facilities.slice(0, 5).map((f) => (
+                                <span className="badge badge-soft" key={f}>{f}</span>
+                              ))}
+                              {h.facilities.length > 5 && <span className="badge">+{h.facilities.length - 5}</span>}
+                            </div>
+                          )}
+                          {(h.room_tiers || []).length > 0 && (
+                            <div className="muted" style={{ fontSize: "0.75rem", marginTop: 4 }}>
+                              Rooms: {h.room_tiers.join(", ")}
+                            </div>
+                          )}
+                          {(h.cashless_schemes || []).length > 0 && (
+                            <div className="muted" style={{ fontSize: "0.74rem", marginTop: 2 }}>
+                              Cashless: {h.cashless_schemes.join(", ")}
+                            </div>
+                          )}
+                        </td>
+                        <td className="nowrap">
+                          <strong>{formatInr(h.gross_expected_inr)}</strong>
+                          <div className="compare-gross-sub">
+                            Range {formatInr(h.gross_low_inr)} – {formatInr(h.gross_high_inr)}
+                          </div>
+                          {h.breakdown && (
+                            <div className="compare-gross-sub">
+                              Base {formatInr(h.breakdown.base_treatment_inr)} · Diag {formatInr(h.breakdown.diagnostics_inr)}
+                              <br />
+                              Meds {formatInr(h.breakdown.medicines_inr)} · F/U {formatInr(h.breakdown.followup_inr)}
+                            </div>
+                          )}
+                        </td>
+                        <td style={{ minWidth: 220 }}>
+                          {(!h.applied_policies || h.applied_policies.length === 0) ? (
+                            <span className="muted" style={{ fontSize: "0.8rem" }}>
+                              No policy selected (full gross bill)
+                            </span>
+                          ) : (
+                            <div className="compare-waterfall">
+                              {h.applied_policies.map((ap) => (
+                                <div className="compare-wf-row" key={ap.plan_id}>
+                                  <div style={{ display: "flex", justifyContent: "space-between", gap: 8 }}>
+                                    <strong>{ap.plan_name.replace(" (Demo)", "")}</strong>
+                                    <span
+                                      className={`badge ${
+                                        ap.deducted_inr > 0
+                                          ? "badge-ok"
+                                          : ap.status === "not_insurance"
+                                          ? "badge-warn"
+                                          : ""
+                                      }`}
+                                    >
+                                      {ap.deducted_inr > 0
+                                        ? `−${formatInr(ap.deducted_inr)}`
+                                        : ap.status === "not_insurance"
+                                        ? "ID only (₹0)"
+                                        : "₹0"}
+                                    </span>
+                                  </div>
+                                  <div className="muted" style={{ fontSize: "0.72rem" }}>{ap.reason}</div>
+                                  {ap.room_warning && (
+                                    <div style={{ fontSize: "0.72rem", color: "#92400e", fontWeight: 600 }}>
+                                      ⚠ {ap.room_warning}
+                                    </div>
+                                  )}
+                                </div>
+                              ))}
+                            </div>
+                          )}
+                        </td>
+                        <td className="nowrap">
+                          <div className="compare-oop-value">{formatInr(h.net_expected_inr)}</div>
+                          {h.total_covered_inr > 0 ? (
+                            <span className="badge badge-ok">
+                              Covers {formatInr(h.total_covered_inr)} ({h.coverage_percent}%)
+                            </span>
+                          ) : (
+                            <span className="muted" style={{ fontSize: "0.75rem" }}>No deduction</span>
+                          )}
+                          <div className="compare-gross-sub">
+                            Range {formatInr(h.net_low_inr)} – {formatInr(h.net_high_inr)}
+                          </div>
+                        </td>
+                        <td className="nowrap">
+                          <div style={{ display: "flex", flexDirection: "column", gap: 6 }}>
+                            <button
+                              type="button"
+                              className="btn btn-primary btn-sm"
+                              onClick={() => {
+                                const ok = onAddCostPlan({
+                                  hospitalId: h.hospital_id,
+                                  hospitalName: h.name,
+                                  treatmentName: `${cmpSpecialty} (${humanizeLabel(cmpTxType)})`,
+                                  specialty: cmpSpecialty,
+                                  roomCategory: cmpTxType === "opd" || cmpTxType === "consultation" ? "opd" : cmpRoom,
+                                  baseCostInr: h.breakdown?.base_treatment_inr || h.net_expected_inr,
+                                  diagnosticsCostInr: h.breakdown?.diagnostics_inr || 0,
+                                  medicinesCostInr: h.breakdown?.medicines_inr || 0,
+                                  followupCostInr: h.breakdown?.followup_inr || 0,
+                                  savingsInr: h.total_covered_inr || 0,
+                                });
+                                if (ok === false) return;
+                                setSavedCompareId(h.hospital_id);
+                                setTimeout(() => setSavedCompareId(null), 2200);
+                              }}
+                            >
+                              {savedCompareId === h.hospital_id ? "✓ Added" : "+ Add to Plan"}
+                            </button>
+                            <div className="meta-links" style={{ marginTop: 0 }}>
+                              {maps && (
+                                <a className="map-link" href={maps} target="_blank" rel="noreferrer">
+                                  Map ↗
+                                </a>
+                              )}
+                              {tel && (
+                                <a className="contact-link" href={tel}>
+                                  Call
+                                </a>
+                              )}
+                            </div>
+                          </div>
+                        </td>
+                      </tr>
+                    );
+                  })}
+                </tbody>
+              </table>
+            </div>
+            <p className="disclaimer">{cmpResult.disclaimer}</p>
+          </>
+        ) : (
+          <p className="muted" style={{ marginTop: 12 }}>No hospitals found for comparison.</p>
+        )}
+      </section>
+
+      <div className="grid-2">
       <section className="card">
         <div className="card-header">
           <div>
@@ -124,7 +518,6 @@ export default function CostCoveragePage({ selectedMember, onAddCostPlan, onNavi
               Compares stored hospital/benchmark records with the ML itemized cost model.
             </p>
           </div>
-          <span className="badge badge-info">/api/cost/estimate + ML</span>
         </div>
 
         <form onSubmit={handleEstimateBoth}>
@@ -350,10 +743,9 @@ export default function CostCoveragePage({ selectedMember, onAddCostPlan, onNavi
           <div>
             <h2>Insurance &amp; Scheme Coverage Check</h2>
             <p className="muted">
-              Deterministic rule lookup for PM-JAY, CGHS, BHEL, LIC, Private Floaters, and ABHA ID.
+              Deterministic rule lookup for PM-JAY, CGHS, BHEL, LIC, and Private Floaters.
             </p>
           </div>
-          <span className="badge badge-info">POST /api/coverage/check</span>
         </div>
 
         <form onSubmit={handleCoverageCheck}>
@@ -366,22 +758,11 @@ export default function CostCoveragePage({ selectedMember, onAddCostPlan, onNavi
                 value={planId}
                 onChange={(e) => setPlanId(e.target.value)}
               >
-                {rules.length > 0 ? (
-                  rules.map((r) => (
-                    <option key={r.plan_id} value={r.plan_id}>
-                      {r.plan_name}
-                    </option>
-                  ))
-                ) : (
-                  <>
-                    <option value="pmjay_demo">Ayushman Bharat (PM-JAY)</option>
-                    <option value="cghs_demo">CGHS</option>
-                    <option value="bhel_demo">BHEL Employee Health Scheme</option>
-                    <option value="lic_health_demo">LIC Health Plan</option>
-                    <option value="private_floater_demo">Private Health Floater</option>
-                    <option value="abha_id">ABHA Health ID</option>
-                  </>
-                )}
+                {policyOptions.map((r) => (
+                  <option key={r.plan_id} value={r.plan_id}>
+                    {r.plan_name}
+                  </option>
+                ))}
               </select>
             </label>
             <label className="field" htmlFor="cov-type">
@@ -536,6 +917,7 @@ export default function CostCoveragePage({ selectedMember, onAddCostPlan, onNavi
           </div>
         )}
       </section>
+    </div>
     </div>
   );
 }

@@ -13,6 +13,7 @@ import {
 } from "./lib/googleOAuth";
 import Layout from "./components/Layout";
 import HospitalsDiscoveryPage from "./components/HospitalsDiscoveryPage";
+import DiagnosticLabsPage from "./components/DiagnosticLabsPage";
 import FamilyPlansPage from "./components/FamilyPlansPage";
 import CostCoveragePage from "./components/CostCoveragePage";
 import MedicinesOcrPage from "./components/MedicinesOcrPage";
@@ -22,6 +23,7 @@ import FloatingChatbot from "./components/FloatingChatbot";
 import ResultsPopout from "./components/ResultsPopout";
 import AuthModal from "./components/AuthModal";
 import {
+  isDemoMember,
   loadHealthState,
   makeId,
   saveHealthState,
@@ -49,6 +51,7 @@ const parseHash = (hash) => {
   }
   if (hash === "#app/emergency") return { view: "app", tab: "emergency" };
   if (hash === "#app/hospitals") return { view: "app", tab: "hospitals" };
+  if (hash === "#app/labs") return { view: "app", tab: "labs" };
   if (hash === "#app/plans") return { view: "app", tab: "plans" };
   if (hash === "#app/costs") return { view: "app", tab: "costs" };
   if (hash === "#app/ocr") return { view: "app", tab: "ocr" };
@@ -205,26 +208,54 @@ export default function App() {
     });
   }, []);
 
-  const handleFirebaseAuthSuccess = useCallback((fbUser, _idToken, consentOverride) => {
+  const handleFirebaseAuthSuccess = useCallback((fbUser, _idToken, consentOverride, options = {}) => {
     clearDirectGoogleToken();
-    setStore((prev) => ({
-      ...prev,
-      auth: {
-        ...prev.auth,
-        signedIn: true,
-        mode: "firebase",
-        provider: fbUser.provider,
-        name: fbUser.name,
-        email: fbUser.email,
-        avatarUrl: fbUser.avatarUrl,
-        emailVerified: fbUser.emailVerified,
-        uid: fbUser.uid,
-        privacyConsent:
-          typeof consentOverride === "boolean"
-            ? consentOverride
-            : Boolean(prev.auth?.privacyConsent),
-      },
-    }));
+    setStore((prev) => {
+      const consentVal =
+        typeof consentOverride === "boolean"
+          ? consentOverride
+          : Boolean(prev.auth?.privacyConsent);
+      let nextMembers = prev.members;
+      let nextSelectedMemberId = prev.selectedMemberId;
+      if (options?.isNewAccount) {
+        const realMembers = prev.members.filter((m) => !isDemoMember(m));
+        const newOwner = {
+          id: makeId("mem"),
+          name: fbUser.name || fbUser.email?.split("@")[0] || "Account Owner",
+          relation: "Self",
+          age: "",
+          bloodGroup: "",
+          knownConditions: "",
+          abhaNumberMasked: "",
+          abhaAddress: "",
+          abhaConsent: consentVal,
+          policies: [],
+          medications: [],
+          reports: [],
+          plans: [],
+          reminders: [],
+        };
+        nextMembers = realMembers.length > 0 ? realMembers : [newOwner];
+        nextSelectedMemberId = nextMembers[0].id;
+      }
+      return {
+        ...prev,
+        selectedMemberId: nextSelectedMemberId,
+        members: nextMembers,
+        auth: {
+          ...prev.auth,
+          signedIn: true,
+          mode: "firebase",
+          provider: fbUser.provider,
+          name: fbUser.name,
+          email: fbUser.email,
+          avatarUrl: fbUser.avatarUrl,
+          emailVerified: fbUser.emailVerified,
+          uid: fbUser.uid,
+          privacyConsent: consentVal,
+        },
+      };
+    });
   }, []);
 
   const handleDirectGoogleSuccess = useCallback((gUser, consentOverride) => {
@@ -718,7 +749,11 @@ export default function App() {
               highlightedHospitalId={highlightedHospitalId}
               onClearHighlight={() => setHighlightedHospitalId(null)}
               onAddHospitalPlan={handleAddHospitalPlan}
+              onNavigateTab={setActiveTab}
             />
+          )}
+          {activeTab === "labs" && (
+            <DiagnosticLabsPage coords={coords} allMapData={allMapData} />
           )}
           {activeTab === "plans" && (
             <FamilyPlansPage
@@ -751,11 +786,14 @@ export default function App() {
                 setStore((prev) => ({ ...prev, selectedMemberId: id }))
               }
               onAddMember={(newMem) =>
-                setStore((prev) => ({
-                  ...prev,
-                  selectedMemberId: newMem.id,
-                  members: [...prev.members, newMem],
-                }))
+                setStore((prev) => {
+                  const nonDemoMembers = prev.members.filter((m) => !isDemoMember(m));
+                  return {
+                    ...prev,
+                    selectedMemberId: newMem.id,
+                    members: [...nonDemoMembers, newMem],
+                  };
+                })
               }
               onUpdateMember={updateMember}
               onRemoveMember={(id) =>
@@ -806,6 +844,7 @@ export default function App() {
           )}
           {activeTab === "costs" && (
             <CostCoveragePage
+              coords={coords}
               selectedMember={isRealAuth ? selectedMember : null}
               onAddCostPlan={handleAddCostPlan}
               onNavigateTab={setActiveTab}

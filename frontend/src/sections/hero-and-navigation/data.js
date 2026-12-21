@@ -109,7 +109,7 @@ export const menus = {
   "products": [
     { "title": "Cost Estimator", "desc": "Rule/CSV benchmarks + ML itemized costs", "href": "#app/costs", "image": null, "icon": "ph-bank" },
     { "title": "Coverage Check", "desc": "PM-JAY, CGHS, BHEL, LIC & ABHA guard", "href": "#app/costs", "image": null, "icon": "ph-cardholder" },
-    { "title": "Labs & Imaging", "desc": "X-Ray, Ultrasound, MRI, CT & blood panels", "href": "#app/hospitals", "image": null, "icon": "ph-table" },
+    { "title": "Labs & Imaging", "desc": "X-Ray, Ultrasound, MRI, CT & blood panels", "href": "#app/labs", "image": null, "icon": "ph-table" },
     { "title": "Jan Aushadhi", "desc": "Generic salt matching & Kendra finder", "href": "#app/ocr", "image": null, "icon": "ph-piggy-bank" },
     { "title": "ML Cost Model", "desc": "ExtraTreesRegressor (R² 0.9566)", "href": "#app/costs", "image": null, "icon": "ph-magic-wand" },
     { "title": "AI Health Chat", "desc": "EN/HI/Hinglish 5-step care journey", "href": "#app", "image": null, "icon": "ph-subtitles" },
@@ -120,7 +120,7 @@ export const menus = {
     { "title": "Patients & Families", "desc": "", "href": "#app/plans", "image": null, "icon": "ph-arrow-up-right" },
     { "title": "Compare Hospitals", "desc": "Govt, trust, private & corporate in Bhopal", "href": "#app/hospitals", "image": null, "icon": "ph-building-office" },
     { "title": "Verify Coverage", "desc": "Check cashless schemes & room caps", "href": "#app/costs", "image": null, "icon": "ph-cardholder" },
-    { "title": "Save on Diagnostics", "desc": "Pathology & imaging center comparisons", "href": "#app/hospitals", "image": null, "icon": "ph-table" },
+    { "title": "Save on Diagnostics", "desc": "Pathology & imaging center comparisons", "href": "#app/labs", "image": null, "icon": "ph-table" },
     { "title": "Find Generics", "desc": "Jan Aushadhi price & Kendra lookup", "href": "#app/ocr", "image": null, "icon": "ph-piggy-bank" },
     { "title": "Triage Symptoms", "desc": "EN/HI/Hinglish routing & red flags", "href": "#app", "image": null, "icon": "ph-question" },
     { "title": "Scan Prescriptions", "desc": "Local RapidOCR medicine extraction", "href": "#app/ocr", "image": null, "icon": "ph-invoice" },

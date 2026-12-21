@@ -2345,4 +2345,90 @@ button.btn-google:hover:not(:disabled) {
     padding: 12px 14px;
   }
 }
+
+/* --- Multi-Policy Hospital Comparison (Cost vs Features vs Net OOP) --- */
+.policy-pill-strip {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 7px;
+}
+
+.policy-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  background: var(--surface-alt);
+  border: 1.5px solid var(--border);
+  color: var(--text);
+  border-radius: 999px;
+  padding: 5px 12px;
+  font-size: 0.78rem;
+  font-weight: 700;
+  cursor: pointer;
+  font-family: inherit;
+  transition: all 0.14s ease;
+}
+
+.policy-pill:hover {
+  border-color: var(--primary);
+}
+
+.policy-pill.active {
+  background: var(--primary);
+  border-color: var(--primary);
+  color: #dce875;
+}
+
+.policy-pill.id-only.active {
+  background: #fef3c7;
+  border-color: #d97706;
+  color: #92400e;
+}
+
+.pill-subtag {
+  font-size: 0.67rem;
+  font-weight: 600;
+  opacity: 0.85;
+  margin-left: 3px;
+}
+
+.compare-table td {
+  vertical-align: top;
+}
+
+.compare-gross-sub {
+  font-size: 0.74rem;
+  color: var(--muted);
+  margin-top: 3px;
+  line-height: 1.35;
+}
+
+.compare-waterfall {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.compare-wf-row {
+  background: var(--surface-alt);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 6px 8px;
+  font-size: 0.77rem;
+}
+
+.compare-oop-value {
+  font-size: 1.2rem;
+  font-weight: 800;
+  color: var(--primary);
+  line-height: 1.2;
+  margin-bottom: 4px;
+}
+
+.popout-compare-table td,
+.popout-compare-table th {
+  font-size: 0.8rem;
+  padding: 8px 9px;
+}
 }
