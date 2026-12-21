@@ -11,6 +11,8 @@ import {
 export default function MedicinesOcrPage({
   coords,
   selectedMember,
+  isRealAuth = false,
+  onRequireSignIn,
   onSyncOcrToMember,
   onNavigateTab,
 }) {
@@ -78,6 +80,10 @@ export default function MedicinesOcrPage({
 
   const handleOcrSubmit = async (e) => {
     e.preventDefault();
+    if (!isRealAuth) {
+      onRequireSignIn?.("Sign in to upload and analyze medical documents, prescriptions, or reports");
+      return;
+    }
     if (!file) {
       setOcrError("Please select a PNG, JPG, WebP, or PDF prescription, lab report, or bill.");
       return;
@@ -113,6 +119,10 @@ export default function MedicinesOcrPage({
   const onDropFile = (e) => {
     e.preventDefault();
     setDragging(false);
+    if (!isRealAuth) {
+      onRequireSignIn?.("Sign in to upload and analyze medical documents, prescriptions, or reports");
+      return;
+    }
     const dropped = e.dataTransfer?.files?.[0];
     if (dropped) {
       setFile(dropped);
@@ -275,6 +285,26 @@ export default function MedicinesOcrPage({
           <span className="badge badge-info">POST /api/ai/records/analyze</span>
         </div>
 
+        {!isRealAuth && (
+          <div className="signin-inline-bar">
+            <div>
+              <strong>Sign in to upload medical documents</strong>
+              <div className="muted" style={{ fontSize: "0.78rem" }}>
+                Jan Aushadhi medicine &amp; store search on the left stays free to browse without signing in.
+              </div>
+            </div>
+            <button
+              type="button"
+              className="btn btn-lime btn-sm"
+              onClick={() =>
+                onRequireSignIn?.("Sign in to upload and analyze medical documents, prescriptions, or reports")
+              }
+            >
+              Sign In
+            </button>
+          </div>
+        )}
+
         <form onSubmit={handleOcrSubmit}>
           <div className="form-grid-2">
             <label className="field" htmlFor="ocr-type">
@@ -308,9 +338,21 @@ export default function MedicinesOcrPage({
                 className={`dropzone ${dragging ? "dragging" : ""}`}
                 role="button"
                 tabIndex={0}
-                onClick={() => fileInputRef.current?.click()}
+                onClick={() => {
+                  if (!isRealAuth) {
+                    onRequireSignIn?.("Sign in to upload and analyze medical documents, prescriptions, or reports");
+                    return;
+                  }
+                  fileInputRef.current?.click();
+                }}
                 onKeyDown={(e) => {
-                  if (e.key === "Enter" || e.key === " ") fileInputRef.current?.click();
+                  if (e.key === "Enter" || e.key === " ") {
+                    if (!isRealAuth) {
+                      onRequireSignIn?.("Sign in to upload and analyze medical documents, prescriptions, or reports");
+                      return;
+                    }
+                    fileInputRef.current?.click();
+                  }
                 }}
                 onDragOver={(e) => {
                   e.preventDefault();
@@ -356,7 +398,11 @@ export default function MedicinesOcrPage({
 
           <div className="actions">
             <button type="submit" className="btn btn-primary" disabled={ocrLoading}>
-              {ocrLoading ? "Running OCR..." : "Analyze Document"}
+              {ocrLoading
+                ? "Running OCR..."
+                : isRealAuth
+                ? "Analyze Document"
+                : "Sign In to Analyze Document"}
             </button>
             {file && (
               <button
@@ -393,7 +439,7 @@ export default function MedicinesOcrPage({
               <div className="alert alert-warn" style={{ marginBottom: 12 }}>
                 <strong>OCR Uncertainty / Review Notice:</strong>{" "}
                 {ocrResult.warnings?.[0] || "Please review and edit the extracted medicine and test details below before saving."}
-                {ocrResult.avg_confidence != null && ` (Avg OCR confidence: ${(ocrResult.avg_confidence * 100).toFixed(0)}%)`}
+                {ocrResult.ocr_avg_confidence != null && ` (Avg OCR confidence: ${(ocrResult.ocr_avg_confidence * 100).toFixed(0)}%)`}
               </div>
             )}
 
@@ -596,23 +642,37 @@ export default function MedicinesOcrPage({
                     const filteredLabs = (ocrResult.lab_savings?.matches || []).filter((t, idx) =>
                       selectedLabKeys.includes(`${t.recommended_lab_id || "lab"}-${t.test_name || idx}`)
                     );
+                    const addMeds = filteredMeds.reduce((s, m) => s + Number(m.jan_aushadhi_price_inr || 0), 0);
+                    const medSavings = filteredMeds.reduce((s, m) => s + Number(m.savings_inr || 0), 0);
+                    const addDiag = filteredLabs.reduce((s, t) => s + Number(t.lab_price_inr || 0), 0);
+                    const labSavings = filteredLabs.reduce((s, t) => s + Number(t.savings_inr || 0), 0);
                     const filteredResult = {
                       ...ocrResult,
                       raw_text: reviewNotes,
                       jan_aushadhi: {
                         ...ocrResult.jan_aushadhi,
                         matches: filteredMeds,
-                        total_jan_aushadhi_inr: filteredMeds.reduce((s, m) => s + Number(m.jan_aushadhi_price_inr || 0), 0),
-                        total_savings_inr: filteredMeds.reduce((s, m) => s + Number(m.savings_inr || 0), 0),
+                        total_jan_aushadhi_inr: addMeds,
+                        total_savings_inr: medSavings,
                       },
                       lab_savings: {
                         ...ocrResult.lab_savings,
                         matches: filteredLabs,
-                        total_lab_price_inr: filteredLabs.reduce((s, t) => s + Number(t.lab_price_inr || 0), 0),
-                        total_savings_inr: filteredLabs.reduce((s, t) => s + Number(t.savings_inr || 0), 0),
+                        total_lab_price_inr: addDiag,
+                        total_savings_inr: labSavings,
+                      },
+                      plan_cost_delta: {
+                        ...(ocrResult.plan_cost_delta || {}),
+                        add_medicines_inr: addMeds,
+                        add_diagnostics_inr: addDiag,
+                        estimated_total_savings_inr: Math.round((medSavings + labSavings) * 100) / 100,
                       },
                     };
-                    onSyncOcrToMember(selectedMember.id, filteredResult, file?.name || "Scanned Document");
+                    const ok = onSyncOcrToMember(selectedMember.id, filteredResult, file?.name || "Scanned Document");
+                    if (ok === false) {
+                      setOcrError("Storage consent is revoked. Grant storage consent in Family & Plans before syncing.");
+                      return;
+                    }
                     setSyncedNotice(true);
                     setTimeout(() => setSyncedNotice(false), 2600);
                   }}

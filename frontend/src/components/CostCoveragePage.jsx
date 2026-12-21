@@ -301,40 +301,45 @@ export default function CostCoveragePage({ selectedMember, onAddCostPlan, onNavi
                 </table>
               </div>
             )}
-            {selectedMember && (
-              <div className="actions">
-                <button
-                  type="button"
-                  className="btn btn-primary btn-sm"
-                  onClick={() => {
-                    const matchedHosp = hospitals.find((h) => h.hospital_id === hospitalId);
-                    onAddCostPlan({
-                      hospitalId: hospitalId || null,
-                      hospitalName: matchedHosp?.name || `${humanizeLabel(hospitalCategory)} benchmark`,
-                      treatmentName: treatmentName.trim(),
-                      specialty: specialty.trim() || "General Medicine",
-                      roomCategory,
-                      baseCostInr: mlCostResult.breakdown?.base_treatment_inr || mlCostResult.expected_inr || 0,
-                      diagnosticsCostInr: mlCostResult.breakdown?.diagnostics_inr || 0,
-                      medicinesCostInr: mlCostResult.breakdown?.medicines_inr || 0,
-                      followupCostInr: mlCostResult.breakdown?.followup_inr || 0,
-                      savingsInr: 0,
-                    });
-                    setSavedNotice(true);
-                    setTimeout(() => setSavedNotice(false), 2500);
-                  }}
-                >
-                  {savedNotice ? "✓ Saved to Plan" : `+ Save to ${selectedMember.name.split(" ")[0]}'s Plan`}
-                </button>
-                <button
-                  type="button"
-                  className="btn btn-secondary btn-sm"
-                  onClick={() => onNavigateTab("plans")}
-                >
-                  Open Family &amp; Plans →
-                </button>
-              </div>
-            )}
+            <div className="actions">
+              <button
+                type="button"
+                className="btn btn-primary btn-sm"
+                onClick={() => {
+                  const matchedHosp = hospitals.find((h) => h.hospital_id === hospitalId);
+                  const ok = onAddCostPlan({
+                    hospitalId: hospitalId || null,
+                    hospitalName: matchedHosp?.name || `${humanizeLabel(hospitalCategory)} benchmark`,
+                    treatmentName: treatmentName.trim(),
+                    specialty: specialty.trim() || "General Medicine",
+                    roomCategory,
+                    baseCostInr: mlCostResult.breakdown?.base_treatment_inr || mlCostResult.expected_inr || 0,
+                    diagnosticsCostInr: mlCostResult.breakdown?.diagnostics_inr || 0,
+                    medicinesCostInr: mlCostResult.breakdown?.medicines_inr || 0,
+                    followupCostInr: mlCostResult.breakdown?.followup_inr || 0,
+                    savingsInr: 0,
+                  });
+                  if (ok === false) {
+                    return;
+                  }
+                  setSavedNotice(true);
+                  setTimeout(() => setSavedNotice(false), 2500);
+                }}
+              >
+                {savedNotice
+                  ? "✓ Saved to Plan"
+                  : selectedMember
+                  ? `+ Save to ${selectedMember.name.split(" ")[0]}'s Plan`
+                  : "+ Save to Expense Plan"}
+              </button>
+              <button
+                type="button"
+                className="btn btn-secondary btn-sm"
+                onClick={() => onNavigateTab("plans")}
+              >
+                Open Family &amp; Plans →
+              </button>
+            </div>
             <p className="disclaimer">{mlCostResult.disclaimer}</p>
           </div>
         )}
@@ -482,10 +487,10 @@ export default function CostCoveragePage({ selectedMember, onAddCostPlan, onNavi
             </div>
 
             <div className="stat-row-3" style={{ marginBottom: 12 }}>
-              <div className="stat-box">
+                <div className="stat-box">
                 <div className="label">Family Member</div>
                 <div className="value" style={{ fontSize: "0.95rem" }}>
-                  {selectedMember?.name || "Not selected"}
+                  {selectedMember?.name || "Sign in to link"}
                 </div>
               </div>
               <div className="stat-box">
@@ -506,7 +511,7 @@ export default function CostCoveragePage({ selectedMember, onAddCostPlan, onNavi
             </div>
 
             <div style={{ fontSize: "0.84rem", color: "var(--muted)", marginBottom: 8 }}>
-              Evaluated <strong>{covResult.plan_name || planId}</strong> for{" "}
+              Evaluated <strong>{covResult.matched_rule?.plan_name || covResult.plan_name || planId}</strong> for{" "}
               <strong>{covTreatment || covType}</strong>
               {covHospitalId ? ` at ${covHospitalId}` : ""}.
             </div>

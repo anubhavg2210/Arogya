@@ -23,8 +23,8 @@ from app.services.auth import get_current_user
 router = APIRouter(prefix="/api/family", tags=["Family Profiles & Identity"])
 
 _AUTH_RESPONSES = {
-    401: {"model": ErrorResponse, "description": "Missing, invalid, or expired Google ID token."},
-    503: {"model": ErrorResponse, "description": "Google auth not configured or persistent repository required."},
+    401: {"model": ErrorResponse, "description": "Missing, invalid, or expired Firebase/Google ID token."},
+    503: {"model": ErrorResponse, "description": "Firebase/Google auth not configured or persistent repository required."},
 }
 
 
@@ -34,7 +34,7 @@ _AUTH_RESPONSES = {
     response_model_exclude_unset=True,
     responses={**_AUTH_RESPONSES},
     summary="Get authenticated user profile",
-    description="Returns the profile for the user identified by the verified Google ID token.",
+    description="Returns the profile for the user identified by the verified Firebase or Google ID token.",
 )
 def get_me(
     user: UserProfile = Depends(get_current_user),

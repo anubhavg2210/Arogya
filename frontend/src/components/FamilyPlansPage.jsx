@@ -58,6 +58,8 @@ export default function FamilyPlansPage({
   members,
   selectedMember,
   hospitalsById,
+  isRealAuth = false,
+  onRequireSignIn,
   privacyConsent = true,
   onGrantConsent,
   onRevokeAndClearConsent,
@@ -151,6 +153,50 @@ export default function FamilyPlansPage({
     setRemTitle("");
   };
 
+  if (!isRealAuth) {
+    return (
+      <section className="signin-gate-card">
+        <div className="signin-gate-kicker">Sign In Required · Family &amp; Expense Planning</div>
+        <h2>Manage your family&apos;s ABHA cards, care plans &amp; live expenses</h2>
+        <p className="muted" style={{ maxWidth: 620, margin: "0 auto 18px" }}>
+          Browsing Bhopal hospitals, multi-layer maps, cost comparisons, Jan Aushadhi medicines, emergency contacts, and voice triage are <strong>100% open without signing in</strong>. Sign in with Google or Email (Firebase JWT) only when saving family profiles, tracking expenses, or uploading medical documents.
+        </p>
+        <div className="signin-gate-actions">
+          <button
+            type="button"
+            className="btn btn-lime"
+            onClick={() =>
+              onRequireSignIn?.("Sign in to access family health planning and expense tracking")
+            }
+          >
+            Sign In with Google / Email
+          </button>
+          <button
+            type="button"
+            className="btn btn-secondary"
+            onClick={() => onNavigateTab?.("hospitals")}
+          >
+            Browse Hospitals &amp; Map
+          </button>
+          <button
+            type="button"
+            className="btn btn-secondary"
+            onClick={() => onNavigateTab?.("costs")}
+          >
+            Compare Costs
+          </button>
+          <button
+            type="button"
+            className="btn btn-secondary"
+            onClick={() => onNavigateTab?.("emergency")}
+          >
+            Emergency &amp; Blood Banks
+          </button>
+        </div>
+      </section>
+    );
+  }
+
   if (!selectedMember) {
     return (
       <section className="card">
@@ -168,7 +214,7 @@ export default function FamilyPlansPage({
           <div>
             <h2 style={{ fontSize: "1rem" }}>Health Data Privacy &amp; Consent</h2>
             <p className="muted" style={{ fontSize: "0.82rem" }}>
-              Family profiles, care plans, medications, and scanned reports are stored locally in your browser (or your authenticated session). Google Sign-In alone does not grant storage consent.
+              Family profiles, care plans, medications, and scanned reports are stored locally in your browser (or your authenticated session). Signing in alone does not grant storage consent.
             </p>
           </div>
           <div className="header-controls">

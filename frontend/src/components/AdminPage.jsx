@@ -35,6 +35,8 @@ export default function AdminPage({ onBack }) {
   const [costMin, setCostMin] = useState("145000");
   const [costExpected, setCostExpected] = useState("175000");
   const [costMax, setCostMax] = useState("215000");
+  const [costConfidence, setCostConfidence] = useState("medium");
+  const [costDataSource, setCostDataSource] = useState("admin_portal_update");
 
   const authHeaders = () => {
     const headers = { "Content-Type": "application/json" };
@@ -163,9 +165,11 @@ export default function AdminPage({ onBack }) {
           specialty: costSpecialty.trim(),
           hospital_category: costCategory,
           room_category: costRoom,
-          min_cost_inr: minV,
-          expected_cost_inr: expV,
-          max_cost_inr: maxV,
+          cost_min_inr: minV,
+          cost_expected_inr: expV,
+          cost_max_inr: maxV,
+          confidence_level: costConfidence,
+          data_source: costDataSource.trim() || "admin_portal_update",
         }),
       });
       setStatusMsg(`Updated indicative cost record ${costId.trim()} (${formatInr(expV)} expected).`);
@@ -182,7 +186,7 @@ export default function AdminPage({ onBack }) {
           <div className="brand-mark">AN</div>
           <div>
             <h1>ArogyaNav Admin Portal</h1>
-            <p>Server-side Google ID Token &amp; Allowlist Protected Catalog Management</p>
+            <p>Server-side Firebase/Google ID Token &amp; Allowlist Protected Catalog Management</p>
           </div>
         </div>
         <div className="topbar-right">
@@ -197,7 +201,8 @@ export default function AdminPage({ onBack }) {
           <div>
             <h2>Administrator Authorization</h2>
             <p className="muted">
-              Every write and analytics request is verified server-side via <code>Authorization: Bearer &lt;Google ID Token&gt;</code>.
+              Every write and analytics request is verified server-side via <code>Authorization: Bearer &lt;Firebase or Google ID Token&gt;</code>.
+              If signed in via the main app, your active session JWT is attached automatically; or paste one below.
               Unauthorized requests are rejected by FastAPI (401/403/503).
             </p>
           </div>
@@ -207,8 +212,8 @@ export default function AdminPage({ onBack }) {
             type="password"
             value={adminToken}
             onChange={(e) => setAdminToken(e.target.value)}
-            placeholder="Paste verified Google ID Token (Bearer)"
-            aria-label="Google ID Token"
+            placeholder="Optional: paste Firebase or Google ID Token (Bearer)"
+            aria-label="Firebase or Google ID Token"
             style={{ flex: "1 1 320px" }}
           />
           <button type="submit" className="btn btn-primary btn-sm" disabled={loading}>
@@ -228,15 +233,15 @@ export default function AdminPage({ onBack }) {
           <div className="stat-row-3">
             <div className="stat-box">
               <div className="label">Hospitals</div>
-              <div className="value">{analytics.hospitals_count ?? hospitals.length}</div>
+              <div className="value">{analytics.catalog_counts?.total_hospitals ?? hospitals.length}</div>
             </div>
             <div className="stat-box">
               <div className="label">Diagnostic Labs</div>
-              <div className="value">{analytics.labs_count ?? "—"}</div>
+              <div className="value">{analytics.catalog_counts?.total_labs ?? "—"}</div>
             </div>
             <div className="stat-box">
               <div className="label">Cost Benchmarks</div>
-              <div className="value">{analytics.cost_records_count ?? "—"}</div>
+              <div className="value">{analytics.catalog_counts?.total_cost_records ?? "—"}</div>
             </div>
           </div>
         </section>
@@ -296,9 +301,21 @@ export default function AdminPage({ onBack }) {
                 Longitude
                 <input id="adm-hosp-lng" value={hospLng} onChange={(e) => setHospLng(e.target.value)} />
               </label>
+              <label className="field span-all" htmlFor="adm-hosp-phone">
+                Phone (optional)
+                <input id="adm-hosp-phone" value={hospPhone} onChange={(e) => setHospPhone(e.target.value)} placeholder="+91-755-..." />
+              </label>
               <label className="field span-all" htmlFor="adm-hosp-specs">
                 Specialties (comma-separated)
                 <input id="adm-hosp-specs" value={hospSpecs} onChange={(e) => setHospSpecs(e.target.value)} />
+              </label>
+              <label className="field span-all" htmlFor="adm-hosp-fac">
+                Facilities (comma-separated)
+                <input id="adm-hosp-fac" value={hospFacilities} onChange={(e) => setHospFacilities(e.target.value)} />
+              </label>
+              <label className="field span-all" htmlFor="adm-hosp-rooms">
+                Room Tiers (comma-separated)
+                <input id="adm-hosp-rooms" value={hospRooms} onChange={(e) => setHospRooms(e.target.value)} />
               </label>
               <label className="field span-all" htmlFor="adm-hosp-schemes">
                 Cashless Schemes (comma-separated)
@@ -411,6 +428,18 @@ export default function AdminPage({ onBack }) {
               <label className="field" htmlFor="adm-cost-max">
                 Max Cost (INR)
                 <input id="adm-cost-max" type="number" min="0" value={costMax} onChange={(e) => setCostMax(e.target.value)} required />
+              </label>
+              <label className="field" htmlFor="adm-cost-conf">
+                Confidence Level
+                <select id="adm-cost-conf" value={costConfidence} onChange={(e) => setCostConfidence(e.target.value)}>
+                  <option value="low">Low</option>
+                  <option value="medium">Medium</option>
+                  <option value="high">High</option>
+                </select>
+              </label>
+              <label className="field" htmlFor="adm-cost-src">
+                Data Source Label
+                <input id="adm-cost-src" value={costDataSource} onChange={(e) => setCostDataSource(e.target.value)} required />
               </label>
             </div>
             <div className="actions">

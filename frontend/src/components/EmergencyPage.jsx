@@ -6,6 +6,7 @@ import {
   humanizeLabel,
   sanitizeTelHref,
 } from "../api/client";
+import FacilityMap from "./FacilityMap";
 
 const BLOOD_GROUPS = ["A+", "A-", "B+", "B-", "AB+", "AB-", "O+", "O-"];
 
@@ -18,7 +19,7 @@ function stockBadgeClass(val) {
   return "";
 }
 
-export default function EmergencyPage({ coords }) {
+export default function EmergencyPage({ coords, allMapData = {} }) {
   const [bloodGroup, setBloodGroup] = useState("");
   const [ambulances, setAmbulances] = useState([]);
   const [bloodBanks, setBloodBanks] = useState([]);
@@ -93,6 +94,25 @@ export default function EmergencyPage({ coords }) {
       </section>
 
       {error && <div className="alert alert-err">{error}</div>}
+
+      <FacilityMap
+        hospitals={emergHospitals}
+        labs={allMapData.labs || []}
+        stores={allMapData.stores || []}
+        bloodBanks={bloodBanks}
+        ambulances={ambulances}
+        coords={coords}
+        defaultLayers={{
+          hospitals: true,
+          labs: false,
+          stores: false,
+          bloodBanks: true,
+          ambulances: true,
+        }}
+        height={340}
+        title="Emergency Map — Ambulances, ER Hospitals & Blood Banks"
+        subtitle="Hover pins for phone numbers, vehicle type, and blood stock snapshot. Toggle layers to also show labs and Jan Aushadhi medical shops."
+      />
 
       <div className="grid-2">
         <section className="card">

@@ -3,6 +3,30 @@
  * Unwraps the standard { data, meta, error } envelope and surfaces clear errors.
  */
 
+let authTokenProvider = null;
+
+export function setAuthTokenProvider(providerFn) {
+  authTokenProvider = typeof providerFn === "function" ? providerFn : null;
+}
+
+export async function getAuthToken() {
+  if (!authTokenProvider) return null;
+  try {
+    const token = await authTokenProvider();
+    return typeof token === "string" && token.trim() ? token.trim() : null;
+  } catch {
+    return null;
+  }
+}
+
+const PROTECTED_PREFIXES = ["/api/family", "/api/plans", "/api/reminders", "/api/admin"];
+
+function shouldAttachAuthToken(path, requireAuth) {
+  if (requireAuth) return true;
+  if (typeof path !== "string") return false;
+  return PROTECTED_PREFIXES.some((prefix) => path.startsWith(prefix));
+}
+
 function extractErrorMessage(payload, rawText, res) {
   if (payload && typeof payload === "object") {
     if (typeof payload.error?.message === "string" && payload.error.message.trim()) {
@@ -28,7 +52,15 @@ function extractErrorMessage(payload, rawText, res) {
 }
 
 export async function apiFetch(path, options = {}) {
-  const res = await fetch(path, options);
+  const { requireAuth = false, ...fetchOptions } = options;
+  const headers = new Headers(fetchOptions.headers || {});
+  if (!headers.has("Authorization") && shouldAttachAuthToken(path, requireAuth)) {
+    const token = await getAuthToken();
+    if (token) {
+      headers.set("Authorization", `Bearer ${token}`);
+    }
+  }
+  const res = await fetch(path, { ...fetchOptions, headers });
   if (res.status === 204) return null;
 
   const rawText = await res.text();

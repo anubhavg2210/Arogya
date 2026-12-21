@@ -56,8 +56,8 @@
   },
   {
     "id": "stomach_pain",
-    "symptom_keywords_en": ["stomach pain", "belly ache", "stomach cramps", "pain in upper abdomen", "gas and bloating pain"],
-    "symptom_keywords_hi": ["pet mein dard", "पेट दर्द", "पेट में ऐंठन", "pet mein marod", "गैस और पेट फूलना"],
+    "symptom_keywords_en": ["stomach pain", "belly ache", "belly pain", "stomach cramps", "stomach hurts", "tummy ache", "abdomen pain", "abdominal pain", "pain in upper abdomen", "pain in lower abdomen", "lower abdomen pain", "lower abdominal pain", "gas and bloating pain"],
+    "symptom_keywords_hi": ["pet mein dard", "pet dard", "पेट दर्द", "पेट में ऐंठन", "pet mein marod", "निचले पेट में दर्द", "pet ke nichle hisse mein dard", "गैस और पेट फूलना"],
     "safe_home_remedy_en": "Sit or lie down comfortably, sip water slowly, and eat light, simple food such as khichdi, curd rice or banana once you feel better. Avoid spicy, oily and street food, tea and coffee. Do not press hard on the painful area. Please consult a doctor if the pain lasts more than a day.",
     "safe_home_remedy_hi": "आराम से बैठें या लेटें, पानी धीरे-धीरे घूंट-घूंट पिएं और ठीक लगने पर खिचड़ी, दही-चावल या केला जैसा हल्का खाना खाएं। तीखा, तला-भुना और बाहर का खाना तथा चाय-कॉफी से बचें। दर्द वाली जगह को ज़ोर से न दबाएं। दर्द एक दिन से ज़्यादा रहे तो डॉक्टर से सलाह लें।",
     "recommended_specialty": "Gastroenterology",

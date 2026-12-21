@@ -30,9 +30,9 @@ from app.services.auth import VerifiedGoogleIdentity, require_admin_identity
 router = APIRouter(prefix="/api/admin", tags=["Admin"])
 
 _ADMIN_RESPONSES = {
-    401: {"model": ErrorResponse, "description": "Missing, invalid, or expired Google ID token."},
+    401: {"model": ErrorResponse, "description": "Missing, invalid, or expired Firebase/Google ID token."},
     403: {"model": ErrorResponse, "description": "Authenticated user is not in admin allowlist."},
-    503: {"model": ErrorResponse, "description": "Google auth or admin allowlist not configured."},
+    503: {"model": ErrorResponse, "description": "Firebase/Google auth or admin allowlist not configured."},
 }
 
 

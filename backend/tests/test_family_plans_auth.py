@@ -14,13 +14,49 @@ from app.main import create_app
 from app.repositories.user_data_demo_repository import InMemoryDemoUserDataRepository
 from app.repositories.user_data_provider import get_user_data_repository
 from app.services.auth import (
+    FirebaseIDTokenVerifier,
+    FirebaseTokenVerifier,
     GoogleIDTokenVerifier,
     TokenVerifier,
     VerifiedGoogleIdentity,
+    get_firebase_token_verifier,
     get_token_verifier,
 )
 
 TEST_CLIENT_ID = "test-arogyanav-client.apps.googleusercontent.com"
+TEST_FIREBASE_PROJECT_ID = "arogyanav-test-project"
+
+
+def _make_unsigned_jwt(payload: dict[str, Any]) -> str:
+    """Build a syntactically valid fake JWT for routing unit tests only."""
+    import base64
+    import json
+
+    def _b64(obj: dict[str, Any]) -> str:
+        raw = json.dumps(obj).encode("utf-8")
+        return base64.urlsafe_b64encode(raw).decode("ascii").rstrip("=")
+
+    return f"{_b64({'alg': 'RS256', 'typ': 'JWT'})}.{_b64(payload)}.sig"
+
+
+class _FakeFirebaseTokenVerifier(FirebaseTokenVerifier):
+    def __init__(self, tokens: dict[str, VerifiedGoogleIdentity | Exception]) -> None:
+        self._tokens = tokens
+
+    def verify_firebase_token(
+        self, token: str, *, project_id: str
+    ) -> VerifiedGoogleIdentity:
+        assert project_id == TEST_FIREBASE_PROJECT_ID
+        outcome = self._tokens.get(token)
+        if outcome is None:
+            raise UnauthorizedError(
+                code="invalid_token",
+                message="Invalid test Firebase token.",
+                details={},
+            )
+        if isinstance(outcome, Exception):
+            raise outcome
+        return outcome
 
 
 class _FakeTokenVerifier(TokenVerifier):
@@ -581,3 +617,148 @@ def test_module_4_openapi_documents_all_14_endpoints() -> None:
     assert "get" in paths["/api/plans/{plan_instance_id}"] and "patch" in paths["/api/plans/{plan_instance_id}"]
     assert "/api/reminders" in paths and "post" in paths["/api/reminders"] and "get" in paths["/api/reminders"]
     assert "/api/reminders/{reminder_id}" in paths and "patch" in paths["/api/reminders/{reminder_id}"]
+
+
+# ---------------------------------------------------------------------------
+# Firebase Auth (JWT) & dual-provider routing tests
+# ---------------------------------------------------------------------------
+
+
+def test_firebase_id_token_verifier_checks_issuer_audience_and_namespace(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    from google.oauth2 import id_token
+
+    verifier = FirebaseIDTokenVerifier()
+
+    def _fake_bad_iss(_token: str, _req: Any, audience: str) -> dict[str, Any]:
+        return {
+            "iss": "https://securetoken.google.com/wrong-project",
+            "aud": audience,
+            "sub": "uid-123",
+        }
+
+    monkeypatch.setattr(id_token, "verify_firebase_token", _fake_bad_iss)
+    with pytest.raises(UnauthorizedError) as exc_iss:
+        verifier.verify_firebase_token("t", project_id=TEST_FIREBASE_PROJECT_ID)
+    assert exc_iss.value.code == "invalid_token_issuer"
+
+    def _fake_bad_aud(_token: str, _req: Any, audience: str) -> dict[str, Any]:
+        return {
+            "iss": f"https://securetoken.google.com/{TEST_FIREBASE_PROJECT_ID}",
+            "aud": "other-project",
+            "sub": "uid-123",
+        }
+
+    monkeypatch.setattr(id_token, "verify_firebase_token", _fake_bad_aud)
+    with pytest.raises(UnauthorizedError) as exc_aud:
+        verifier.verify_firebase_token("t", project_id=TEST_FIREBASE_PROJECT_ID)
+    assert exc_aud.value.code == "invalid_token_audience"
+
+    def _fake_ok(_token: str, _req: Any, audience: str) -> dict[str, Any]:
+        return {
+            "iss": f"https://securetoken.google.com/{TEST_FIREBASE_PROJECT_ID}",
+            "aud": audience,
+            "sub": "fb-uid-999",
+            "email": "patient@example.test",
+            "email_verified": False,
+            "name": "New Patient",
+            "firebase": {"sign_in_provider": "password"},
+        }
+
+    monkeypatch.setattr(id_token, "verify_firebase_token", _fake_ok)
+    identity = verifier.verify_firebase_token("t", project_id=TEST_FIREBASE_PROJECT_ID)
+    assert identity.google_sub == "firebase:fb-uid-999"
+    assert identity.firebase_uid == "fb-uid-999"
+    assert identity.auth_provider == "firebase"
+    assert identity.email_verified is False
+    assert identity.sign_in_provider == "password"
+
+
+def test_dual_auth_routes_firebase_jwt_and_google_oauth() -> None:
+    repo = InMemoryDemoUserDataRepository()
+    fb_jwt = _make_unsigned_jwt(
+        {"iss": f"https://securetoken.google.com/{TEST_FIREBASE_PROJECT_ID}"}
+    )
+    google_jwt = _make_unsigned_jwt({"iss": "https://accounts.google.com"})
+
+    fb_verifier = _FakeFirebaseTokenVerifier(
+        {
+            fb_jwt: VerifiedGoogleIdentity(
+                google_sub="firebase:uid-alice",
+                firebase_uid="uid-alice",
+                email="alice.fb@example.test",
+                name="Alice Firebase",
+                auth_provider="firebase",
+                email_verified=True,
+                sign_in_provider="password",
+            )
+        }
+    )
+    g_verifier = _FakeTokenVerifier(
+        {
+            google_jwt: VerifiedGoogleIdentity(
+                google_sub="google-sub-alice",
+                email="alice.g@example.test",
+                name="Alice Google",
+                auth_provider="google",
+                email_verified=True,
+            )
+        }
+    )
+    settings = Settings(
+        app_env="test",
+        repository_backend="demo",
+        google_client_id=TEST_CLIENT_ID,
+        firebase_project_id=TEST_FIREBASE_PROJECT_ID,
+    )
+    app = create_app(settings=settings)
+    app.dependency_overrides[get_user_data_repository] = lambda: repo
+    app.dependency_overrides[get_token_verifier] = lambda: g_verifier
+    app.dependency_overrides[get_firebase_token_verifier] = lambda: fb_verifier
+    client = TestClient(app)
+
+    r_fb = client.get("/api/family/me", headers=_auth(fb_jwt))
+    assert r_fb.status_code == 200
+    assert r_fb.json()["data"]["google_sub"] == "firebase:uid-alice"
+
+    r_g = client.get("/api/family/me", headers=_auth(google_jwt))
+    assert r_g.status_code == 200
+    assert r_g.json()["data"]["google_sub"] == "google-sub-alice"
+
+    # Distinct users despite same first name
+    assert r_fb.json()["data"]["user_id"] != r_g.json()["data"]["user_id"]
+
+
+def test_firebase_only_mode_accepts_firebase_and_rejects_google_or_bogus() -> None:
+    repo = InMemoryDemoUserDataRepository()
+    fb_jwt = _make_unsigned_jwt(
+        {"iss": f"https://securetoken.google.com/{TEST_FIREBASE_PROJECT_ID}"}
+    )
+    google_jwt = _make_unsigned_jwt({"iss": "https://accounts.google.com"})
+
+    fb_verifier = _FakeFirebaseTokenVerifier(
+        {
+            fb_jwt: VerifiedGoogleIdentity(
+                google_sub="firebase:uid-only",
+                firebase_uid="uid-only",
+                email="only@example.test",
+                auth_provider="firebase",
+                email_verified=False,
+            )
+        }
+    )
+    settings = Settings(
+        app_env="test",
+        repository_backend="demo",
+        google_client_id=None,
+        firebase_project_id=TEST_FIREBASE_PROJECT_ID,
+    )
+    app = create_app(settings=settings)
+    app.dependency_overrides[get_user_data_repository] = lambda: repo
+    app.dependency_overrides[get_firebase_token_verifier] = lambda: fb_verifier
+    client = TestClient(app)
+
+    assert client.get("/api/family/me", headers=_auth(fb_jwt)).status_code == 200
+    assert client.get("/api/family/me", headers=_auth(google_jwt)).status_code == 401
+    assert client.get("/api/family/me", headers=_auth("not-a-jwt")).status_code == 401
