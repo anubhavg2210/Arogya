@@ -32,7 +32,7 @@ _REPO_ROOT = Path(__file__).resolve().parents[3]
 if str(_REPO_ROOT) not in sys.path:
     sys.path.insert(0, str(_REPO_ROOT))
 
-from ai import chatbot, cost_predictor, ocr_pipeline, report_guard, symptom_router
+from ai import chatbot, cost_predictor, ocr_pipeline, policy_calculator, report_guard, symptom_router
 from ai.llm_client import LLMClient
 
 router = APIRouter(tags=["AI/ML Navigator"])
@@ -120,6 +120,19 @@ class GuardCheckRequest(BaseModel):
     text: str | None = Field(default=None, max_length=10000)
     lang: Literal["en", "hi"] = "en"
     line_items: list[BillLineItemInput] | None = None
+
+
+class HospitalCompareRequest(BaseModel):
+    specialty: str = "General Medicine"
+    treatment_type: Literal["consultation", "opd", "ipd", "surgery", "day_care", "diagnostic"] = "surgery"
+    room_category: Literal["opd", "general_ward", "semi_private", "private", "deluxe", "suite"] = "semi_private"
+    plan_ids: list[str] = Field(default_factory=list, max_length=10)
+    hospital_ids: list[str] | None = None
+    lat: float | None = Field(default=None, ge=-90.0, le=90.0)
+    lng: float | None = Field(default=None, ge=-180.0, le=180.0)
+    preference: Literal["lowest_net_cost", "lowest_gross_cost", "nearest", "best_facilities"] = "lowest_net_cost"
+    include_addons: bool = True
+    limit: int = Field(default=8, ge=1, le=20)
 
 
 class ChatRequest(BaseModel):
@@ -277,6 +290,35 @@ def ai_guard_check(payload: GuardCheckRequest) -> JSONResponse:
         ApiResponse(
             data={"myth_check": myth, "bill_audit": bill},
             meta=_ai_meta(source="synthetic_demo", data_status="synthetic", notes=notes),
+            error=None,
+        )
+    )
+
+
+@router.post("/api/ai/compare", summary="Compare hospitals side-by-side: features vs gross cost vs post-policy net cost")
+def ai_compare_hospitals(payload: HospitalCompareRequest) -> JSONResponse:
+    result = policy_calculator.compare_hospitals_with_policies(
+        specialty=payload.specialty,
+        treatment_type=payload.treatment_type,
+        room_category=payload.room_category,
+        plan_ids=payload.plan_ids,
+        hospital_ids=payload.hospital_ids,
+        lat=payload.lat,
+        lng=payload.lng,
+        preference=payload.preference,
+        include_addons=payload.include_addons,
+        limit=payload.limit,
+    )
+    dist_method = "haversine_straight_line" if (payload.lat is not None and payload.lng is not None) else None
+    return envelope_json_response(
+        ApiResponse(
+            data=result,
+            meta=_ai_meta(
+                source="synthetic_demo",
+                data_status="synthetic",
+                notes=[result["disclaimer"]],
+                distance_method=dist_method,
+            ),
             error=None,
         )
     )

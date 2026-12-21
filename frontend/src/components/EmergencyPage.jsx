@@ -121,7 +121,6 @@ export default function EmergencyPage({ coords, allMapData = {} }) {
               <h2>Ambulance Directory</h2>
               <p className="muted">24x7 &amp; local ambulance contacts.</p>
             </div>
-            <span className="badge badge-info">GET /api/emergency/ambulances</span>
           </div>
           <p className="mobile-scroll-hint">Swipe table horizontally for rates &amp; distance →</p>
           <div className="table-wrap">
@@ -177,7 +176,6 @@ export default function EmergencyPage({ coords, allMapData = {} }) {
               <h2>Emergency Hospitals</h2>
               <p className="muted">Hospitals with 24x7 emergency services listed.</p>
             </div>
-            <span className="badge badge-info">GET /api/emergency/hospitals</span>
           </div>
           <p className="mobile-scroll-hint">Swipe table horizontally for distance →</p>
           <div className="table-wrap">

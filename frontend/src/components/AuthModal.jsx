@@ -201,7 +201,7 @@ export default function AuthModal({
     setBusy(true);
     try {
       const { user, idToken } = await signUpWithEmail(fullName, email, password);
-      onFirebaseAuthSuccess?.(user, idToken, consentChoice);
+      onFirebaseAuthSuccess?.(user, idToken, consentChoice, { isNewAccount: true });
       setStatusMsg("Account created! A verification link has been sent to your email.");
     } catch (err) {
       setErrorMsg(formatFirebaseAuthError(err));

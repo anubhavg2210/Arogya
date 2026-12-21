@@ -1,11 +1,12 @@
 import React, { useState } from "react";
 
 const TABS = [
-  { id: "hospitals", label: "1. Hospitals & Labs" },
-  { id: "plans", label: "2. Family & Plans" },
-  { id: "costs", label: "3. Cost & Coverage" },
-  { id: "ocr", label: "4. Upload & Meds" },
-  { id: "emergency", label: "5. Emergency" },
+  { id: "hospitals", label: "1. Hospitals" },
+  { id: "labs", label: "2. Diagnostic Labs" },
+  { id: "plans", label: "3. Family & Plans" },
+  { id: "costs", label: "4. Cost & Coverage" },
+  { id: "ocr", label: "5. Upload & Meds" },
+  { id: "emergency", label: "6. Emergency" },
 ];
 
 export default function Layout({
@@ -42,7 +43,7 @@ export default function Layout({
     setLocMsg("");
     if (!navigator.geolocation) {
       onCoordsChange({ enabled: true, lat: "23.2338", lng: "77.4195" });
-      setLocMsg("Using Bhopal demo coordinates.");
+      setLocMsg("Using Bhopal demo location.");
       return;
     }
     navigator.geolocation.getCurrentPosition(
@@ -56,7 +57,7 @@ export default function Layout({
       },
       () => {
         onCoordsChange({ enabled: true, lat: "23.2338", lng: "77.4195" });
-        setLocMsg("Using Bhopal demo coordinates.");
+        setLocMsg("Using Bhopal demo location.");
       }
     );
   };
@@ -145,44 +146,10 @@ export default function Layout({
 
       <div className="location-bar">
         <span>
-          Straight-line distance (km) is shown only when location is enabled.
+          Straight-line distance (km) is calculated from your active location.
           {locMsg ? ` ${locMsg}` : ""}
         </span>
         <div className="location-controls">
-          <label className="loc-toggle" htmlFor="loc-enabled">
-            <input
-              id="loc-enabled"
-              name="loc_enabled"
-              type="checkbox"
-              checked={coords.enabled}
-              onChange={(e) =>
-                onCoordsChange({ ...coords, enabled: e.target.checked })
-              }
-            />
-            <span>Include Location</span>
-          </label>
-          {coords.enabled && (
-            <>
-              <input
-                id="loc-lat"
-                name="lat"
-                type="number"
-                step="0.0001"
-                value={coords.lat}
-                onChange={(e) => onCoordsChange({ ...coords, lat: e.target.value })}
-                aria-label="Latitude"
-              />
-              <input
-                id="loc-lng"
-                name="lng"
-                type="number"
-                step="0.0001"
-                value={coords.lng}
-                onChange={(e) => onCoordsChange({ ...coords, lng: e.target.value })}
-                aria-label="Longitude"
-              />
-            </>
-          )}
           <button
             type="button"
             className="btn btn-secondary btn-sm"
@@ -195,7 +162,7 @@ export default function Layout({
             className="btn btn-secondary btn-sm"
             onClick={() => {
               onCoordsChange({ enabled: true, lat: "23.2338", lng: "77.4195" });
-              setLocMsg("Using Bhopal demo location (23.2338, 77.4195).");
+              setLocMsg("Using Bhopal demo location.");
             }}
           >
             Use Bhopal Demo Location

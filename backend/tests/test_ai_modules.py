@@ -541,6 +541,91 @@ def test_ocr_short_line_no_false_med_match_and_narrative_summary(client) -> None
     assert "ulcers" in summary["summary_bullets"][0].lower()
 
 
+def test_multi_policy_compare_and_chatbot(client) -> None:
+    import sys
+
+    if str(REPO_ROOT) not in sys.path:
+        sys.path.insert(0, str(REPO_ROOT))
+    from ai.policy_calculator import calculate_multi_policy_oop
+
+    # 1. Waterfall math: ABHA deducts ₹0; LIC applies 10% co-pay; Private Floater covers remaining balance
+    wf = calculate_multi_policy_oop(
+        gross_expected_inr=200000,
+        gross_low_inr=160000,
+        gross_high_inr=240000,
+        selected_plan_ids=["abha_id", "lic_health_demo", "private_floater_demo"],
+        specialty="Orthopedics",
+        treatment_type="surgery",
+        room_category="semi_private",
+        hospital_cashless_schemes=["LIC"],
+    )
+    assert wf["total_covered_inr"] + wf["net_expected_inr"] == wf["gross_expected_inr"]
+    by_id = {p["plan_id"]: p for p in wf["applied_policies"]}
+    assert by_id["abha_id"]["deducted_inr"] == 0
+    assert by_id["abha_id"]["status"] == "not_insurance"
+    assert by_id["lic_health_demo"]["deducted_inr"] == 180000
+    assert by_id["lic_health_demo"]["copay_amount_inr"] == 20000
+    assert by_id["private_floater_demo"]["deducted_inr"] == 20000
+    assert wf["net_expected_inr"] == 0
+
+    # 2. Room cap warning fires when requesting semi_private under PM-JAY (general_ward cap)
+    pm_wf = calculate_multi_policy_oop(
+        gross_expected_inr=120000,
+        gross_low_inr=100000,
+        gross_high_inr=140000,
+        selected_plan_ids=["pmjay_demo"],
+        specialty="Orthopedics",
+        treatment_type="surgery",
+        room_category="semi_private",
+        hospital_cashless_schemes=["PM-JAY"],
+    )
+    assert pm_wf["net_expected_inr"] == 0
+    assert len(pm_wf["room_warnings"]) == 1
+
+    # 3. POST /api/ai/compare returns hospitals sorted by lowest net cost with invariant preserved
+    resp = client.post(
+        "/api/ai/compare",
+        json={
+            "specialty": "Orthopedics",
+            "treatment_type": "surgery",
+            "room_category": "semi_private",
+            "plan_ids": ["pmjay_demo", "lic_health_demo"],
+            "lat": 23.2338,
+            "lng": 77.4195,
+            "preference": "lowest_net_cost",
+        },
+    )
+    assert resp.status_code == 200
+    d = resp.json()["data"]
+    assert d["comparison_count"] >= 3
+    nets = [h["net_expected_inr"] for h in d["hospitals"]]
+    assert nets == sorted(nets)
+    for h in d["hospitals"]:
+        assert h["total_covered_inr"] + h["net_expected_inr"] == h["gross_expected_inr"]
+        assert "facilities" in h and "cashless_schemes" in h
+
+    # 4. Chatbot infers surgery + multiple policies and returns hospital_comparison + net cost
+    chat_resp = client.post(
+        "/api/chat",
+        json={
+            "message": "Compare hospitals for knee surgery in Bhopal with PM-JAY, LIC and ABHA",
+            "lat": 23.2338,
+            "lng": 77.4195,
+        },
+    )
+    assert chat_resp.status_code == 200
+    cd = chat_resp.json()["data"]
+    assert cd["hospital_comparison"] is not None
+    assert cd["hospital_comparison"]["specialty"] == "Orthopedics"
+    assert "pmjay_demo" in cd["hospital_comparison"]["selected_plan_ids"]
+    assert "lic_health_demo" in cd["hospital_comparison"]["selected_plan_ids"]
+    # ABHA is a digital health ID, never treated as an insurance policy in hospital comparison
+    assert "abha_id" not in cd["hospital_comparison"]["selected_plan_ids"]
+    assert cd["coverage_summary"]["mentioned_abha"] is True
+    assert all(h.get("net_expected_inr") is not None for h in cd["suggested_hospitals"])
+    assert any(h.get("total_covered_inr", 0) > 0 for h in cd["suggested_hospitals"])
+
+
 def test_ai_provenance_notes() -> None:
     # Sanity check direct route provenance strings stay valid ResponseMeta values
     from app.routers import ai as ai_router

@@ -140,7 +140,6 @@ export default function MedicinesOcrPage({
               Match branded medicines to generic Jan Aushadhi salts and view indicative retail savings.
             </p>
           </div>
-          <span className="badge badge-info">/api/medicines/*</span>
         </div>
 
         <form onSubmit={handleMedSearch}>
@@ -282,7 +281,6 @@ export default function MedicinesOcrPage({
               Runs local RapidOCR privately on-device to extract medicines, lab markers, and bill overcharge checks.
             </p>
           </div>
-          <span className="badge badge-info">POST /api/ai/records/analyze</span>
         </div>
 
         {!isRealAuth && (

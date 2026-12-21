@@ -7,9 +7,13 @@
  */
 
 const STORAGE_KEY = "arogyanav_state_v1";
+const DEMO_MEMBER_IDS = new Set(["mem_ramesh", "mem_meera"]);
+
+export function isDemoMember(member) {
+  return Boolean(member && (member.isDemo === true || DEMO_MEMBER_IDS.has(member.id)));
+}
 
 export const AVAILABLE_POLICIES = [
-  { id: "abha_id", label: "ABHA Card (Health ID — Not Insurance)", isInsurance: false },
   { id: "pmjay_demo", label: "Ayushman Bharat (PM-JAY)", isInsurance: true },
   { id: "cghs_demo", label: "CGHS", isInsurance: true },
   { id: "lic_health_demo", label: "LIC Health Plan", isInsurance: true },
@@ -65,6 +69,7 @@ export function createDefaultState() {
     members: [
       {
         id: "mem_ramesh",
+        isDemo: true,
         name: "Ramesh Verma",
         relation: "Father",
         age: 58,
@@ -74,7 +79,6 @@ export function createDefaultState() {
         abhaAddress: "ramesh.verma@abdm",
         abhaConsent: true,
         policies: [
-          { planId: "abha_id", policyNumber: "91-XXXX-XXXX-4821", registeredDate: "2024-03-12" },
           { planId: "pmjay_demo", policyNumber: "PMJAY-MP-XXXX-9012", registeredDate: "2023-08-20" },
           { planId: "lic_health_demo", policyNumber: "LIC-HP-XXXX-4410", registeredDate: "2022-01-15" },
         ],
@@ -130,6 +134,7 @@ export function createDefaultState() {
       },
       {
         id: "mem_meera",
+        isDemo: true,
         name: "Meera Verma",
         relation: "Self",
         age: 30,
@@ -139,7 +144,6 @@ export function createDefaultState() {
         abhaAddress: "meera.verma@abdm",
         abhaConsent: true,
         policies: [
-          { planId: "abha_id", policyNumber: "91-XXXX-XXXX-7745", registeredDate: "2024-06-05" },
           { planId: "private_floater_demo", policyNumber: "PB-FLT-XXXX-2289", registeredDate: "2025-04-01" },
         ],
         medications: [
@@ -186,6 +190,12 @@ export function loadHealthState() {
     if (!parsed || !Array.isArray(parsed.members) || parsed.members.length === 0) {
       return createDefaultState();
     }
+    parsed.members = parsed.members.map((m) => ({
+      ...m,
+      policies: Array.isArray(m.policies)
+        ? m.policies.filter((p) => p && p.planId !== "abha_id")
+        : [],
+    }));
     return parsed;
   } catch {
     return createDefaultState();

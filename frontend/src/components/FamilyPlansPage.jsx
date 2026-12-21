@@ -5,6 +5,7 @@ import {
   computeMemberTotals,
   computePlanTotals,
   getPolicyLabel,
+  isDemoMember,
   makeId,
   todayDateString,
 } from "../state/healthStore";
@@ -111,13 +112,7 @@ export default function FamilyPlansPage({
       abhaNumberMasked: mAbha.trim() || "91-XXXX-XXXX-0000",
       abhaAddress: handle,
       abhaConsent: true,
-      policies: [
-        {
-          planId: "abha_id",
-          policyNumber: mAbha.trim() || "91-XXXX-XXXX-0000",
-          registeredDate: todayDateString(),
-        },
-      ],
+      policies: [],
       medications: [],
       reports: [],
       plans: [],
@@ -256,7 +251,9 @@ export default function FamilyPlansPage({
             </p>
           </div>
           <div className="header-controls">
-            <span className="badge badge-warn">Demo Profile Mode (localStorage)</span>
+            {members.some(isDemoMember) && (
+              <span className="badge badge-warn">Demo Profile Mode (localStorage)</span>
+            )}
             <button
               type="button"
               className="btn btn-primary btn-sm"
@@ -284,7 +281,9 @@ export default function FamilyPlansPage({
                 <div style={{ textAlign: "left", minWidth: 0 }}>
                   <div className="member-name">{m.name}</div>
                   <div className="muted">
-                    {m.relation} · Age {m.age} · {m.bloodGroup}
+                    {m.relation}
+                    {m.age ? ` · Age ${m.age}` : ""}
+                    {m.bloodGroup ? ` · ${m.bloodGroup}` : ""}
                   </div>
                   <div className="inline-meta" style={{ marginTop: 4 }}>
                     <span className="badge">
@@ -478,7 +477,15 @@ export default function FamilyPlansPage({
                   className="inline-link-btn"
                   onClick={() => onNavigateTab("hospitals")}
                 >
-                  Hospitals &amp; Labs
+                  Hospitals
+                </button>{" "}
+                or{" "}
+                <button
+                  type="button"
+                  className="inline-link-btn"
+                  onClick={() => onNavigateTab("labs")}
+                >
+                  Diagnostic Labs
                 </button>{" "}
                 or ask the floating AI chatbot to add one.
               </div>
@@ -564,10 +571,10 @@ export default function FamilyPlansPage({
               <div className="abha-kicker">ABDM Sandbox Health ID (Simulated)</div>
               <div className="abha-name">{selectedMember.name}</div>
               <div className="abha-meta">
-                ABHA No: <strong>{selectedMember.abhaNumberMasked}</strong>
+                ABHA No: <strong>{selectedMember.abhaNumberMasked || "Not linked"}</strong>
               </div>
               <div className="abha-meta">
-                Address: <strong>{selectedMember.abhaAddress}</strong>
+                Address: <strong>{selectedMember.abhaAddress || "Not linked"}</strong>
               </div>
               <label className="loc-toggle" htmlFor="abha-consent-toggle" style={{ marginTop: 8, fontSize: "0.8rem" }}>
                 <input
@@ -582,12 +589,12 @@ export default function FamilyPlansPage({
                 <span>Consent granted for record sharing</span>
               </label>
             </div>
-            <SimulatedQr seed={selectedMember.abhaAddress} />
+            {selectedMember.abhaAddress && <SimulatedQr seed={selectedMember.abhaAddress} />}
           </div>
 
           <div style={{ marginTop: 14 }}>
             <h3 style={{ fontSize: "0.92rem", marginBottom: 8 }}>
-              Linked Cards &amp; Insurance Policies ({selectedMember.policies?.length || 0})
+              Linked Insurance Policies &amp; Schemes ({selectedMember.policies?.length || 0})
             </h3>
             <div className="policy-list">
               {(selectedMember.policies || []).map((pol, idx) => (
@@ -595,13 +602,11 @@ export default function FamilyPlansPage({
                   <div>
                     <strong>{getPolicyLabel(pol.planId)}</strong>
                     <div className="muted">
-                      ID: {pol.policyNumber} · Registered: {pol.registeredDate}
+                      Policy No: {pol.policyNumber} · Registered: {pol.registeredDate}
                     </div>
                   </div>
                   <div className="inline-meta" style={{ marginTop: 0 }}>
-                    <span className={`badge ${pol.planId === "abha_id" ? "badge-warn" : "badge-ok"}`}>
-                      {pol.planId === "abha_id" ? "ID Only" : "Insurance / Scheme"}
-                    </span>
+                    <span className="badge badge-ok">Insurance / Scheme</span>
                     <button
                       type="button"
                       className="inline-link-btn danger"
@@ -617,7 +622,7 @@ export default function FamilyPlansPage({
             <form onSubmit={handleAttachPolicy} className="subpanel" style={{ marginTop: 12 }}>
               <div className="form-grid-2">
                 <label className="field span-all" htmlFor="add-pol-plan">
-                  Add Card / Scheme / Policy
+                  Add Insurance Policy / Scheme
                   <select
                     id="add-pol-plan"
                     name="policy_plan"
@@ -630,7 +635,7 @@ export default function FamilyPlansPage({
                   </select>
                 </label>
                 <label className="field" htmlFor="add-pol-num">
-                  Masked Card / Policy No.
+                  Masked Policy / Scheme No.
                   <input
                     id="add-pol-num"
                     name="policy_number"
@@ -653,7 +658,7 @@ export default function FamilyPlansPage({
               </div>
               <div className="actions">
                 <button type="submit" className="btn btn-primary btn-sm">
-                  + Link Card / Policy
+                  + Link Policy
                 </button>
               </div>
             </form>

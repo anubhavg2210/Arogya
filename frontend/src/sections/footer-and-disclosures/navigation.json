@@ -59,9 +59,9 @@
   {
     "title": "Developer API",
     "links": [
-      { "label": "Swagger UI (/docs)", "href": "/docs" },
-      { "label": "ReDoc (/redoc)", "href": "/redoc" },
-      { "label": "Service Health (/health)", "href": "/health" }
+      { "label": "Swagger UI", "href": "/docs" },
+      { "label": "ReDoc", "href": "/redoc" },
+      { "label": "Service Health", "href": "/health" }
     ]
   }
 ]
