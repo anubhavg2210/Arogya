@@ -2405,4 +2405,228 @@ button.btn-google:hover:not(:disabled) {
   font-size: 0.8rem;
   padding: 8px 9px;
 }
+
+/* --- Temporary QR-based Doctor Sharing --- */
+.share-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr);
+  gap: 14px;
+  align-items: start;
+}
+
+.share-subhead {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+  font-size: 0.9rem;
+  margin-bottom: 8px;
+}
+
+.share-report-picker {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  max-height: 210px;
+  overflow-y: auto;
+}
+
+.share-report-option {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  padding: 8px 10px;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  background: var(--surface);
+  cursor: pointer;
+}
+
+.share-report-option.selected {
+  border-color: var(--primary);
+  background: #eef5e6;
+}
+
+.share-qr-stage {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+  min-height: 280px;
+  justify-content: center;
+}
+
+.qr-preview-img {
+  width: 210px;
+  height: 210px;
+  border-radius: 10px;
+  border: 1px solid var(--border);
+  background: #fff;
+  padding: 6px;
+}
+
+.share-url-input {
+  width: 100%;
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: 0.76rem;
+  padding: 7px 9px;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  background: #fff;
+  color: var(--text);
+}
+
+.share-qr-placeholder {
+  text-align: center;
+  padding: 20px 12px;
+  max-width: 260px;
+}
+
+.share-qr-icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 56px;
+  height: 56px;
+  border-radius: 12px;
+  border: 2px dashed var(--border);
+  font-weight: 800;
+  font-size: 1rem;
+  color: var(--muted);
+  margin-bottom: 10px;
+}
+
+.share-logs-box {
+  margin-top: 8px;
+  padding: 8px 10px;
+  border-radius: 8px;
+  background: var(--surface-alt);
+  border: 1px solid var(--border);
+}
+
+.share-logs-list {
+  margin: 0;
+  padding-left: 16px;
+  font-size: 0.78rem;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+/* --- Isolated Doctor Share Page (#share/<token>) --- */
+.doctor-share-shell {
+  min-height: 100vh;
+  background: #f5f4ec;
+  padding: 24px 16px 40px;
+}
+
+.doctor-share-container {
+  max-width: 780px;
+  margin: 0 auto;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.doctor-share-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 12px;
+  padding: 18px 20px;
+  border-radius: 14px;
+  background: #043b27;
+  color: #f9f8f1;
+}
+
+.doctor-share-header h1 {
+  margin: 2px 0 0;
+  font-size: 1.3rem;
+}
+
+.doctor-share-header .muted {
+  color: rgba(249, 248, 241, 0.85);
+}
+
+.doctor-share-brand {
+  font-size: 0.74rem;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: #dce875;
+}
+
+.doctor-share-card {
+  margin-bottom: 0;
+}
+
+.doctor-share-meta-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
+.doctor-share-profile {
+  margin-top: 12px;
+  padding-top: 12px;
+  border-top: 1px solid var(--border);
+}
+
+.doctor-share-raw {
+  display: none;
+  margin: 6px 0 0;
+  padding: 10px;
+  border-radius: 8px;
+  background: var(--surface-alt);
+  border: 1px solid var(--border);
+  font-size: 0.78rem;
+  white-space: pre-wrap;
+  word-break: break-word;
+  max-height: 260px;
+  overflow-y: auto;
+}
+
+.doctor-share-raw.open {
+  display: block;
+}
+
+.doctor-share-footer {
+  text-align: center;
+  padding: 4px 8px;
+}
+
+@media (max-width: 760px) {
+  .share-grid {
+    grid-template-columns: 1fr;
+  }
+  .doctor-share-header {
+    flex-direction: column;
+  }
+}
+
+@media print {
+  .no-print {
+    display: none !important;
+  }
+  .doctor-share-shell {
+    background: #fff;
+    padding: 0;
+  }
+  .doctor-share-header {
+    background: #fff;
+    color: #000;
+    border-bottom: 2px solid #000;
+    border-radius: 0;
+  }
+  .doctor-share-header .muted,
+  .doctor-share-brand {
+    color: #333;
+  }
+  .doctor-share-raw {
+    display: block;
+    max-height: none;
+  }
+}
 }

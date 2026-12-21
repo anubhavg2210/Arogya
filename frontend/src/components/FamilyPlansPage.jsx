@@ -8,6 +8,7 @@ import {
   makeId,
   todayDateString,
 } from "../state/healthStore";
+import DoctorSharePanel from "./DoctorSharePanel";
 
 export default function FamilyPlansPage({
   members,
@@ -31,6 +32,7 @@ export default function FamilyPlansPage({
   onToggleReminder,
   onAddReminder,
   onDeleteReminder,
+  onAddReport,
   onJumpToHospital,
   onNavigateTab,
 }) {
@@ -797,6 +799,13 @@ export default function FamilyPlansPage({
           </form>
         </section>
       </div>
+
+      <DoctorSharePanel
+        selectedMember={selectedMember}
+        isRealAuth={isRealAuth}
+        privacyConsent={privacyConsent}
+        onAddReport={onAddReport}
+      />
     </div>
   );
 }

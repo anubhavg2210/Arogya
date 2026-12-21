@@ -95,3 +95,21 @@ def rate_limit_ai(
     if not settings.rate_limit_enabled:
         return
     _RATE_LIMITER.check("ai", _client_key(request), limit=settings.rate_limit_ai_per_minute)
+
+
+def rate_limit_share_public(
+    request: Request,
+    settings: Settings = Depends(get_settings),
+) -> None:
+    if not settings.rate_limit_enabled:
+        return
+    _RATE_LIMITER.check("share_public", _client_key(request), limit=30)
+
+
+def rate_limit_share_create(
+    request: Request,
+    settings: Settings = Depends(get_settings),
+) -> None:
+    if not settings.rate_limit_enabled:
+        return
+    _RATE_LIMITER.check("share_create", _client_key(request), limit=20)

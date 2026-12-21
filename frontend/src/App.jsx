@@ -19,6 +19,7 @@ import CostCoveragePage from "./components/CostCoveragePage";
 import MedicinesOcrPage from "./components/MedicinesOcrPage";
 import EmergencyPage from "./components/EmergencyPage";
 import AdminPage from "./components/AdminPage";
+import DoctorSharePage from "./components/DoctorSharePage";
 import FloatingChatbot from "./components/FloatingChatbot";
 import ResultsPopout from "./components/ResultsPopout";
 import AuthModal from "./components/AuthModal";
@@ -49,22 +50,26 @@ import FooterAndDisclosures from "./sections/footer-and-disclosures/App.jsx";
 import "./sections/footer-and-disclosures/style.css";
 
 const parseHash = (hash) => {
-  if (hash === "#admin" || (typeof window !== "undefined" && window.location.pathname === "/admin")) {
-    return { view: "admin", tab: null };
+  if (typeof hash === "string" && hash.startsWith("#share/")) {
+    return { view: "share", tab: null, shareToken: decodeURIComponent(hash.slice(7).split("?")[0] || "") };
   }
-  if (hash === "#app/emergency") return { view: "app", tab: "emergency" };
-  if (hash === "#app/hospitals") return { view: "app", tab: "hospitals" };
-  if (hash === "#app/labs") return { view: "app", tab: "labs" };
-  if (hash === "#app/plans") return { view: "app", tab: "plans" };
-  if (hash === "#app/costs") return { view: "app", tab: "costs" };
-  if (hash === "#app/ocr") return { view: "app", tab: "ocr" };
-  if (hash.startsWith("#app")) return { view: "app", tab: null };
-  return { view: "landing", tab: null };
+  if (hash === "#admin" || (typeof window !== "undefined" && window.location.pathname === "/admin")) {
+    return { view: "admin", tab: null, shareToken: "" };
+  }
+  if (hash === "#app/emergency") return { view: "app", tab: "emergency", shareToken: "" };
+  if (hash === "#app/hospitals") return { view: "app", tab: "hospitals", shareToken: "" };
+  if (hash === "#app/labs") return { view: "app", tab: "labs", shareToken: "" };
+  if (hash === "#app/plans") return { view: "app", tab: "plans", shareToken: "" };
+  if (hash === "#app/costs") return { view: "app", tab: "costs", shareToken: "" };
+  if (hash === "#app/ocr") return { view: "app", tab: "ocr", shareToken: "" };
+  if (hash.startsWith("#app")) return { view: "app", tab: null, shareToken: "" };
+  return { view: "landing", tab: null, shareToken: "" };
 };
 
 export default function App() {
   const initialRoute = parseHash(window.location.hash);
   const [view, setView] = useState(initialRoute.view);
+  const [shareToken, setShareToken] = useState(initialRoute.shareToken || "");
   const [activeTab, setActiveTab] = useState(initialRoute.tab || "hospitals");
   const [highlightedHospitalId, setHighlightedHospitalId] = useState(null);
   const [initialChatPrompt, setInitialChatPrompt] = useState("");
@@ -323,6 +328,7 @@ export default function App() {
     const onHash = () => {
       const route = parseHash(window.location.hash);
       setView(route.view);
+      setShareToken(route.shareToken || "");
       if (route.tab) {
         setActiveTab(route.tab);
       }
@@ -789,6 +795,7 @@ export default function App() {
           date: todayDateString(),
           type: ocrResult?.record_type || "prescription",
           summary: summaryText,
+          rawText: ocrResult?.raw_text ? String(ocrResult.raw_text).slice(0, 6000) : null,
           source: ocrResult?.ocr_engine_used || "rapidocr_local",
         },
         ...(m.reports || []),
@@ -938,6 +945,10 @@ export default function App() {
     );
   };
 
+  if (view === "share") {
+    return <DoctorSharePage token={shareToken} />;
+  }
+
   if (view === "admin") {
     return (
       <div className="arogyanav-app">
@@ -1058,6 +1069,10 @@ export default function App() {
                 if (isRealAuth) {
                   clearAccountExtras(store.auth?.uid);
                   try {
+                    await apiFetch("/api/shares/revoke-all", {
+                      method: "POST",
+                      requireAuth: true,
+                    }).catch(() => {});
                     await apiFetch("/api/family/me/preferences", {
                       method: "PATCH",
                       requireAuth: true,
@@ -1303,6 +1318,12 @@ export default function App() {
                   reminders: (m.reminders || []).filter((r) => r.id !== remId),
                 }));
               }}
+              onAddReport={(memId, rep) =>
+                updateMember(memId, (m) => ({
+                  ...m,
+                  reports: [rep, ...(m.reports || [])],
+                }))
+              }
               onJumpToHospital={handleJumpToHospital}
               onNavigateTab={setActiveTab}
             />

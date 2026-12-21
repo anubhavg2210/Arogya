@@ -19,11 +19,12 @@ export async function getAuthToken() {
   }
 }
 
-const PROTECTED_PREFIXES = ["/api/family", "/api/plans", "/api/reminders", "/api/admin"];
+const PROTECTED_PREFIXES = ["/api/family", "/api/plans", "/api/reminders", "/api/admin", "/api/shares"];
 
 function shouldAttachAuthToken(path, requireAuth) {
   if (requireAuth) return true;
   if (typeof path !== "string") return false;
+  if (path.startsWith("/api/shares/public/")) return false;
   return PROTECTED_PREFIXES.some((prefix) => path.startsWith(prefix));
 }
 
@@ -78,6 +79,7 @@ export async function apiFetch(path, options = {}) {
   if (!res.ok) {
     const err = new Error(extractErrorMessage(payload, rawText, res));
     err.status = res.status;
+    err.code = payload?.error?.code;
     err.details = payload?.error?.details;
     throw err;
   }

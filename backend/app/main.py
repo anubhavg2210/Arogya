@@ -27,6 +27,7 @@ from app.routers import (
     plans,
     records,
     reminders,
+    shares,
     symptoms,
 )
 
@@ -129,12 +130,25 @@ def create_app(settings: Settings | None = None) -> FastAPI:
 
     register_exception_handlers(application)
 
+    @application.middleware("http")
+    async def share_security_headers(request, call_next):
+        response = await call_next(request)
+        if request.url.path.startswith("/api/shares"):
+            response.headers["Cache-Control"] = "no-store, no-cache, must-revalidate, private"
+            response.headers["Pragma"] = "no-cache"
+            response.headers["Referrer-Policy"] = "no-referrer"
+            response.headers["X-Robots-Tag"] = "noindex, nofollow"
+            response.headers["X-Content-Type-Options"] = "nosniff"
+            response.headers["X-Frame-Options"] = "DENY"
+        return response
+
     application.include_router(health.router)
     application.include_router(hospitals.router)
     application.include_router(labs.router)
     application.include_router(cost.router)
     application.include_router(coverage.router)
     application.include_router(records.router)
+    application.include_router(shares.router)
     application.include_router(medicines.router)
     application.include_router(family.router)
     application.include_router(plans.router)
