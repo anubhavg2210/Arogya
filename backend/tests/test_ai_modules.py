@@ -512,6 +512,35 @@ def test_data_loader_clear_caches() -> None:
     assert reloaded_hospitals is not first_hospitals
 
 
+def test_ocr_short_line_no_false_med_match_and_narrative_summary(client) -> None:
+    import sys
+
+    if str(REPO_ROOT) not in sys.path:
+        sys.path.insert(0, str(REPO_ROOT))
+    from ai.ocr_pipeline import _match_lab_tests, _match_medicines
+    from ai.report_guard import summarize_lab_report
+
+    # Short OCR tokens like "HR" / "ID" must NEVER falsely match "Azithral 500" or other brands
+    meds = _match_medicines("Capsule Endoscopy Report\nHR\nID\nCam\nAdv\n1. Xrayabdomen to look for capsule.")
+    assert meds["matches"] == []
+
+    # Uncataloged test "Xrayabdomen" is flagged without faking an unrelated Chest X-Ray price
+    labs = _match_lab_tests("Adv: 1. Xrayabdomen to look for capsule.")
+    assert labs["matches"] == []
+    assert "X-Ray Abdomen" in labs["mentioned_tests_not_in_catalog"]
+
+    # Narrative reports without numeric blood markers produce excerpt bullets offline (never "no markers detected")
+    summary = summarize_lab_report(
+        "Capsule Endoscopy Report\nImpression: Multiple Jejuno-ileal ulcers.\nPossibilities: IBD, TB, Ischemic.\nAdv: 1. Xray abdomen to look for capsule.",
+        lang="en",
+        llm_client=None,
+    )
+    assert summary["report_kind"] == "narrative_clinical"
+    assert len(summary["summary_bullets"]) == 3
+    assert "No clearly normal markers detected" not in " ".join(summary["summary_bullets"])
+    assert "ulcers" in summary["summary_bullets"][0].lower()
+
+
 def test_ai_provenance_notes() -> None:
     # Sanity check direct route provenance strings stay valid ResponseMeta values
     from app.routers import ai as ai_router

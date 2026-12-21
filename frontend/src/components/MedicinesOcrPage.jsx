@@ -583,6 +583,13 @@ export default function MedicinesOcrPage({
               </div>
             )}
 
+            {ocrResult.lab_savings?.mentioned_tests_not_in_catalog?.length > 0 && (
+              <div className="alert alert-info" style={{ marginTop: 12 }}>
+                <strong>Recommended test(s) spotted (not in Bhopal demo price table):</strong>{" "}
+                {ocrResult.lab_savings.mentioned_tests_not_in_catalog.join(", ")}. Confirm current rates at a nearby imaging/diagnostic lab.
+              </div>
+            )}
+
             {ocrResult.report_summary?.summary_bullets?.length > 0 && (
               <div className="alert alert-info" style={{ marginTop: 12 }}>
                 <strong>Report Summary:</strong>

@@ -118,6 +118,60 @@ def _bytes_to_rgb_array(file_bytes: bytes, filename: str = "") -> tuple[np.ndarr
     return np.array(img), buf.getvalue(), "image/png"
 
 
+def _safe_fuzzy_window_score(cand_alt: str, line_norm: str) -> float:
+    """Compare candidate only against word/n-gram windows of comparable length.
+
+    Prevents rapidfuzz.partial_ratio from returning 100.0 when a tiny OCR line
+    such as "HR" or "ID" is a substring of a medicine name like "azithral 500".
+    """
+    if _rf_fuzz is None or not cand_alt or not line_norm:
+        return 0.0
+    cand_len = len(cand_alt)
+    if cand_len < 4 or len(line_norm) < max(4, int(cand_len * 0.7)):
+        return 0.0
+
+    cand_words = cand_alt.split()
+    line_words = line_norm.split()
+    if not cand_words or not line_words:
+        return 0.0
+
+    cand_compact = "".join(cand_words)
+    n_cw = len(cand_words)
+    best = 0.0
+
+    # Check windows of length n_cw-1 .. n_cw+1 (handles missing/extra spaces)
+    win_sizes = {max(1, n_cw - 1), n_cw, n_cw + 1}
+    for w_sz in win_sizes:
+        if w_sz > len(line_words):
+            continue
+        for i in range(len(line_words) - w_sz + 1):
+            win_words = line_words[i : i + w_sz]
+            win_text = " ".join(win_words)
+            if len(win_text) < cand_len * 0.72 or len(win_text) > cand_len * 1.38:
+                continue
+            sc = float(_rf_fuzz.ratio(cand_alt, win_text))
+            if sc > best:
+                best = sc
+            win_compact = "".join(win_words)
+            if len(win_compact) >= len(cand_compact) * 0.72 and len(win_compact) <= len(cand_compact) * 1.38:
+                sc_c = float(_rf_fuzz.ratio(cand_compact, win_compact))
+                if sc_c > best:
+                    best = sc_c
+    return best
+
+
+def _has_garbled_ocr(lines: list[str]) -> bool:
+    """Detect phone-photo glare/compression lines even when RapidOCR reports high avg_conf."""
+    for ln in lines:
+        for tok in ln.split():
+            # Long jammed token with no spaces (e.g. 'Weight3gght6mWisthyquGasissae')
+            if len(tok) >= 24 and re.search(r"[a-zA-Z]", tok) and re.search(r"\d", tok):
+                return True
+            if len(tok) >= 32 and re.search(r"[a-z]{12,}", tok, re.I):
+                return True
+    return False
+
+
 def _match_medicines(text: str, extra_names: list[str] | None = None) -> dict[str, Any]:
     """Match scanned text against medicines_jan_aushadhi.csv with strict threshold."""
     meds = load_medicines()
@@ -125,6 +179,12 @@ def _match_medicines(text: str, extra_names: list[str] | None = None) -> dict[st
     if extra_names:
         haystack_lines.extend(n for n in extra_names if n)
     haystack_low = "\n".join(haystack_lines).lower()
+    h_norm = re.sub(r"[^a-z0-9]+", " ", haystack_low).strip()
+    h_alt = h_norm.replace("amoxycillin", "amoxicillin")
+    norm_lines = [
+        re.sub(r"[^a-z0-9]+", " ", ln.lower()).replace("amoxycillin", "amoxicillin").strip()
+        for ln in haystack_lines
+    ]
 
     matched: list[dict[str, Any]] = []
     seen_ids: set[str] = set()
@@ -139,47 +199,43 @@ def _match_medicines(text: str, extra_names: list[str] | None = None) -> dict[st
                 continue
             # Match full brand phrase (e.g. "zerodol-p", "augmentin 625", "dolo 650")
             c_norm = re.sub(r"[^a-z0-9]+", " ", c_low).strip()
-            h_norm = re.sub(r"[^a-z0-9]+", " ", haystack_low).strip()
             # Handle British/US spelling variant Amoxycillin <-> Amoxicillin
             c_alt = c_norm.replace("amoxycillin", "amoxicillin")
-            h_alt = h_norm.replace("amoxycillin", "amoxicillin")
 
             if re.search(rf"\b{re.escape(c_norm)}\b", h_norm) or re.search(rf"\b{re.escape(c_alt)}\b", h_alt):
                 score = 100.0
             else:
                 # Try matching core brand word + strength when present
                 brand_tokens = c_norm.split()
-                if len(brand_tokens) >= 2 and len(brand_tokens[0]) >= 4:
-                    if re.search(rf"\b{re.escape(brand_tokens[0])}\b", h_norm) and brand_tokens[1] in h_norm:
-                        score = 96.0
-                    elif _rf_fuzz is not None:
-                        # Check line-by-line partial ratio strictly so we don't confuse salts
-                        score = max(
-                            (
-                                float(_rf_fuzz.partial_ratio(c_alt, re.sub(r"[^a-z0-9]+", " ", ln.lower()).replace("amoxycillin", "amoxicillin")))
-                                for ln in haystack_lines
-                            ),
-                            default=0.0,
-                        )
-                    else:
-                        score = 0.0
-                elif _rf_fuzz is not None and len(c_alt) >= 6:
+                if (
+                    len(brand_tokens) >= 2
+                    and len(brand_tokens[0]) >= 4
+                    and re.search(rf"\b{re.escape(brand_tokens[0])}\b", h_norm)
+                    and re.search(rf"\b{re.escape(brand_tokens[1])}\b", h_norm)
+                ):
+                    score = 96.0
+                elif _rf_fuzz is not None and len(c_alt) >= 5:
                     score = max(
-                        (
-                            float(_rf_fuzz.partial_ratio(c_alt, re.sub(r"[^a-z0-9]+", " ", ln.lower()).replace("amoxycillin", "amoxicillin")))
-                            for ln in haystack_lines
-                        ),
+                        (_safe_fuzzy_window_score(c_alt, ln_norm) for ln_norm in norm_lines),
                         default=0.0,
                     )
                 else:
                     score = 0.0
-            # Guard against strength mismatch when matching generic salts (e.g., 500mg != 650mg)
-            if cand == m["generic_salt"] and score < 100.0:
-                salt_nums = set(re.findall(r"\b(\d+(?:\.\d+)?)\s*(?:mg|mcg|g|ml)\b", c_low))
-                if salt_nums and not all(
-                    re.search(rf"\b{re.escape(n)}\s*(?:mg|mcg|g|ml)\b", haystack_low) for n in salt_nums
-                ):
-                    score = 0.0
+
+            # Guard against strength mismatch on BOTH brands and generic salts (e.g. 500mg != 650mg)
+            if score < 100.0:
+                if cand == m["generic_salt"]:
+                    nums = set(re.findall(r"\b(\d+(?:\.\d+)?)\s*(?:mg|mcg|g|ml)\b", c_low))
+                    if nums and not all(
+                        re.search(rf"\b{re.escape(n)}\s*(?:mg|mcg|g|ml)\b", haystack_low) for n in nums
+                    ):
+                        score = 0.0
+                else:
+                    brand_nums = set(re.findall(r"\b(\d+(?:\.\d+)?)\b", c_low))
+                    if brand_nums and not all(
+                        re.search(rf"\b{re.escape(n)}\b", h_norm) for n in brand_nums
+                    ):
+                        score = 0.0
             if score > best_score:
                 best_score = score
                 matched_term = cand
@@ -236,6 +292,9 @@ def _match_lab_tests(
     for p in prices:
         by_test.setdefault(p["test_name"], []).append(p)
 
+    # Also normalize x-ray/xray variants so "Chest Xray" matches catalog cleanly
+    haystack_norm = re.sub(r"x[\s-]?ray", "x-ray", haystack)
+    matched_names_low: set[str] = set()
     matched_tests: list[dict[str, Any]] = []
     for t_name, options in by_test.items():
         t_low = t_name.lower()
@@ -252,11 +311,13 @@ def _match_lab_tests(
 
         hit = False
         for cand in cands:
-            if re.search(rf"\b{re.escape(cand)}\b", haystack):
+            c_norm = re.sub(r"x[\s-]?ray", "x-ray", cand)
+            if re.search(rf"\b{re.escape(c_norm)}\b", haystack_norm):
                 hit = True
                 break
         if not hit:
             continue
+        matched_names_low.add(t_low)
 
         # Pick cheapest or nearest option
         enriched_opts = []
@@ -290,10 +351,27 @@ def _match_lab_tests(
             }
         )
 
+    # Detect uncataloged recommended tests (e.g. "Xray abdomen") without faking unrelated prices
+    mentioned_not_in_catalog: list[str] = []
+    haystack_compact = re.sub(r"[^a-z0-9]+", "", haystack)
+    extra_patterns = [
+        (r"x-?ray\s*abdomen|abdominal\s*x-?ray|xrayabdomen", "X-Ray Abdomen"),
+        (r"x-?ray\s*knee|knee\s*x-?ray|xrayknee", "X-Ray Knee"),
+        (r"x-?ray\s*spine|spine\s*x-?ray", "X-Ray Spine"),
+        (r"colonoscopy", "Colonoscopy"),
+        (r"endoscopy", "Endoscopy"),
+        (r"biopsy", "Biopsy"),
+    ]
+    for pat, label in extra_patterns:
+        if (re.search(pat, haystack_norm) or re.search(pat, haystack_compact)) and label.lower() not in matched_names_low:
+            if label not in mentioned_not_in_catalog:
+                mentioned_not_in_catalog.append(label)
+
     total_hosp = round(sum(t["avg_hospital_price_inr"] or 0.0 for t in matched_tests), 2)
     total_lab = round(sum(t["lab_price_inr"] or 0.0 for t in matched_tests), 2)
     return {
         "matches": matched_tests,
+        "mentioned_tests_not_in_catalog": mentioned_not_in_catalog,
         "total_hospital_price_inr": total_hosp,
         "total_lab_price_inr": total_lab,
         "total_savings_inr": round(total_hosp - total_lab, 2),
@@ -372,7 +450,8 @@ def analyze_document(
 
     raw_text = "\n".join(lines)
     avg_conf = round(sum(scores) / len(scores), 3) if scores else 0.0
-    low_quality = (len(raw_text.strip()) < 20) or (scores and avg_conf < 0.72) or (ocr_engine is None)
+    garbled = _has_garbled_ocr(lines)
+    low_quality = (len(raw_text.strip()) < 20) or (scores and avg_conf < 0.72) or garbled or (ocr_engine is None)
 
     vision_extra_meds: list[str] = []
     vision_extra_tests: list[str] = []
@@ -381,9 +460,13 @@ def analyze_document(
     # Opt-in privacy-controlled cloud vision fallback (Gemini -> OpenRouter)
     if low_quality:
         warnings.append(
-            "Low OCR text/confidence detected (possible blurry or handwritten scan). "
+            "Some lines look compressed, blurry, or handwritten (phone-photo glare can miss text even with high OCR confidence). "
+            if garbled
+            else "Low OCR text/confidence detected (possible blurry or handwritten scan). "
             "Enable opt-in cloud vision fallback (Gemini/OpenRouter) or upload a clearer photo."
         )
+        if garbled:
+            warnings[-1] += "Enable opt-in cloud vision fallback (Gemini/OpenRouter) for full findings and handwritten notes."
         if allow_cloud_vision and llm_client is not None:
             vis = llm_client.extract_document_vision(png_bytes, mime_type=mime_type)
             if vis:
