@@ -207,6 +207,17 @@ class InMemoryDemoUserDataRepository(UserDataRepository):
             self._plans[plan_instance_id] = updated
             return updated.model_copy(deep=True)
 
+    def delete_plan(self, user_id: str, plan_instance_id: str) -> bool:
+        with self._lock:
+            plan = self._plans.get(plan_instance_id)
+            if plan is None:
+                return False
+            member = self._members.get(plan.member_id)
+            if member is None or member.user_id != user_id:
+                return False
+            del self._plans[plan_instance_id]
+            return True
+
     def create_reminder(
         self, user_id: str, member_id: str, data: dict[str, Any]
     ) -> Reminder | None:
@@ -274,3 +285,14 @@ class InMemoryDemoUserDataRepository(UserDataRepository):
             updated = reminder.model_copy(update=updates)
             self._reminders[reminder_id] = updated
             return updated.model_copy(deep=True)
+
+    def delete_reminder(self, user_id: str, reminder_id: str) -> bool:
+        with self._lock:
+            reminder = self._reminders.get(reminder_id)
+            if reminder is None:
+                return False
+            member = self._members.get(reminder.member_id)
+            if member is None or member.user_id != user_id:
+                return False
+            del self._reminders[reminder_id]
+            return True

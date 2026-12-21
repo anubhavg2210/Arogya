@@ -290,6 +290,7 @@ def route_symptom(
         "jodo": "bone_joint_pain",
         "sirdard": "headache",
         "sardard": "headache",
+        "sar": None,
         "acidity": "acidity",
         "gas": "stomach_pain",
     }
@@ -299,6 +300,17 @@ def route_symptom(
         if sc >= 82.0:
             scored.append((sc, entry, kws))
 
+    if not scored:
+        phrase_aliases = {
+            "sar dard": "headache",
+            "sir dard": "headache",
+            "pet dard": "stomach_pain",
+            "ghutne dard": "knee_pain",
+            "ghutno me dard": "knee_pain",
+        }
+        for phr, target_id in phrase_aliases.items():
+            if phr in query_norm and target_id in by_id:
+                scored.append((88.0, by_id[target_id], [phr]))
     if not scored:
         q_tokens = query_norm.split()
         for tok in q_tokens:

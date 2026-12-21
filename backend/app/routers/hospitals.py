@@ -75,6 +75,30 @@ def list_hospitals(
             "record-sharing integration unless verified."
         ),
     ),
+    max_fee_inr: float | None = Query(
+        default=None,
+        ge=0,
+        le=50000,
+        description="Optional max doctor consultation fee in INR (matches hospitals with at least one doctor <= fee).",
+    ),
+    facility: str | None = Query(
+        default=None,
+        min_length=1,
+        max_length=80,
+        description="Optional facility/service keyword (e.g., ICU, MRI, Dialysis, Blood Bank).",
+    ),
+    cashless_scheme: str | None = Query(
+        default=None,
+        min_length=1,
+        max_length=80,
+        description="Optional cashless scheme filter (e.g., PM-JAY, CGHS, BHEL, LIC).",
+    ),
+    available_day: str | None = Query(
+        default=None,
+        min_length=2,
+        max_length=20,
+        description="Optional doctor availability day filter (e.g., Mon, Tue, Sat, Sun).",
+    ),
     limit: int | None = Query(
         default=None,
         ge=1,
@@ -106,6 +130,10 @@ def list_hospitals(
         max_distance_km=max_distance_km,
         emergency=emergency,
         abdm_enabled=abdm_enabled,
+        max_fee_inr=max_fee_inr,
+        facility=facility,
+        cashless_scheme=cashless_scheme,
+        available_day=available_day,
         limit=effective_limit,
         offset=offset,
     )
@@ -134,6 +162,29 @@ def compare_hospitals(
 ) -> JSONResponse:
     envelope = hospital_service.compare_hospitals(repo, payload)
     return envelope_json_response(envelope)
+
+
+@router.get(
+    "/doctors",
+    summary="List doctors across facilities",
+    description="Standalone doctor discovery with optional specialty, hospital, max fee, and availability-day filters.",
+)
+def list_doctors(
+    specialty: str | None = Query(default=None, min_length=1, max_length=100),
+    hospital_id: str | None = Query(default=None, min_length=1, max_length=100),
+    max_fee_inr: float | None = Query(default=None, ge=0, le=50000),
+    available_day: str | None = Query(default=None, min_length=2, max_length=20),
+    repo: FacilityRepository = Depends(get_facility_repository),
+) -> JSONResponse:
+    return envelope_json_response(
+        hospital_service.list_doctors(
+            repo,
+            specialty=specialty,
+            hospital_id=hospital_id,
+            max_fee_inr=max_fee_inr,
+            available_day=available_day,
+        )
+    )
 
 
 @router.get(

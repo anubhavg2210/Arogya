@@ -1,102 +1,163 @@
 {
   "selected_model": "ExtraTreesRegressor",
   "selected_metrics": {
-    "total_mae_inr": 4906.6,
-    "total_rmse_inr": 13623.43,
-    "total_r2": 0.9566,
-    "total_mape_percent": 19.81,
+    "total_mae_inr": 5914.1,
+    "total_rmse_inr": 17431.73,
+    "total_r2": 0.9289,
+    "total_mape_percent": 23.17,
     "component_mae_inr": {
-      "base_treatment_cost_inr": 3880.85,
-      "diagnostics_cost_inr": 906.28,
-      "medicines_cost_inr": 542.77,
-      "followup_cost_inr": 75.39
+      "base_treatment_cost_inr": 4771.19,
+      "diagnostics_cost_inr": 909.03,
+      "medicines_cost_inr": 546.57,
+      "followup_cost_inr": 77.22
+    },
+    "component_r2": {
+      "base_treatment_cost_inr": 0.9254,
+      "diagnostics_cost_inr": 0.8212,
+      "medicines_cost_inr": 0.9442,
+      "followup_cost_inr": 0.9185
+    }
+  },
+  "train_metrics": {
+    "total_r2": 0.9736,
+    "total_mae_inr": 3948.46
+  },
+  "per_treatment_metrics": {
+    "consultation": {
+      "count": 82,
+      "r2": 0.7849,
+      "mae_inr": 574.68,
+      "mape_percent": 23.37
+    },
+    "day_care": {
+      "count": 51,
+      "r2": 0.7718,
+      "mae_inr": 6311.85,
+      "mape_percent": 29.65
+    },
+    "diagnostic": {
+      "count": 78,
+      "r2": 0.9227,
+      "mae_inr": 560.36,
+      "mape_percent": 23.45
+    },
+    "ipd": {
+      "count": 99,
+      "r2": 0.918,
+      "mae_inr": 5501.89,
+      "mape_percent": 21.18
+    },
+    "surgery": {
+      "count": 50,
+      "r2": 0.8843,
+      "mae_inr": 23433.05,
+      "mape_percent": 19.74
     }
   },
   "cross_validation_5fold": {
     "folds": 5,
-    "r2_mean": 0.9394,
-    "r2_std": 0.013,
-    "mae_mean_inr": 5977.5,
-    "mape_mean_percent": 20.36
+    "r2_mean": 0.9292,
+    "r2_std": 0.0239,
+    "mae_mean_inr": 6484.46,
+    "mape_mean_percent": 22.57,
+    "calibrated_rel_halfwidth_p75": 0.2908
   },
   "all_models_comparison": {
     "RandomForestRegressor": {
-      "total_mae_inr": 6186.22,
-      "total_rmse_inr": 19833.31,
-      "total_r2": 0.908,
-      "total_mape_percent": 19.4,
+      "total_mae_inr": 7087.17,
+      "total_rmse_inr": 21902.32,
+      "total_r2": 0.8878,
+      "total_mape_percent": 24.46,
       "component_mae_inr": {
-        "base_treatment_cost_inr": 5049.66,
-        "diagnostics_cost_inr": 787.98,
-        "medicines_cost_inr": 578.23,
-        "followup_cost_inr": 76.51
+        "base_treatment_cost_inr": 5751.47,
+        "diagnostics_cost_inr": 919.51,
+        "medicines_cost_inr": 648.75,
+        "followup_cost_inr": 86.29
+      },
+      "component_r2": {
+        "base_treatment_cost_inr": 0.8848,
+        "diagnostics_cost_inr": 0.8041,
+        "medicines_cost_inr": 0.9075,
+        "followup_cost_inr": 0.8985
       }
     },
     "ExtraTreesRegressor": {
-      "total_mae_inr": 4906.6,
-      "total_rmse_inr": 13623.43,
-      "total_r2": 0.9566,
-      "total_mape_percent": 19.81,
+      "total_mae_inr": 5914.1,
+      "total_rmse_inr": 17431.73,
+      "total_r2": 0.9289,
+      "total_mape_percent": 23.17,
       "component_mae_inr": {
-        "base_treatment_cost_inr": 3880.85,
-        "diagnostics_cost_inr": 906.28,
-        "medicines_cost_inr": 542.77,
-        "followup_cost_inr": 75.39
+        "base_treatment_cost_inr": 4771.19,
+        "diagnostics_cost_inr": 909.03,
+        "medicines_cost_inr": 546.57,
+        "followup_cost_inr": 77.22
+      },
+      "component_r2": {
+        "base_treatment_cost_inr": 0.9254,
+        "diagnostics_cost_inr": 0.8212,
+        "medicines_cost_inr": 0.9442,
+        "followup_cost_inr": 0.9185
       }
     },
     "HistGradientBoosting": {
-      "total_mae_inr": 6243.78,
-      "total_rmse_inr": 16315.55,
-      "total_r2": 0.9377,
-      "total_mape_percent": 38.05,
+      "total_mae_inr": 6483.63,
+      "total_rmse_inr": 16799.8,
+      "total_r2": 0.934,
+      "total_mape_percent": 39.7,
       "component_mae_inr": {
-        "base_treatment_cost_inr": 5874.65,
-        "diagnostics_cost_inr": 396.91,
-        "medicines_cost_inr": 429.09,
-        "followup_cost_inr": 35.54
+        "base_treatment_cost_inr": 6120.5,
+        "diagnostics_cost_inr": 414.27,
+        "medicines_cost_inr": 430.34,
+        "followup_cost_inr": 37.69
+      },
+      "component_r2": {
+        "base_treatment_cost_inr": 0.9242,
+        "diagnostics_cost_inr": 0.9592,
+        "medicines_cost_inr": 0.9689,
+        "followup_cost_inr": 0.9811
       }
     }
   },
   "top_feature_importances": [
     {
       "feature": "treatment_type_surgery",
-      "importance": 0.3818
+      "importance": 0.3974
     },
     {
       "feature": "hospital_category_corporate",
-      "importance": 0.212
+      "importance": 0.2093
     },
     {
       "feature": "hospital_category_private",
-      "importance": 0.0918
+      "importance": 0.092
     },
     {
       "feature": "stay_days",
-      "importance": 0.0889
+      "importance": 0.0807
     },
     {
       "feature": "specialty_Cardiology",
-      "importance": 0.0389
+      "importance": 0.0468
     },
     {
       "feature": "specialty_Oncology",
-      "importance": 0.032
-    },
-    {
-      "feature": "city_tier_tier_1",
-      "importance": 0.0281
+      "importance": 0.035
     },
     {
       "feature": "room_category_icu",
-      "importance": 0.0271
+      "importance": 0.0256
+    },
+    {
+      "feature": "city_tier_tier_1",
+      "importance": 0.0212
     },
     {
       "feature": "num_tests",
-      "importance": 0.0223
+      "importance": 0.0193
     },
     {
-      "feature": "room_category_private",
-      "importance": 0.0121
+      "feature": "specialty_Ophthalmology",
+      "importance": 0.0097
     }
   ],
   "train_rows": 1440,
@@ -124,5 +185,5 @@
     "Urology"
   ],
   "data_source": "synthetic_ml_cost_training_v2",
-  "trained_at": "2026-12-20T14:11:37.157825+00:00"
+  "trained_at": "2026-12-21T16:19:57.800561+00:00"
 }

@@ -69,12 +69,17 @@ def _evaluate_predictions(y_true: np.ndarray, y_pred: np.ndarray) -> dict[str, f
         col: round(float(mean_absolute_error(y_true[:, idx], y_pred_clipped[:, idx])), 2)
         for idx, col in enumerate(TARGET_COLS)
     }
+    per_target_r2 = {
+        col: round(float(r2_score(y_true[:, idx], y_pred_clipped[:, idx])), 4)
+        for idx, col in enumerate(TARGET_COLS)
+    }
     return {
         "total_mae_inr": round(mae_total, 2),
         "total_rmse_inr": round(rmse_total, 2),
         "total_r2": round(r2_total, 4),
         "total_mape_percent": round(mape_total, 2),
         "component_mae_inr": per_target_mae,
+        "component_r2": per_target_r2,
     }
 
 
@@ -104,19 +109,22 @@ def train() -> dict:
 
     candidates = {
         "RandomForestRegressor": RandomForestRegressor(
-            n_estimators=200,
-            max_depth=None,
-            min_samples_leaf=1,
+            n_estimators=160,
+            max_depth=16,
+            min_samples_leaf=2,
             random_state=42,
             n_jobs=-1,
         ),
         "ExtraTreesRegressor": ExtraTreesRegressor(
-            n_estimators=160,
+            n_estimators=120,
+            max_depth=16,
+            min_samples_leaf=2,
+            bootstrap=True,
             random_state=42,
             n_jobs=-1,
         ),
         "HistGradientBoosting": MultiOutputRegressor(
-            HistGradientBoostingRegressor(max_iter=250, learning_rate=0.08, random_state=42)
+            HistGradientBoostingRegressor(max_iter=250, learning_rate=0.08, max_depth=8, random_state=42)
         ),
     }
 
@@ -137,37 +145,78 @@ def train() -> dict:
             f"MAPE={metrics['total_mape_percent']}%"
         )
 
-    # Pick highest holdout R2 among strong models (minimizes large surgery errors while keeping MAPE ~20%)
-    best_name = max(results, key=lambda k: (results[k]["total_r2"], -results[k]["total_mape_percent"]))
+    # Pick best balance of high R2 and low MAPE (protects both large surgeries and small OPD bills)
+    best_name = max(
+        results,
+        key=lambda k: results[k]["total_r2"] - 0.0025 * results[k]["total_mape_percent"],
+    )
     best_pipe = fitted[best_name]
     best_metrics = results[best_name]
+    train_metrics = _evaluate_predictions(y_train, best_pipe.predict(X_train))
     importances = _extract_feature_importances(best_pipe)
 
-    # 5-fold cross-validation on selected model family for honest generalization reporting
+    # Per-treatment breakdown on holdout split
+    test_preds = np.clip(best_pipe.predict(X_test), 0.0, None)
+    per_treatment: dict[str, dict[str, float]] = {}
+    for tt in sorted(X_test["treatment_type"].unique()):
+        mask = (X_test["treatment_type"] == tt).to_numpy()
+        if int(mask.sum()) >= 5:
+            m_tt = _evaluate_predictions(y_test[mask], test_preds[mask])
+            per_treatment[str(tt)] = {
+                "count": int(mask.sum()),
+                "r2": m_tt["total_r2"],
+                "mae_inr": m_tt["total_mae_inr"],
+                "mape_percent": m_tt["total_mape_percent"],
+            }
+
+    # 5-fold cross-validation + conformal residual quantile for calibrated intervals
     kf = KFold(n_splits=5, shuffle=True, random_state=42)
     cv_r2s, cv_maes, cv_mapes = [], [], []
+    oof_rel_errors: list[np.ndarray] = []
     for tr_idx, te_idx in kf.split(X):
-        cv_est = (
-            ExtraTreesRegressor(n_estimators=160, random_state=42, n_jobs=-1)
-            if best_name == "ExtraTreesRegressor"
-            else RandomForestRegressor(n_estimators=200, random_state=42, n_jobs=-1)
-        )
+        if best_name == "ExtraTreesRegressor":
+            cv_est = ExtraTreesRegressor(
+                n_estimators=120, max_depth=16, min_samples_leaf=2, bootstrap=True, random_state=42, n_jobs=-1
+            )
+        elif best_name == "RandomForestRegressor":
+            cv_est = RandomForestRegressor(
+                n_estimators=160, max_depth=16, min_samples_leaf=2, random_state=42, n_jobs=-1
+            )
+        else:
+            cv_est = MultiOutputRegressor(
+                HistGradientBoostingRegressor(max_iter=250, learning_rate=0.08, max_depth=8, random_state=42)
+            )
         cv_pipe = Pipeline([("preprocessor", _make_preprocessor()), ("regressor", cv_est)])
         cv_pipe.fit(X.iloc[tr_idx], y[tr_idx])
-        m_fold = _evaluate_predictions(y[te_idx], cv_pipe.predict(X.iloc[te_idx]))
+        fold_pred = np.clip(cv_pipe.predict(X.iloc[te_idx]), 0.0, None)
+        m_fold = _evaluate_predictions(y[te_idx], fold_pred)
         cv_r2s.append(m_fold["total_r2"])
         cv_maes.append(m_fold["total_mae_inr"])
         cv_mapes.append(m_fold["total_mape_percent"])
+        true_tot = y[te_idx].sum(axis=1)
+        pred_tot = fold_pred.sum(axis=1)
+        oof_rel_errors.append(np.abs(true_tot - pred_tot) / np.maximum(pred_tot, 1.0))
+
+    all_rel = np.concatenate(oof_rel_errors)
+    # 75th percentile absolute relative residual gives ~75% nominal empirical coverage
+    calibrated_rel_q75 = round(float(np.percentile(all_rel, 75)), 4)
     cv_summary = {
         "folds": 5,
         "r2_mean": round(float(np.mean(cv_r2s)), 4),
         "r2_std": round(float(np.std(cv_r2s)), 4),
         "mae_mean_inr": round(float(np.mean(cv_maes)), 2),
         "mape_mean_percent": round(float(np.mean(cv_mapes)), 2),
+        "calibrated_rel_halfwidth_p75": calibrated_rel_q75,
     }
     print(
-        f"\n[5-fold CV - {best_name}] R2={cv_summary['r2_mean']} +/- {cv_summary['r2_std']} | "
-        f"MAE=Rs.{cv_summary['mae_mean_inr']} | MAPE={cv_summary['mape_mean_percent']}%"
+        f"\n[Train vs Holdout - {best_name}] train_R2={train_metrics['total_r2']} "
+        f"train_MAE=Rs.{train_metrics['total_mae_inr']} | test_R2={best_metrics['total_r2']} "
+        f"test_MAE=Rs.{best_metrics['total_mae_inr']}"
+    )
+    print(
+        f"[5-fold CV - {best_name}] R2={cv_summary['r2_mean']} +/- {cv_summary['r2_std']} | "
+        f"MAE=Rs.{cv_summary['mae_mean_inr']} | MAPE={cv_summary['mape_mean_percent']}% | "
+        f"cal_p75_rel=+/-{calibrated_rel_q75*100:.1f}%"
     )
 
     MODELS_DIR.mkdir(parents=True, exist_ok=True)
@@ -180,6 +229,7 @@ def train() -> dict:
         "target_cols": TARGET_COLS,
         "known_specialties": sorted(df["specialty"].unique().tolist()),
         "known_categories": {col: sorted(df[col].unique().tolist()) for col in CAT_COLS},
+        "calibrated_rel_halfwidth": calibrated_rel_q75,
         "trained_rows": int(len(df)),
         "data_source": "synthetic_ml_cost_training_v2",
         "trained_at": datetime.now(timezone.utc).isoformat(),
@@ -189,6 +239,11 @@ def train() -> dict:
     report = {
         "selected_model": best_name,
         "selected_metrics": best_metrics,
+        "train_metrics": {
+            "total_r2": train_metrics["total_r2"],
+            "total_mae_inr": train_metrics["total_mae_inr"],
+        },
+        "per_treatment_metrics": per_treatment,
         "cross_validation_5fold": cv_summary,
         "all_models_comparison": results,
         "top_feature_importances": importances,

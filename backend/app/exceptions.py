@@ -187,8 +187,13 @@ def register_exception_handlers(app: FastAPI) -> None:
 
     @app.exception_handler(Exception)
     async def handle_unexpected_exception(
-        _request: Request, _exc: Exception
+        request: Request, exc: Exception
     ) -> JSONResponse:
+        import logging
+
+        logging.getLogger("arogyanav").exception(
+            "Unhandled error on %s %s", request.method, request.url.path
+        )
         return _error_json_response(
             status_code=500,
             code="internal_server_error",

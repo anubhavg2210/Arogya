@@ -87,6 +87,14 @@ export default function AuthModal({
   const gsiCallbacksRef = useRef({ onDirectGoogleSuccess, onClose, onAuthComplete, consentChoice });
   gsiCallbacksRef.current = { onDirectGoogleSuccess, onClose, onAuthComplete, consentChoice };
 
+  useEffect(() => {
+    const onKey = (e) => {
+      if (e.key === "Escape") onClose?.();
+    };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, [onClose]);
+
   const isRealSession =
     Boolean(auth?.signedIn) && (auth?.mode === "firebase" || auth?.mode === "google");
 
@@ -667,12 +675,13 @@ export default function AuthModal({
                     name: demoName.trim() || "Demo Family",
                     email: demoEmail.trim() || "demo@arogyanav.local",
                   });
+                  onAuthComplete?.();
                   onClose();
                 }}
               >
                 <div className="alert alert-info" style={{ marginBottom: 12 }}>
-                  <strong>Local Demo Mode:</strong> Stores profiles strictly in your browser{" "}
-                  <code>localStorage</code>. It does not send a verified JWT to protected backend APIs.
+                  <strong>Local Demo Mode:</strong> Stores sandbox profiles strictly in your browser{" "}
+                  <code>localStorage</code>. It does not send a verified JWT or save to PostgreSQL.
                 </div>
                 <div className="form-grid-2">
                   <label className="field span-all" htmlFor="auth-name">

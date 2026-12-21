@@ -9,6 +9,7 @@ __all__ = [
     "symptom_router",
     "report_guard",
     "ocr_pipeline",
+    "policy_calculator",
     "llm_client",
     "chatbot",
     "data_loader",

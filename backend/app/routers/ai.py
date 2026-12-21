@@ -8,24 +8,121 @@ Exposes standalone ``ai/`` modules under FastAPI using the standard
 - ``POST /api/ai/records/analyze``  — Local RapidOCR (+ opt-in Gemini/OpenRouter Vision) + savings + guard
 - ``POST /api/ai/report/summarize`` — Deterministic marker flagger + EN/HI 3-bullet summary
 - ``POST /api/ai/guard/check``      — Health myth / unsafe-remedy & bill overcharge checker
+- ``POST /api/ai/compare``          — Hospital feature vs gross ML cost vs multi-policy net OOP
 - ``POST /api/chat``                — Multilingual EN/HI chatbot orchestrator & 5-step journey planner
 """
 
 from __future__ import annotations
 
+import re
 import sys
 from pathlib import Path
 from typing import Any, Literal
 
-from fastapi import APIRouter, Depends, File, Form, UploadFile
+from fastapi import APIRouter, Depends, File, Form, Header, UploadFile
 from fastapi.responses import JSONResponse
 from pydantic import BaseModel, Field
 
 from app.config import Settings, get_settings
-from app.exceptions import AppError, InvalidParametersError
+from app.exceptions import AppError, InvalidParametersError, NotFoundError
+from app.repositories.user_data_base import UserDataRepository
+from app.repositories.user_data_provider import get_user_data_repository
 from app.routers.responses import envelope_json_response
 from app.schemas.common import ApiResponse, DataSource, DataStatus, ResponseMeta
+from app.services.auth import (
+    FirebaseTokenVerifier,
+    TokenVerifier,
+    get_current_identity,
+    get_firebase_token_verifier,
+    get_token_verifier,
+)
 from app.services.geo import validate_location_params
+from app.services.rate_limiter import rate_limit_ai, rate_limit_chat, rate_limit_ocr
+
+_ALLOWED_AI_EXTENSIONS = {".jpg", ".jpeg", ".png", ".webp", ".pdf"}
+_ALLOWED_AI_MIME_TYPES = {
+    "image/jpeg",
+    "image/jpg",
+    "image/png",
+    "image/webp",
+    "application/pdf",
+    "application/octet-stream",
+}
+_READ_CHUNK_SIZE = 64 * 1024
+_FULL_ABHA_14_RE = re.compile(r"(?<!\d)(?:\d[\-\s]?){14}(?!\d)")
+
+
+def _detect_ai_doc_format(data: bytes) -> str | None:
+    if data.startswith(b"\xff\xd8\xff"):
+        return "jpeg"
+    if data.startswith(b"\x89PNG\r\n\x1a\n"):
+        return "png"
+    if len(data) >= 12 and data.startswith(b"RIFF") and data[8:12] == b"WEBP":
+        return "webp"
+    if data.startswith(b"%PDF-"):
+        return "pdf"
+    return None
+
+
+async def _read_bounded_upload(upload: UploadFile, max_bytes: int) -> bytes:
+    chunks: list[bytes] = []
+    total = 0
+    while True:
+        chunk = await upload.read(_READ_CHUNK_SIZE)
+        if not chunk:
+            break
+        total += len(chunk)
+        if total > max_bytes:
+            raise AppError(
+                status_code=413,
+                code="payload_too_large",
+                message="Uploaded file exceeds MAX_UPLOAD_BYTES.",
+                details={"max_upload_bytes": max_bytes},
+            )
+        chunks.append(chunk)
+    data = b"".join(chunks)
+    if not data:
+        raise InvalidParametersError(
+            code="empty_upload",
+            message="Uploaded file is empty.",
+        )
+    return data
+
+
+def _validate_ai_upload_metadata(filename: str | None, content_type: str | None) -> str:
+    ext = Path(filename or "").suffix.lower()
+    if ext not in _ALLOWED_AI_EXTENSIONS:
+        raise AppError(
+            status_code=415,
+            code="unsupported_media_type",
+            message="Only PNG, JPG, JPEG, WebP, and PDF uploads are supported.",
+            details={"allowed_extensions": sorted(_ALLOWED_AI_EXTENSIONS)},
+        )
+    if content_type:
+        ct = content_type.split(";", 1)[0].strip().lower()
+        if ct and ct not in _ALLOWED_AI_MIME_TYPES:
+            raise AppError(
+                status_code=415,
+                code="unsupported_media_type",
+                message=f"Unsupported content type '{ct}'.",
+                details={"allowed_content_types": sorted(_ALLOWED_AI_MIME_TYPES)},
+            )
+    return ext
+
+
+def _validate_abha_address(value: str | None) -> str | None:
+    if value is None:
+        return None
+    cleaned = value.strip()
+    if not cleaned:
+        return None
+    if _FULL_ABHA_14_RE.search(cleaned):
+        raise InvalidParametersError(
+            code="invalid_abha_identifier",
+            message="Full 14-digit ABHA numbers must not be submitted. Use a masked ID or ABHA address (e.g., name@abdm).",
+            details={"field": "abha_address"},
+        )
+    return cleaned[:100]
 
 # Ensure repo root is importable when uvicorn starts from backend/
 _REPO_ROOT = Path(__file__).resolve().parents[3]
@@ -109,6 +206,7 @@ class AISymptomRouteRequest(BaseModel):
 class ReportSummarizeRequest(BaseModel):
     ocr_text: str = Field(..., min_length=1, max_length=15000)
     lang: Literal["en", "hi"] = "en"
+    allow_cloud_ai: bool = False
 
 
 class BillLineItemInput(BaseModel):
@@ -125,7 +223,10 @@ class GuardCheckRequest(BaseModel):
 class HospitalCompareRequest(BaseModel):
     specialty: str = "General Medicine"
     treatment_type: Literal["consultation", "opd", "ipd", "surgery", "day_care", "diagnostic"] = "surgery"
-    room_category: Literal["opd", "general_ward", "semi_private", "private", "deluxe", "suite"] = "semi_private"
+    room_category: Literal["opd", "general_ward", "semi_private", "private", "deluxe", "suite", "icu"] = "semi_private"
+    city_tier: str = "tier_2"
+    stay_days: int | None = Field(default=None, ge=0, le=60)
+    num_tests: int | None = Field(default=None, ge=0, le=12)
     plan_ids: list[str] = Field(default_factory=list, max_length=10)
     hospital_ids: list[str] | None = None
     lat: float | None = Field(default=None, ge=-90.0, le=90.0)
@@ -185,7 +286,11 @@ def ai_symptom_route(payload: AISymptomRouteRequest) -> JSONResponse:
     )
 
 
-@router.post("/api/ai/records/analyze", summary="Local RapidOCR + opt-in Gemini/OpenRouter Vision + savings + guard")
+@router.post(
+    "/api/ai/records/analyze",
+    dependencies=[Depends(rate_limit_ocr)],
+    summary="Local RapidOCR + opt-in Gemini/OpenRouter Vision + savings + guard",
+)
 async def ai_records_analyze(
     file: UploadFile = File(...),
     record_type: Literal["prescription", "lab_report", "bill"] = Form("prescription"),
@@ -195,21 +300,44 @@ async def ai_records_analyze(
     lat: float | None = Form(None),
     lng: float | None = Form(None),
     allow_cloud_vision: bool = Form(False),
+    allow_cloud_ai: bool = Form(False),
+    authorization: str | None = Header(default=None, alias="Authorization"),
     settings: Settings = Depends(get_settings),
+    verifier: TokenVerifier = Depends(get_token_verifier),
+    firebase_verifier: FirebaseTokenVerifier = Depends(get_firebase_token_verifier),
 ) -> JSONResponse:
-    content = await file.read()
-    if not content:
-        raise InvalidParametersError(
-            code="empty_upload",
-            message="Uploaded file is empty.",
-        )
-    if len(content) > settings.max_upload_bytes:
+    _validate_ai_upload_metadata(file.filename, file.content_type)
+    content = await _read_bounded_upload(file, settings.max_upload_bytes)
+    if _detect_ai_doc_format(content) is None:
         raise AppError(
-            status_code=413,
-            code="payload_too_large",
-            message="Uploaded file exceeds MAX_UPLOAD_BYTES.",
-            details={"max_upload_bytes": settings.max_upload_bytes},
+            status_code=415,
+            code="unsupported_media_type",
+            message="Uploaded file content does not match PNG, JPEG, WebP, or PDF format.",
+            details={"allowed_extensions": sorted(_ALLOWED_AI_EXTENSIONS)},
         )
+    safe_abha_address = _validate_abha_address(abha_address)
+    verified_member_id: str | None = None
+    if member_id:
+        identity = get_current_identity(
+            authorization=authorization,
+            settings=settings,
+            verifier=verifier,
+            firebase_verifier=firebase_verifier,
+        )
+        repo = get_user_data_repository(settings=settings)
+        owner = repo.get_or_create_user(
+            google_sub=identity.google_sub,
+            name=identity.name,
+            email=identity.email,
+            avatar_url=identity.avatar_url,
+        )
+        if repo.get_member(owner.user_id, member_id) is None:
+            raise NotFoundError(
+                code="member_not_found",
+                message="Family member was not found.",
+                details={},
+            )
+        verified_member_id = member_id
     coords = validate_location_params(lat=lat, lng=lng, max_distance_km=None)
     if coords is not None:
         c_lat, c_lng = coords
@@ -221,18 +349,19 @@ async def ai_records_analyze(
             )
     has_location = coords is not None
 
-    llm = _build_llm_client(settings) if allow_cloud_vision or record_type == "lab_report" else None
+    llm = _build_llm_client(settings) if (allow_cloud_vision or allow_cloud_ai) else None
     try:
         result = ocr_pipeline.analyze_document(
             file_bytes=content,
             filename=file.filename or "document.png",
             record_type=record_type,
-            member_id=member_id,
-            abha_address=abha_address,
+            member_id=verified_member_id,
+            abha_address=safe_abha_address,
             lang=lang,
             lat=lat if has_location else None,
             lng=lng if has_location else None,
             allow_cloud_vision=allow_cloud_vision,
+            allow_cloud_ai=allow_cloud_ai,
             llm_client=llm,
         )
     except ocr_pipeline.DocumentDecodeError as exc:
@@ -258,12 +387,16 @@ async def ai_records_analyze(
     )
 
 
-@router.post("/api/ai/report/summarize", summary="Summarize lab report markers in EN or HI")
+@router.post(
+    "/api/ai/report/summarize",
+    dependencies=[Depends(rate_limit_ai)],
+    summary="Summarize lab report markers in EN or HI",
+)
 def ai_report_summarize(
     payload: ReportSummarizeRequest,
     settings: Settings = Depends(get_settings),
 ) -> JSONResponse:
-    llm = _build_llm_client(settings)
+    llm = _build_llm_client(settings) if payload.allow_cloud_ai else None
     result = report_guard.summarize_lab_report(
         ocr_text=payload.ocr_text,
         lang=payload.lang,
@@ -297,19 +430,23 @@ def ai_guard_check(payload: GuardCheckRequest) -> JSONResponse:
 
 @router.post("/api/ai/compare", summary="Compare hospitals side-by-side: features vs gross cost vs post-policy net cost")
 def ai_compare_hospitals(payload: HospitalCompareRequest) -> JSONResponse:
+    coords = validate_location_params(lat=payload.lat, lng=payload.lng, max_distance_km=None)
     result = policy_calculator.compare_hospitals_with_policies(
         specialty=payload.specialty,
         treatment_type=payload.treatment_type,
         room_category=payload.room_category,
+        city_tier=payload.city_tier,
+        stay_days=payload.stay_days,
+        num_tests=payload.num_tests,
         plan_ids=payload.plan_ids,
         hospital_ids=payload.hospital_ids,
-        lat=payload.lat,
-        lng=payload.lng,
+        lat=coords[0] if coords else None,
+        lng=coords[1] if coords else None,
         preference=payload.preference,
         include_addons=payload.include_addons,
         limit=payload.limit,
     )
-    dist_method = "haversine_straight_line" if (payload.lat is not None and payload.lng is not None) else None
+    dist_method = "haversine_straight_line" if coords is not None else None
     return envelope_json_response(
         ApiResponse(
             data=result,
@@ -324,7 +461,11 @@ def ai_compare_hospitals(payload: HospitalCompareRequest) -> JSONResponse:
     )
 
 
-@router.post("/api/chat", summary="Multilingual EN/HI healthcare navigation chatbot & journey planner")
+@router.post(
+    "/api/chat",
+    dependencies=[Depends(rate_limit_chat)],
+    summary="Multilingual EN/HI healthcare navigation chatbot & journey planner",
+)
 def ai_chat(
     payload: ChatRequest,
     settings: Settings = Depends(get_settings),

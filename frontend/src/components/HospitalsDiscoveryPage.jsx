@@ -20,6 +20,11 @@ export default function HospitalsDiscoveryPage({
 }) {
   const [hospSpecialty, setHospSpecialty] = useState("");
   const [hospCategory, setHospCategory] = useState("");
+  const [maxDistanceKm, setMaxDistanceKm] = useState("");
+  const [maxFeeInr, setMaxFeeInr] = useState("");
+  const [facilityFilter, setFacilityFilter] = useState("");
+  const [schemeFilter, setSchemeFilter] = useState("");
+  const [availableDay, setAvailableDay] = useState("");
   const [emergencyOnly, setEmergencyOnly] = useState(false);
   const [abdmOnly, setAbdmOnly] = useState(false);
   const [hospitals, setHospitals] = useState([]);
@@ -27,6 +32,10 @@ export default function HospitalsDiscoveryPage({
   const [hospError, setHospError] = useState("");
   const [expandedDoctorsId, setExpandedDoctorsId] = useState(null);
   const [addedFeedbackId, setAddedFeedbackId] = useState(null);
+  const [compareIds, setCompareIds] = useState([]);
+  const [compareResult, setCompareResult] = useState(null);
+  const [compareError, setCompareError] = useState("");
+  const [compareLoading, setCompareLoading] = useState(false);
 
   const fetchHospitals = async () => {
     setHospLoading(true);
@@ -35,11 +44,18 @@ export default function HospitalsDiscoveryPage({
       const p = new URLSearchParams({ limit: "30" });
       if (hospSpecialty.trim()) p.set("specialty", hospSpecialty.trim());
       if (hospCategory) p.set("category", hospCategory);
+      if (facilityFilter.trim()) p.set("facility", facilityFilter.trim());
+      if (schemeFilter.trim()) p.set("cashless_scheme", schemeFilter.trim());
+      if (maxFeeInr !== "") p.set("max_fee_inr", maxFeeInr);
+      if (availableDay) p.set("available_day", availableDay);
       if (emergencyOnly) p.set("emergency", "true");
       if (abdmOnly) p.set("abdm_enabled", "true");
       if (coords.enabled && coords.lat !== "" && coords.lng !== "") {
         p.set("lat", coords.lat);
         p.set("lng", coords.lng);
+        if (maxDistanceKm !== "" && Number(maxDistanceKm) > 0) {
+          p.set("max_distance_km", maxDistanceKm);
+        }
       }
       const res = await apiFetch(`/api/hospitals?${p.toString()}`);
       setHospitals(res.data || []);
@@ -47,6 +63,41 @@ export default function HospitalsDiscoveryPage({
       setHospError(err.message);
     } finally {
       setHospLoading(false);
+    }
+  };
+
+  const handleCompareSelected = async () => {
+    if (compareIds.length < 2) {
+      setCompareError("Select 2 to 4 hospitals to compare.");
+      return;
+    }
+    setCompareLoading(true);
+    setCompareError("");
+    try {
+      const body = {
+        hospital_ids: compareIds,
+        preferences: {
+          specialty: hospSpecialty.trim() || null,
+          budget_priority: "medium",
+          distance_priority: coords.enabled ? "medium" : "low",
+          emergency_required: emergencyOnly,
+          abdm_preferred: abdmOnly,
+        },
+      };
+      if (coords.enabled && coords.lat !== "" && coords.lng !== "") {
+        body.lat = Number(coords.lat);
+        body.lng = Number(coords.lng);
+      }
+      const res = await apiFetch("/api/hospitals/compare", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(body),
+      });
+      setCompareResult(res.data);
+    } catch (err) {
+      setCompareError(err.message);
+    } finally {
+      setCompareLoading(false);
     }
   };
 
@@ -149,6 +200,66 @@ export default function HospitalsDiscoveryPage({
                 <option value="corporate">Corporate</option>
               </select>
             </label>
+            <label className="field" htmlFor="hosp-max-dist">
+              Max Distance (km)
+              <input
+                id="hosp-max-dist"
+                type="number"
+                min="1"
+                max="100"
+                value={maxDistanceKm}
+                onChange={(e) => setMaxDistanceKm(e.target.value)}
+                placeholder="Requires location"
+              />
+            </label>
+            <label className="field" htmlFor="hosp-max-fee">
+              Max Doctor Fee (INR)
+              <input
+                id="hosp-max-fee"
+                type="number"
+                min="0"
+                value={maxFeeInr}
+                onChange={(e) => setMaxFeeInr(e.target.value)}
+                placeholder="e.g. 500"
+              />
+            </label>
+            <label className="field" htmlFor="hosp-facility">
+              Service / Facility
+              <input
+                id="hosp-facility"
+                type="text"
+                value={facilityFilter}
+                onChange={(e) => setFacilityFilter(e.target.value)}
+                placeholder="e.g. ICU, MRI, Dialysis"
+              />
+            </label>
+            <label className="field" htmlFor="hosp-scheme">
+              Cashless Scheme
+              <input
+                id="hosp-scheme"
+                type="text"
+                value={schemeFilter}
+                onChange={(e) => setSchemeFilter(e.target.value)}
+                placeholder="e.g. PM-JAY, CGHS, LIC"
+              />
+            </label>
+            <label className="field" htmlFor="hosp-day">
+              Doctor Availability
+              <select
+                id="hosp-day"
+                value={availableDay}
+                onChange={(e) => setAvailableDay(e.target.value)}
+              >
+                <option value="">Any Day</option>
+                <option value="Mon">Monday</option>
+                <option value="Tue">Tuesday</option>
+                <option value="Wed">Wednesday</option>
+                <option value="Thu">Thursday</option>
+                <option value="Fri">Friday</option>
+                <option value="Sat">Saturday</option>
+                <option value="Sun">Sunday</option>
+              </select>
+            </label>
             <label className="check-row" htmlFor="hosp-er-only">
               <input
                 id="hosp-er-only"
@@ -178,6 +289,97 @@ export default function HospitalsDiscoveryPage({
         </form>
 
         {hospError && <div className="alert alert-err" style={{ marginTop: 12 }}>{hospError}</div>}
+
+        {compareIds.length > 0 && (
+          <div className="alert alert-info" style={{ marginTop: 12, display: "flex", justifyContent: "space-between", alignItems: "center", gap: 10, flexWrap: "wrap" }}>
+            <span>
+              <strong>{compareIds.length}</strong> hospital(s) selected for side-by-side comparison (2–4 max).
+            </span>
+            <div style={{ display: "flex", gap: 8 }}>
+              <button
+                type="button"
+                className="btn btn-primary btn-sm"
+                disabled={compareLoading || compareIds.length < 2}
+                onClick={handleCompareSelected}
+              >
+                {compareLoading ? "Comparing..." : "Compare Selected"}
+              </button>
+              <button
+                type="button"
+                className="btn btn-secondary btn-sm"
+                onClick={() => {
+                  setCompareIds([]);
+                  setCompareResult(null);
+                  setCompareError("");
+                }}
+              >
+                Clear
+              </button>
+            </div>
+          </div>
+        )}
+        {compareError && <div className="alert alert-err" style={{ marginTop: 10 }}>{compareError}</div>}
+
+        {compareResult && (
+          <div className="subpanel" style={{ marginTop: 12 }}>
+            <div className="card-header" style={{ marginBottom: 8 }}>
+              <div>
+                <h3 style={{ fontSize: "0.96rem", margin: 0 }}>
+                  Side-by-Side Comparison ({compareResult.hospitals?.length || 0} hospitals)
+                </h3>
+                {compareResult.recommendation?.explanation && (
+                  <p className="muted" style={{ fontSize: "0.82rem", margin: "4px 0 0" }}>
+                    {compareResult.recommendation.explanation}
+                  </p>
+                )}
+              </div>
+              <span className="badge badge-info">
+                {compareResult.recommendation?.label || "best match for selected preferences"}
+              </span>
+            </div>
+            <div className="table-wrap">
+              <table>
+                <thead>
+                  <tr>
+                    <th>Hospital</th>
+                    <th>Category</th>
+                    <th>Distance</th>
+                    <th>Consult Fee</th>
+                    <th>ER / ABDM</th>
+                    <th>Score</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {(() => {
+                    const scoresById = {};
+                    for (const sb of compareResult.recommendation?.score_breakdown || []) {
+                      scoresById[sb.hospital_id] = sb.total_score;
+                    }
+                    return (compareResult.hospitals || []).map((ch) => (
+                      <tr key={ch.hospital_id}>
+                        <td>
+                          <strong>{ch.name}</strong>
+                          {compareResult.recommendation?.hospital_id === ch.hospital_id && (
+                            <span className="badge badge-ok" style={{ marginLeft: 6 }}>Top Match</span>
+                          )}
+                        </td>
+                        <td>{humanizeLabel(ch.category)}</td>
+                        <td className="nowrap">{ch.distance_km != null ? `${ch.distance_km} km` : "—"}</td>
+                        <td className="nowrap">{ch.min_consultation_fee_inr != null ? formatInr(ch.min_consultation_fee_inr) : "—"}</td>
+                        <td className="nowrap">
+                          {ch.emergency_available ? "24x7 ER" : "No ER"} · {ch.abdm_enabled ? "ABDM" : "—"}
+                        </td>
+                        <td className="nowrap">
+                          <strong>{scoresById[ch.hospital_id] != null ? Number(scoresById[ch.hospital_id]).toFixed(1) : "—"}</strong>
+                        </td>
+                      </tr>
+                    ));
+                  })()}
+                </tbody>
+              </table>
+            </div>
+          </div>
+        )}
 
         {hospitals.length === 0 && !hospLoading ? (
           <p className="muted" style={{ marginTop: 14 }}>No hospitals matched your filters.</p>
@@ -272,6 +474,21 @@ export default function HospitalsDiscoveryPage({
                     )}
 
                     <div className="hosp-card-actions">
+                      <label className="check-row" style={{ fontSize: "0.78rem", margin: 0 }}>
+                        <input
+                          type="checkbox"
+                          checked={compareIds.includes(h.hospital_id)}
+                          disabled={!compareIds.includes(h.hospital_id) && compareIds.length >= 4}
+                          onChange={(e) => {
+                            setCompareIds((prev) =>
+                              e.target.checked
+                                ? [...prev, h.hospital_id].slice(0, 4)
+                                : prev.filter((id) => id !== h.hospital_id)
+                            );
+                          }}
+                        />
+                        <span>Compare</span>
+                      </label>
                       <button
                         type="button"
                         className="btn btn-primary btn-sm"

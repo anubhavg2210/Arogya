@@ -12,10 +12,13 @@ export default function MedicinesOcrPage({
   coords,
   selectedMember,
   isRealAuth = false,
+  isDemoMode = false,
+  privacyConsent = false,
   onRequireSignIn,
   onSyncOcrToMember,
   onNavigateTab,
 }) {
+  const canUseOcr = isRealAuth || isDemoMode;
   const fileInputRef = useRef(null);
   const [syncedNotice, setSyncedNotice] = useState(false);
 
@@ -34,6 +37,7 @@ export default function MedicinesOcrPage({
   const [recordType, setRecordType] = useState("prescription");
   const [ocrLang, setOcrLang] = useState("en");
   const [allowCloudVision, setAllowCloudVision] = useState(false);
+  const [allowCloudAi, setAllowCloudAi] = useState(false);
   const [file, setFile] = useState(null);
   const [dragging, setDragging] = useState(false);
   const [ocrLoading, setOcrLoading] = useState(false);
@@ -42,6 +46,41 @@ export default function MedicinesOcrPage({
   const [selectedMedIds, setSelectedMedIds] = useState([]);
   const [selectedLabKeys, setSelectedLabKeys] = useState([]);
   const [reviewNotes, setReviewNotes] = useState("");
+
+  // Standalone Health Myth & Bill Overcharge Guard (/api/ai/guard/check)
+  const [guardText, setGuardText] = useState("");
+  const [guardLang, setGuardLang] = useState("en");
+  const [guardItemName, setGuardItemName] = useState("");
+  const [guardItemAmount, setGuardItemAmount] = useState("");
+  const [guardItems, setGuardItems] = useState([]);
+  const [guardLoading, setGuardLoading] = useState(false);
+  const [guardError, setGuardError] = useState("");
+  const [guardResult, setGuardResult] = useState(null);
+
+  const handleGuardCheck = async (e) => {
+    e.preventDefault();
+    if (!guardText.trim() && guardItems.length === 0) {
+      setGuardError("Enter a health claim/bill text or add at least one line item.");
+      return;
+    }
+    setGuardLoading(true);
+    setGuardError("");
+    try {
+      const payload = { lang: guardLang };
+      if (guardText.trim()) payload.text = guardText.trim();
+      if (guardItems.length > 0) payload.line_items = guardItems;
+      const res = await apiFetch("/api/ai/guard/check", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(payload),
+      });
+      setGuardResult(res.data);
+    } catch (err) {
+      setGuardError(err.message);
+    } finally {
+      setGuardLoading(false);
+    }
+  };
 
   const handleMedSearch = async (e) => {
     e.preventDefault();
@@ -80,8 +119,8 @@ export default function MedicinesOcrPage({
 
   const handleOcrSubmit = async (e) => {
     e.preventDefault();
-    if (!isRealAuth) {
-      onRequireSignIn?.("Sign in to upload and analyze medical documents, prescriptions, or reports");
+    if (!canUseOcr) {
+      onRequireSignIn?.("Sign in or open Demo Mode to upload and analyze medical documents");
       return;
     }
     if (!file) {
@@ -96,6 +135,7 @@ export default function MedicinesOcrPage({
       fd.append("record_type", recordType);
       fd.append("lang", ocrLang);
       fd.append("allow_cloud_vision", allowCloudVision ? "true" : "false");
+      fd.append("allow_cloud_ai", allowCloudAi ? "true" : "false");
       if (coords.enabled && coords.lat !== "" && coords.lng !== "") {
         fd.append("lat", coords.lat);
         fd.append("lng", coords.lng);
@@ -119,8 +159,8 @@ export default function MedicinesOcrPage({
   const onDropFile = (e) => {
     e.preventDefault();
     setDragging(false);
-    if (!isRealAuth) {
-      onRequireSignIn?.("Sign in to upload and analyze medical documents, prescriptions, or reports");
+    if (!canUseOcr) {
+      onRequireSignIn?.("Sign in or open Demo Mode to upload and analyze medical documents");
       return;
     }
     const dropped = e.dataTransfer?.files?.[0];
@@ -278,15 +318,15 @@ export default function MedicinesOcrPage({
           <div>
             <h2>Prescription, Lab Report &amp; Bill OCR</h2>
             <p className="muted">
-              Runs local RapidOCR privately on-device to extract medicines, lab markers, and bill overcharge checks.
+              Uploads your file to the ArogyaNav backend for local RapidOCR extraction (no external cloud AI/vision APIs run unless you opt in below).
             </p>
           </div>
         </div>
 
-        {!isRealAuth && (
+        {!canUseOcr ? (
           <div className="signin-inline-bar">
             <div>
-              <strong>Sign in to upload medical documents</strong>
+              <strong>Sign in or use Demo Mode to upload medical documents</strong>
               <div className="muted" style={{ fontSize: "0.78rem" }}>
                 Jan Aushadhi medicine &amp; store search on the left stays free to browse without signing in.
               </div>
@@ -295,13 +335,17 @@ export default function MedicinesOcrPage({
               type="button"
               className="btn btn-lime btn-sm"
               onClick={() =>
-                onRequireSignIn?.("Sign in to upload and analyze medical documents, prescriptions, or reports")
+                onRequireSignIn?.("Sign in or continue in Demo Mode to upload and analyze medical documents")
               }
             >
               Sign In
             </button>
           </div>
-        )}
+        ) : isDemoMode ? (
+          <div className="alert alert-info" style={{ marginBottom: 12 }}>
+            <strong>Local Demo Sandbox:</strong> OCR runs on the backend without saving to a live ABDM locker. Saved updates stay only in browser <code>localStorage</code>.
+          </div>
+        ) : null}
 
         <form onSubmit={handleOcrSubmit}>
           <div className="form-grid-2">
@@ -337,16 +381,17 @@ export default function MedicinesOcrPage({
                 role="button"
                 tabIndex={0}
                 onClick={() => {
-                  if (!isRealAuth) {
-                    onRequireSignIn?.("Sign in to upload and analyze medical documents, prescriptions, or reports");
+                  if (!canUseOcr) {
+                    onRequireSignIn?.("Sign in or use Demo Mode to upload and analyze medical documents");
                     return;
                   }
                   fileInputRef.current?.click();
                 }}
                 onKeyDown={(e) => {
                   if (e.key === "Enter" || e.key === " ") {
-                    if (!isRealAuth) {
-                      onRequireSignIn?.("Sign in to upload and analyze medical documents, prescriptions, or reports");
+                    e.preventDefault();
+                    if (!canUseOcr) {
+                      onRequireSignIn?.("Sign in or use Demo Mode to upload and analyze medical documents");
                       return;
                     }
                     fileInputRef.current?.click();
@@ -390,7 +435,17 @@ export default function MedicinesOcrPage({
                 checked={allowCloudVision}
                 onChange={(e) => setAllowCloudVision(e.target.checked)}
               />
-              <span>Allow opt-in cloud vision fallback (for handwritten / blurry scans)</span>
+              <span>Opt-in cloud vision fallback (sends image to Gemini/OpenRouter if scan is blurry/handwritten)</span>
+            </label>
+            <label className="check-row span-all" htmlFor="ocr-cloud-ai">
+              <input
+                id="ocr-cloud-ai"
+                name="allow_cloud_ai"
+                type="checkbox"
+                checked={allowCloudAi}
+                onChange={(e) => setAllowCloudAi(e.target.checked)}
+              />
+              <span>Opt-in cloud AI summary (sends extracted lab text to Groq/OpenRouter for rephrased bullets)</span>
             </label>
           </div>
 
@@ -398,7 +453,7 @@ export default function MedicinesOcrPage({
             <button type="submit" className="btn btn-primary" disabled={ocrLoading}>
               {ocrLoading
                 ? "Running OCR..."
-                : isRealAuth
+                : canUseOcr
                 ? "Analyze Document"
                 : "Sign In to Analyze Document"}
             </button>
@@ -683,9 +738,16 @@ export default function MedicinesOcrPage({
                   }}
                 >
                   {syncedNotice
-                    ? "✓ Synced to ABHA & Plan Updated"
-                    : `Sync to ${selectedMember.name.split(" ")[0]}'s ABHA Locker & Update Plan`}
+                    ? isRealAuth
+                      ? "✓ Saved to Account Plan (Local Report Log)"
+                      : "✓ Saved to Sandbox Plan (Local)"
+                    : isRealAuth
+                    ? `Save to ${selectedMember.name.split(" ")[0]}'s Plan (Simulated Locker)`
+                    : `Save to ${selectedMember.name.split(" ")[0]}'s Sandbox Plan (Local)`}
                 </button>
+                {!privacyConsent && (
+                  <span className="badge badge-warn">Grant storage consent in Family &amp; Plans first</span>
+                )}
                 <button
                   type="button"
                   className="btn btn-secondary btn-sm"
@@ -696,8 +758,164 @@ export default function MedicinesOcrPage({
               </div>
             )}
 
+            {ocrResult.myth_check?.flagged && (
+              <div className="alert alert-err" style={{ marginTop: 12 }}>
+                <strong>Health Safety / Myth Warning:</strong>{" "}
+                {(ocrResult.myth_check.flags || []).map((f) => f.warning).join(" ")}
+              </div>
+            )}
+
             {ocrResult.disclaimer && (
               <p className="disclaimer">{ocrResult.disclaimer}</p>
+            )}
+          </div>
+        )}
+      </section>
+
+      <section className="card" style={{ gridColumn: "1 / -1" }}>
+        <div className="card-header">
+          <div>
+            <h2>Health Myth &amp; Bill Overcharge Guard</h2>
+            <p className="muted">
+              Check forwarded health claims for unsafe remedies/misinformation or audit hospital bill line items against Bhopal benchmarks (live <code>/api/ai/guard/check</code>).
+            </p>
+          </div>
+        </div>
+
+        <form onSubmit={handleGuardCheck}>
+          <div className="form-grid-2">
+            <label className="field span-all" htmlFor="guard-text">
+              Health Claim / Advice or Bill Text (Optional)
+              <textarea
+                id="guard-text"
+                rows={2}
+                value={guardText}
+                onChange={(e) => setGuardText(e.target.value)}
+                placeholder="e.g. Garlic cures dengue in 24 hours, OR paste bill lines like 'CBC Rs. 1400'"
+                style={{ width: "100%" }}
+              />
+            </label>
+            <label className="field" htmlFor="guard-lang">
+              Language
+              <select id="guard-lang" value={guardLang} onChange={(e) => setGuardLang(e.target.value)}>
+                <option value="en">English</option>
+                <option value="hi">Hindi</option>
+              </select>
+            </label>
+            <div className="field">
+              <span>Add Manual Bill Line Item</span>
+              <div style={{ display: "flex", gap: 6, flexWrap: "wrap" }}>
+                <input
+                  type="text"
+                  value={guardItemName}
+                  onChange={(e) => setGuardItemName(e.target.value)}
+                  placeholder="Item (e.g. Augmentin 625)"
+                  style={{ flex: "1 1 160px" }}
+                />
+                <input
+                  type="number"
+                  min="1"
+                  value={guardItemAmount}
+                  onChange={(e) => setGuardItemAmount(e.target.value)}
+                  placeholder="INR"
+                  style={{ width: 96 }}
+                />
+                <button
+                  type="button"
+                  className="btn btn-secondary btn-sm"
+                  onClick={() => {
+                    const amt = Number(guardItemAmount);
+                    if (!guardItemName.trim() || !amt || amt <= 0) return;
+                    setGuardItems((prev) => [...prev, { item_name: guardItemName.trim(), billed_inr: amt }]);
+                    setGuardItemName("");
+                    setGuardItemAmount("");
+                  }}
+                >
+                  + Item
+                </button>
+              </div>
+            </div>
+          </div>
+
+          {guardItems.length > 0 && (
+            <div className="chip-list" style={{ marginTop: 8 }}>
+              {guardItems.map((it, i) => (
+                <span className="badge badge-info" key={`${it.item_name}-${i}`}>
+                  {it.item_name}: {formatInr(it.billed_inr)}{" "}
+                  <button
+                    type="button"
+                    onClick={() => setGuardItems((prev) => prev.filter((_, idx) => idx !== i))}
+                    style={{ border: "none", background: "transparent", cursor: "pointer", fontWeight: 700 }}
+                    aria-label={`Remove ${it.item_name}`}
+                  >
+                    ×
+                  </button>
+                </span>
+              ))}
+            </div>
+          )}
+
+          <div className="actions">
+            <button type="submit" className="btn btn-primary" disabled={guardLoading}>
+              {guardLoading ? "Checking..." : "Run Safety & Overcharge Check"}
+            </button>
+            {(guardResult || guardText || guardItems.length > 0) && (
+              <button
+                type="button"
+                className="btn btn-secondary btn-sm"
+                onClick={() => {
+                  setGuardText("");
+                  setGuardItems([]);
+                  setGuardResult(null);
+                  setGuardError("");
+                }}
+              >
+                Clear
+              </button>
+            )}
+          </div>
+        </form>
+
+        {guardError && <div className="alert alert-err" style={{ marginTop: 10 }}>{guardError}</div>}
+
+        {guardResult && (
+          <div style={{ marginTop: 12, display: "grid", gap: 10 }}>
+            {guardResult.myth_check && (
+              <div className={`alert ${guardResult.myth_check.flagged ? "alert-err" : "alert-ok"}`}>
+                <strong>
+                  {guardResult.myth_check.flagged
+                    ? `Myth / Safety Guard Flagged (${guardResult.myth_check.flags?.length || 0})`
+                    : "No Known Myth / Unsafe-Remedy Patterns Flagged"}
+                </strong>
+                {guardResult.myth_check.flagged && (
+                  <ul style={{ margin: "6px 0 0", paddingLeft: 18 }}>
+                    {(guardResult.myth_check.flags || []).map((f, i) => (
+                      <li key={i}>
+                        <strong>{humanizeLabel(f.rule_id)}:</strong> {f.warning}
+                      </li>
+                    ))}
+                  </ul>
+                )}
+              </div>
+            )}
+
+            {guardResult.bill_audit && guardResult.bill_audit.items_checked > 0 && (
+              <div className={`alert ${guardResult.bill_audit.has_overcharge_alert ? "alert-warn" : "alert-ok"}`}>
+                <strong>
+                  Bill Audit: {guardResult.bill_audit.alert_count} alert(s) across {guardResult.bill_audit.items_checked} item(s)
+                  {guardResult.bill_audit.total_potential_savings_inr > 0
+                    ? ` · Potential saving ${formatInr(guardResult.bill_audit.total_potential_savings_inr)}`
+                    : ""}
+                </strong>
+                <ul style={{ margin: "6px 0 0", paddingLeft: 18 }}>
+                  {(guardResult.bill_audit.all_items || []).map((it, i) => (
+                    <li key={i}>
+                      <strong>{it.item_name}</strong> ({formatInr(it.billed_inr)}):{" "}
+                      {it.explanation || humanizeLabel(it.status)}
+                    </li>
+                  ))}
+                </ul>
+              </div>
             )}
           </div>
         )}

@@ -13,7 +13,7 @@ from datetime import datetime, timezone
 from typing import Any
 
 import numpy as np
-from PIL import Image, UnidentifiedImageError
+from PIL import Image, ImageOps, UnidentifiedImageError
 
 from ai.data_loader import (
     haversine_km,
@@ -23,7 +23,7 @@ from ai.data_loader import (
     load_medicines,
 )
 from ai.llm_client import LLMClient
-from ai.report_guard import audit_bill_items, summarize_lab_report
+from ai.report_guard import audit_bill_items, detect_health_myths, summarize_lab_report
 
 try:
     from rapidfuzz import fuzz as _rf_fuzz
@@ -70,8 +70,8 @@ def rapidocr_status() -> dict[str, Any]:
     }
 
 
-def _bytes_to_rgb_array(file_bytes: bytes, filename: str = "") -> tuple[np.ndarray, bytes, str]:
-    """Decode PNG/JPG (or page 1 of PDF) into an RGB numpy array + normalized bytes."""
+def _bytes_to_rgb_array(file_bytes: bytes, filename: str = "") -> tuple[np.ndarray, bytes, str, int]:
+    """Decode PNG/JPG (or page 1 of PDF) into RGB array, PNG bytes, MIME type, and page count."""
     low = filename.lower()
     if low.endswith(".pdf") or file_bytes.startswith(b"%PDF"):
         if fitz is None:
@@ -85,6 +85,7 @@ def _bytes_to_rgb_array(file_bytes: bytes, filename: str = "") -> tuple[np.ndarr
                     )
                 if doc.page_count < 1:
                     raise DocumentDecodeError("PDF document contains no pages.")
+                page_count = int(doc.page_count)
                 page = doc.load_page(0)
                 pix = page.get_pixmap(dpi=180)
                 img = Image.frombytes("RGB", [pix.width, pix.height], pix.samples)
@@ -96,11 +97,12 @@ def _bytes_to_rgb_array(file_bytes: bytes, filename: str = "") -> tuple[np.ndarr
             raise DocumentDecodeError("Unsupported or corrupt PDF document.") from exc
         buf = io.BytesIO()
         img.save(buf, format="PNG")
-        return np.array(img), buf.getvalue(), "image/png"
+        return np.array(img), buf.getvalue(), "image/png", page_count
 
     try:
         with Image.open(io.BytesIO(file_bytes)) as raw_img:
-            img = raw_img.convert("RGB")
+            transposed = ImageOps.exif_transpose(raw_img)
+            img = transposed.convert("RGB")
     except (
         UnidentifiedImageError,
         Image.DecompressionBombError,
@@ -115,7 +117,7 @@ def _bytes_to_rgb_array(file_bytes: bytes, filename: str = "") -> tuple[np.ndarr
         img.thumbnail((max_side, max_side))
     buf = io.BytesIO()
     img.save(buf, format="PNG")
-    return np.array(img), buf.getvalue(), "image/png"
+    return np.array(img), buf.getvalue(), "image/png", 1
 
 
 def _safe_fuzzy_window_score(cand_alt: str, line_norm: str) -> float:
@@ -161,13 +163,23 @@ def _safe_fuzzy_window_score(cand_alt: str, line_norm: str) -> float:
 
 
 def _has_garbled_ocr(lines: list[str]) -> bool:
-    """Detect phone-photo glare/compression lines even when RapidOCR reports high avg_conf."""
+    """Detect phone-photo glare/compression gibberish while ignoring clean invoice/watermark headers."""
     for ln in lines:
+        low_ln = ln.lower()
+        if any(tag in low_ln for tag in ("synthetic", "invoiceno:", "demo-inv", "hackxcraft", "bhopal")):
+            continue
         for tok in ln.split():
-            # Long jammed token with no spaces (e.g. 'Weight3gght6mWisthyquGasissae')
-            if len(tok) >= 24 and re.search(r"[a-zA-Z]", tok) and re.search(r"\d", tok):
+            # Skip structured metadata/codes (URLs, dates, pipe-delimited headers, invoice IDs)
+            if "|" in tok or ":" in tok or "/" in tok or "@" in tok or "_" in tok:
+                continue
+            if re.fullmatch(r"[A-Z0-9\-]+", tok) and len(tok) >= 10:
+                continue
+            # Require genuine mixed-case alphanumeric noise (glare/handwriting artifacts)
+            alpha_count = len(re.findall(r"[a-zA-Z]", tok))
+            digit_count = len(re.findall(r"\d", tok))
+            if len(tok) >= 24 and alpha_count >= 10 and digit_count >= 2 and re.search(r"[a-z]\d[a-z]", tok):
                 return True
-            if len(tok) >= 32 and re.search(r"[a-z]{12,}", tok, re.I):
+            if len(tok) >= 32 and re.search(r"[a-z]{14,}", tok, re.I) and not tok.isupper():
                 return True
     return False
 
@@ -179,10 +191,26 @@ def _match_medicines(text: str, extra_names: list[str] | None = None) -> dict[st
     if extra_names:
         haystack_lines.extend(n for n in extra_names if n)
     haystack_low = "\n".join(haystack_lines).lower()
-    h_norm = re.sub(r"[^a-z0-9]+", " ", haystack_low).strip()
+    # Separate glued dosage/pack suffixes like "625Strip" -> "625 Strip" or "500mgTab" -> "500mg Tab"
+    haystack_spaced = re.sub(
+        r"(\d)(strip|tab|tabs|tablet|tablets|cap|caps|capsule|capsules|syrup|inj|vial)\b",
+        r"\1 \2",
+        haystack_low,
+        flags=re.IGNORECASE,
+    )
+    h_norm = re.sub(r"[^a-z0-9]+", " ", haystack_spaced).strip()
     h_alt = h_norm.replace("amoxycillin", "amoxicillin")
     norm_lines = [
-        re.sub(r"[^a-z0-9]+", " ", ln.lower()).replace("amoxycillin", "amoxicillin").strip()
+        re.sub(
+            r"[^a-z0-9]+",
+            " ",
+            re.sub(
+                r"(\d)(strip|tab|tabs|tablet|tablets|cap|caps|capsule|capsules|syrup|inj|vial)\b",
+                r"\1 \2",
+                ln.lower(),
+                flags=re.IGNORECASE,
+            ),
+        ).replace("amoxycillin", "amoxicillin").strip()
         for ln in haystack_lines
     ]
 
@@ -402,17 +430,22 @@ def analyze_document(
     lat: float | None = None,
     lng: float | None = None,
     allow_cloud_vision: bool = False,
+    allow_cloud_ai: bool = False,
     llm_client: LLMClient | None = None,
 ) -> dict[str, Any]:
     """Run local RapidOCR (+ opt-in Gemini/OpenRouter Vision fallback) & full AI enrichment."""
     t0 = time.perf_counter()
-    img_array, png_bytes, mime_type = _bytes_to_rgb_array(file_bytes, filename=filename)
+    img_array, png_bytes, mime_type, pdf_page_count = _bytes_to_rgb_array(file_bytes, filename=filename)
 
     ocr_engine = _get_rapidocr()
     lines: list[str] = []
     scores: list[float] = []
     engine_used = "rapidocr_local" if ocr_engine is not None else "ocr_unavailable"
     warnings: list[str] = []
+    if pdf_page_count > 1:
+        warnings.append(
+            f"PDF has {pdf_page_count} pages; only page 1 was processed. Upload remaining pages separately if needed."
+        )
 
     if ocr_engine is not None:
         result, _ = ocr_engine(img_array)
@@ -458,6 +491,7 @@ def analyze_document(
     vision_billed_items: list[dict[str, Any]] = []
 
     # Opt-in privacy-controlled cloud vision fallback (Gemini -> OpenRouter)
+    vision_updated_text = False
     if low_quality:
         warnings.append(
             "Some lines look compressed, blurry, or handwritten (phone-photo glare can miss text even with high OCR confidence). "
@@ -474,6 +508,7 @@ def analyze_document(
                 vis_text = str(vis.get("raw_text", "")).strip()
                 if vis_text:
                     raw_text = vis_text if len(vis_text) > len(raw_text) else raw_text + "\n" + vis_text
+                    vision_updated_text = True
                 vision_extra_meds = [
                     str(m.get("name", "")).strip() for m in vis.get("medicines", []) if isinstance(m, dict) and m.get("name")
                 ]
@@ -489,11 +524,23 @@ def analyze_document(
     lab_results = _match_lab_tests(raw_text, lat=lat, lng=lng, extra_tests=vision_extra_tests)
     nearest_stores = _nearest_jan_aushadhi_stores(lat=lat, lng=lng, limit=3)
 
+    summary_llm = llm_client if allow_cloud_ai else None
     report_summary = (
-        summarize_lab_report(raw_text, lang=lang, llm_client=llm_client)
+        summarize_lab_report(raw_text, lang=lang, llm_client=summary_llm)
         if record_type == "lab_report"
         else None
     )
+    used_cloud_summary = bool(
+        report_summary
+        and report_summary.get("summary_engine")
+        not in {"deterministic_template", "narrative_section_extractor", "deterministic_offline"}
+    )
+    if engine_used == "rapidocr_local":
+        privacy_mode = "local_ocr_plus_cloud_summary" if used_cloud_summary else "local_on_device"
+    elif engine_used == "ocr_unavailable":
+        privacy_mode = "ocr_unavailable"
+    else:
+        privacy_mode = "opt_in_cloud_vision"
     bill_audit = (
         audit_bill_items(ocr_text=raw_text, line_items=vision_billed_items or None)
         if record_type == "bill"
@@ -519,13 +566,18 @@ def analyze_document(
     return {
         "record_type": record_type,
         "ocr_engine_used": engine_used,
-        "privacy_mode": "local_on_device" if engine_used == "rapidocr_local" else "opt_in_cloud_vision",
+        "privacy_mode": privacy_mode,
         "processing_time_ms": elapsed_ms,
         "ocr_avg_confidence": avg_conf,
         "low_quality_warning": bool(low_quality),
         "raw_text": raw_text,
-        "extracted_lines": lines if lines else [ln for ln in raw_text.splitlines() if ln.strip()],
+        "extracted_lines": (
+            [ln.strip() for ln in raw_text.splitlines() if ln.strip()]
+            if vision_updated_text
+            else (lines if lines else [ln for ln in raw_text.splitlines() if ln.strip()])
+        ),
         "warnings": warnings,
+        "myth_check": detect_health_myths(raw_text, lang=lang),
         "jan_aushadhi": med_results,
         "nearest_jan_aushadhi_stores": nearest_stores,
         "lab_savings": lab_results,

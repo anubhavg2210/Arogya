@@ -115,6 +115,7 @@ def _make_auth_client(
         app_env=app_env,
         repository_backend="demo",
         google_client_id=google_client_id,
+        firebase_project_id=None,
     )
     app = create_app(settings=settings)
     app.dependency_overrides[get_user_data_repository] = lambda: repo

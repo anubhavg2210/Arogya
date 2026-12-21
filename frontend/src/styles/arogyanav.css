@@ -1821,6 +1821,19 @@ button.btn-google:hover:not(:disabled) {
   border-color: transparent;
 }
 
+.global-search-wrap:focus-within {
+  outline: 2px solid var(--primary);
+  outline-offset: 2px;
+}
+
+.arogyanav-app,
+.arogyanav-app input,
+.arogyanav-app select,
+.arogyanav-app textarea,
+.arogyanav-app button {
+  font-family: "Noto Sans Devanagari", system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+}
+
 .global-mic-btn {
   width: 36px;
   height: 36px;

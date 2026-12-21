@@ -10,6 +10,6 @@ MED_008,"Aceclofenac 100mg + Paracetamol 325mg Tablets","{Zerodol-P,Hifenac-P}",
 MED_009,"Ibuprofen 400mg + Paracetamol 325mg Tablets IP","{Combiflam}",tablet,"Strip of 10","Painkiller",8.25,45.00,"14"
 MED_010,"Diclofenac Sodium 50mg + Paracetamol 325mg Tablets IP","{Voveran Plus}",tablet,"Strip of 10","Painkiller",10.21,55.00,"21"
 MED_011,"Cefixime Tablets IP 100 mg","{Taxim-O 100,Zifi 100}",tablet,"Strip of 10","Antibiotic",28.88,80.00,"54"
-MED_012,"Serratiopeptidase Tablets IP 10 mg","{Emanzen-D}",tablet,"Strip of 10","Anti-inflammatory",12.47,95.00,"25"
+MED_012,"Serratiopeptidase Tablets IP 10 mg","{Emanzen}",tablet,"Strip of 10","Anti-inflammatory",12.47,95.00,"25"
 MED_013,"Pregabalin Capsules IP 75 mg","{Lyrica 75,Pregalin 75}",capsule,"Strip of 10","Nerve Pain",22.69,130.00,"3"
 MED_014,"Paracetamol Paediatric Oral Suspension IP 125 mg/5 ml","{Calpol Syrup}",syrup,"60 ml","Pediatrics/Fever",11.34,40.00,"22"
