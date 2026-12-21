@@ -68,10 +68,7 @@ def update_preferences(
     status_code=201,
     responses={**_AUTH_RESPONSES, 422: {"model": ErrorResponse}},
     summary="Create a family member profile",
-    description=(
-        "Creates a family member owned by the authenticated user. Full 14-digit "
-        "ABHA numbers are rejected; only masked ABHA numbers are allowed."
-    ),
+    description="Creates a family member owned by the authenticated user.",
 )
 def create_member(
     payload: CreateFamilyMemberRequest,

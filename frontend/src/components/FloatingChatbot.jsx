@@ -11,19 +11,19 @@ const QUICK_PROMPTS = {
   auto: [
     "I have cough",
     "mujhe ghutne me dard hai hospital batao",
-    "Does my ABHA card cover surgery?",
+    "Does Ayushman Bharat cover surgery?",
     "Chest pain and breathlessness",
   ],
   en: [
     "I have cough",
     "I have knee pain, compare hospitals & cost",
-    "Does my ABHA card cover surgery?",
+    "Does Ayushman Bharat cover surgery?",
     "Chest pain and breathlessness",
   ],
   hi: [
     "मुझे खांसी है",
     "मेरे घुटने में दर्द है, सबसे अच्छा अस्पताल बताएं",
-    "क्या मेरा ABHA कार्ड इलाज कवर करता है?",
+    "क्या आयुष्मान भारत इलाज कवर करता है?",
   ],
   hinglish: [
     "mujhe bukhar aur khasi hai",
@@ -536,19 +536,12 @@ export default function FloatingChatbot({
                   {m.payload?.coverage_summary && (
                     <div className="chat-remedy-box" style={{ background: "#eef5e6", borderColor: "#c8dbb5" }}>
                       <strong>Policy Check:</strong>
-                      {m.payload.coverage_summary.abha_clarification && (
-                        <div style={{ marginTop: 3 }}>
-                          {humanizeReasonText(m.payload.coverage_summary.abha_clarification)}
+                      {(m.payload.coverage_summary.checks || []).map((c) => (
+                        <div key={c.plan_id} style={{ marginTop: 4, fontSize: "0.78rem" }}>
+                          <strong>{c.plan_name}:</strong>{" "}
+                          <span className="badge">{humanizeLabel(c.coverage_status)}</span>
                         </div>
-                      )}
-                      {(m.payload.coverage_summary.checks || [])
-                        .filter((c) => !(m.payload.coverage_summary.abha_clarification && c.plan_id === "abha_id"))
-                        .map((c) => (
-                          <div key={c.plan_id} style={{ marginTop: 4, fontSize: "0.78rem" }}>
-                            <strong>{c.plan_name}:</strong>{" "}
-                            <span className="badge">{humanizeLabel(c.coverage_status)}</span>
-                          </div>
-                        ))}
+                      ))}
                     </div>
                   )}
 

@@ -3,7 +3,7 @@
 Orchestrates all AI/ML phases cleanly in a deterministic-first safety order:
 1. Emergency red-flag short circuit (108 / Emergency tab)
 2. Health myth & unsafe-advice detection
-3. Policy / ABHA coverage check (explicitly states ABHA != insurance!)
+3. Policy coverage check
 4. Safe OTC-free home remedy -> specialty routing (Phase 2)
 5. Bhopal hospital ranking + ML itemized cost estimates (Phase 1 + data_loader)
 6. Personalized 5-step healthcare journey + My Plans update action payload
@@ -29,18 +29,8 @@ from ai.symptom_router import (
     route_symptom,
 )
 
-ABHA_CLARIFICATION_EN = (
-    "ABHA (Ayushman Bharat Health Account) is a digital health record ID — NOT health "
-    "insurance. It does not pay medical bills, though it helps store and share reports "
-    "paperlessly."
-)
-ABHA_CLARIFICATION_HI = (
-    "ABHA (आयुष्मान भारत हेल्थ अकाउंट) एक डिजिटल स्वास्थ्य रिकॉर्ड आईडी है — यह स्वास्थ्य "
-    "बीमा नहीं है। यह अस्पताल का बिल नहीं भरता, बल्कि रिपोर्ट को डिजिटल रूप से सुरक्षित और साझा करने में मदद करता है।"
-)
-
 _POLICY_TRIGGER_RE = re.compile(
-    r"\b(abha|ayushman|pm-?jay|pmjay|cghs|lic|bhel|policybazaar|policy|insurance|cover|coverage|cashless|bima|बीमा|आयुष्मान|कवर|पॉलिसी)\b",
+    r"\b(ayushman|pm-?jay|pmjay|cghs|lic|bhel|policybazaar|policy|insurance|cover|coverage|cashless|bima|बीमा|आयुष्मान|कवर|पॉलिसी)\b",
     re.IGNORECASE,
 )
 _PLAN_TRIGGER_RE = re.compile(
@@ -170,7 +160,6 @@ def _check_policy_coverage(
 ) -> dict[str, Any]:
     rules = load_insurance_rules()
     msg_low = message.lower()
-    mentioned_abha = "abha" in msg_low
 
     active_ids = set(member_policies or [])
     if not active_ids:
@@ -194,19 +183,7 @@ def _check_policy_coverage(
 
     for rule in rules:
         pid = rule["plan_id"]
-        if pid == "abha_id":
-            if mentioned_abha or "abha_id" in active_ids:
-                results.append(
-                    {
-                        "plan_id": pid,
-                        "plan_name": rule["plan_name"],
-                        "is_insurance": False,
-                        "covered": False,
-                        "reason": ABHA_CLARIFICATION_HI if lang == "hi" else ABHA_CLARIFICATION_EN,
-                    }
-                )
-            continue
-        if pid not in active_ids:
+        if pid not in active_ids or not rule.get("is_insurance", True):
             continue
         cats = {c.lower() for c in rule.get("covered_categories", [])}
         cat_ok = (not spec_low) or (spec_low in cats) or (spec_low == "general" and "general medicine" in cats)
@@ -244,8 +221,6 @@ def _check_policy_coverage(
         )
 
     return {
-        "mentioned_abha": mentioned_abha,
-        "abha_clarification": (ABHA_CLARIFICATION_HI if lang == "hi" else ABHA_CLARIFICATION_EN) if mentioned_abha else None,
         "checks": results,
         "disclaimer": (
             "Demo rule lookup only — not a claim guarantee or pre-authorization. "
@@ -398,7 +373,7 @@ def handle_chat(
                 enriched_suggested.append(h)
         suggested_hospitals = enriched_suggested
 
-    # 6. Policy / ABHA coverage check
+    # 6. Policy coverage check
     coverage_summary = None
     if _POLICY_TRIGGER_RE.search(message) or effective_policies:
         if _POLICY_TRIGGER_RE.search(message):
@@ -468,8 +443,6 @@ def handle_chat(
                 f"If it doesn't improve, consider a **{specialty}** specialist. Best match for selected preferences: "
                 f"**{top_hosp['name']}** (indicative {inferred_tx_type.upper()}: {cost_txt}{dist_txt}{net_note})."
             )
-    if coverage_summary and coverage_summary.get("abha_clarification"):
-        parts.append(coverage_summary["abha_clarification"])
     if coverage_summary and coverage_summary.get("checks"):
         ins_lines = [c["reason"] for c in coverage_summary["checks"] if c.get("is_insurance")]
         if ins_lines:
@@ -488,7 +461,7 @@ def handle_chat(
                     "You are ArogyaNav, a careful Indian healthcare navigation assistant. "
                     "NEVER diagnose, NEVER name, suggest, or prescribe ANY medicine or OTC drug "
                     "(no paracetamol, ibuprofen, antibiotics, antacids, etc.), NEVER invent hospital names or prices, "
-                    "ALWAYS keep ABHA explained as NOT insurance if mentioned, briefly mention key red-flag "
+                    "briefly mention key red-flag "
                     "warning signs when relevant (e.g. severe/sudden pain, lower-right pain with fever/vomiting, "
                     "pregnancy bleeding, breathing trouble), and keep reply under 130 words. "
                     "Set is_potential_emergency to true ONLY if the user explicitly describes an urgent red-flag emergency "

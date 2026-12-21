@@ -83,7 +83,7 @@ export default function CostCoveragePage({ coords, selectedMember, onAddCostPlan
   }, []);
 
   const policyOptions = (rules.length > 0 ? rules : FALLBACK_POLICIES).filter(
-    (r) => r.is_insurance !== false && r.plan_id !== "abha_id"
+    (r) => r.is_insurance !== false
   );
 
   const toggleCmpPolicy = (pid) => {
@@ -315,7 +315,7 @@ export default function CostCoveragePage({ coords, selectedMember, onAddCostPlan
                 Clear All
               </button>
             )}
-            {selectedMember && (selectedMember.policies || []).some((p) => p.planId !== "abha_id") && (
+            {selectedMember && (selectedMember.policies || []).length > 0 && (
               <button
                 type="button"
                 className="btn btn-lime btn-sm"
@@ -325,7 +325,7 @@ export default function CostCoveragePage({ coords, selectedMember, onAddCostPlan
                       new Set(
                         selectedMember.policies
                           .map((p) => p.planId)
-                          .filter((id) => id && id !== "abha_id")
+                          .filter(Boolean)
                       )
                     )
                   )
@@ -433,10 +433,10 @@ export default function CostCoveragePage({ coords, selectedMember, onAddCostPlan
                                         : "₹0"}
                                     </span>
                                   </div>
-                                  <div className="muted" style={{ fontSize: "0.72rem" }}>{ap.reason}</div>
+                                  <div className="muted" style={{ fontSize: "0.72rem" }}>{humanizeReasonText(ap.reason)}</div>
                                   {ap.room_warning && (
                                     <div style={{ fontSize: "0.72rem", color: "#92400e", fontWeight: 600 }}>
-                                      ⚠ {ap.room_warning}
+                                      ⚠ {humanizeReasonText(ap.room_warning)}
                                     </div>
                                   )}
                                 </div>

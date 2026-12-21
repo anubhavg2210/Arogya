@@ -7,28 +7,6 @@ from fastapi.testclient import TestClient
 from app.schemas.coverage import COVERAGE_DISCLAIMER
 
 
-def test_abha_is_always_not_insurance(client: TestClient) -> None:
-    for tx_type in ("opd", "ipd", "emergency"):
-        resp = client.post(
-            "/api/coverage/check",
-            json={
-                "plan_id": "abha_id",
-                "treatment_type": tx_type,
-                "treatment_category": "cardiology",
-                "hospital_cashless_schemes": ["ABHA", "PM-JAY"],
-            },
-        )
-        assert resp.status_code == 200
-        body = resp.json()
-        assert body["error"] is None
-        data = body["data"]
-        assert data["coverage_status"] == "likely_not_covered"
-        assert data["matched_rule"]["is_insurance"] is False
-        assert "not health insurance" in data["reason"].lower()
-        assert "identity" in data["reason"].lower()
-        assert data["disclaimer"] == COVERAGE_DISCLAIMER
-
-
 def test_pmjay_does_not_cover_opd(client: TestClient) -> None:
     resp = client.post(
         "/api/coverage/check",

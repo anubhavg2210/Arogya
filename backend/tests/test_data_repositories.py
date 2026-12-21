@@ -101,8 +101,8 @@ def test_data_medicine_and_cost_coverage_repositories() -> None:
     cost_repo = DataCostCoverageRepository()
     assert len(cost_repo.list_cost_records()) == 29
     rules = cost_repo.list_insurance_rules()
-    assert len(rules) == 6
-    assert cost_repo.get_insurance_rule("abha_id") is not None
+    assert len(rules) == 5
+    assert cost_repo.get_insurance_rule("pmjay_demo") is not None
     assert cost_repo.get_insurance_rule("bhel_demo") is not None
 
 
@@ -170,8 +170,8 @@ def test_data_backend_api_smoke_and_frontend_stores_route() -> None:
         cov_res = client.post(
             "/api/coverage/check",
             json={
-                "plan_id": "abha_id",
-                "treatment_type": "ipd",
+                "plan_id": "pmjay_demo",
+                "treatment_type": "opd",
                 "treatment_category": "orthopedics",
             },
         )
@@ -200,7 +200,7 @@ def test_create_app_data_backend_without_repo_overrides() -> None:
     assert get_emergency_symptom_repository not in app.dependency_overrides
 
     plan_ids = [r.plan_id for r in DataCostCoverageRepository().list_insurance_rules()]
-    assert len(plan_ids) == 6
+    assert len(plan_ids) == 5
 
     with TestClient(app) as client:
         hosp_res = client.get("/api/hospitals", params={"limit": 5})
@@ -223,7 +223,7 @@ def test_create_app_data_backend_without_repo_overrides() -> None:
             )
             assert cov_res.status_code == 200, f"plan_id={plan_id} failed: {cov_res.text}"
             matched_plans += 1
-        assert matched_plans == 6
+        assert matched_plans == 5
 
 
 def test_data_facility_repository_update_hospital() -> None:

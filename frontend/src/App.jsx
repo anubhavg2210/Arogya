@@ -226,9 +226,6 @@ export default function App() {
           age: "",
           bloodGroup: "",
           knownConditions: "",
-          abhaNumberMasked: "",
-          abhaAddress: "",
-          abhaConsent: consentVal,
           policies: [],
           medications: [],
           reports: [],
@@ -291,7 +288,9 @@ export default function App() {
       auth: {
         ...prev.auth,
         signedIn: false,
-        mode: "demo",
+        mode: null,
+        name: "",
+        email: "",
         provider: null,
         avatarUrl: null,
         emailVerified: false,
@@ -576,7 +575,6 @@ export default function App() {
           type: ocrResult?.record_type || "prescription",
           summary: summaryText,
           source: ocrResult?.ocr_engine_used || "rapidocr_local",
-          syncedToAbha: true,
         },
         ...(m.reports || []),
       ];
@@ -656,23 +654,6 @@ export default function App() {
         onFirebaseAuthSuccess={handleFirebaseAuthSuccess}
         onDirectGoogleSuccess={handleDirectGoogleSuccess}
         onAuthComplete={handleAuthComplete}
-        onDemoSignIn={({ name, email }) => {
-          clearDirectGoogleToken();
-          setStore((prev) => ({
-            ...prev,
-            auth: {
-              ...prev.auth,
-              signedIn: true,
-              mode: "demo",
-              provider: null,
-              avatarUrl: null,
-              emailVerified: false,
-              uid: null,
-              name,
-              email,
-            },
-          }));
-        }}
         onSignOut={handleSignOut}
         onToggleConsent={(val) =>
           setStore((prev) => ({

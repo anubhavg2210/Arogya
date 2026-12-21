@@ -3,7 +3,7 @@
 Applies 0, 1, or multiple insurance/scheme rules from ``data/insurance_rules.json``
 to ML gross pre-insurance treatment estimates (``ai.cost_predictor.predict_cost``)
 using a transparent coordination-of-benefits waterfall:
-- Non-insurance IDs (e.g., ABHA) always deduct ₹0 and carry an explicit disclaimer.
+- Non-insurance entries always deduct ₹0 and carry an explicit disclaimer.
 - Eligible government/employer schemes apply first (when hospital is listed as empaneled),
   followed by private insurance policies (secondary top-up / remaining balance).
 - Every policy step records co-pay, annual limit, cashless-vs-reimbursement status,
@@ -30,6 +30,23 @@ _ROOM_RANK: dict[str, int] = {
     "deluxe": 4,
     "suite": 5,
 }
+
+_ROOM_LABELS: dict[str, str] = {
+    "opd": "OPD",
+    "general ward": "General Ward",
+    "general": "General Ward",
+    "semi private": "Semi-Private",
+    "private": "Private",
+    "deluxe": "Deluxe",
+    "suite": "Suite",
+    "icu": "ICU",
+}
+
+
+def _format_room_label(room: str | None) -> str:
+    norm = _norm(room)
+    return _ROOM_LABELS.get(norm, norm.title()) if norm else ""
+
 
 _PRIORITY_ORDER: dict[str, int] = {
     "government_scheme": 1,
@@ -140,7 +157,7 @@ def calculate_multi_policy_oop(
                     "copay_amount_inr": 0,
                     "remaining_after_inr": int(round(remaining)),
                     "room_warning": None,
-                    "reason": "ABHA is a digital health record ID — NOT insurance (₹0 deduction).",
+                    "reason": f"{plan_name} is not an insurance policy (₹0 deduction).",
                 }
             )
             continue
@@ -229,7 +246,9 @@ def calculate_multi_policy_oop(
         room_warn = None
         limit_rank = _ROOM_RANK.get(_norm(room_limit)) if room_limit else None
         if not is_opd and req_room_rank is not None and limit_rank is not None and req_room_rank > limit_rank:
-            room_warn = f"Requested '{room_category}' exceeds '{room_limit}' limit — room differential may apply."
+            req_label = _format_room_label(room_category)
+            lim_label = _format_room_label(room_limit)
+            room_warn = f"Requested {req_label} room exceeds {lim_label} limit — room differential may apply."
             room_warnings.append(f"{plan_name}: {room_warn}")
 
         if remaining <= 0:

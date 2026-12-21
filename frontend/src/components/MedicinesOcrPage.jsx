@@ -683,8 +683,8 @@ export default function MedicinesOcrPage({
                   }}
                 >
                   {syncedNotice
-                    ? "✓ Synced to ABHA & Plan Updated"
-                    : `Sync to ${selectedMember.name.split(" ")[0]}'s ABHA Locker & Update Plan`}
+                    ? "✓ Saved to Records & Plan Updated"
+                    : `Save to ${selectedMember.name.split(" ")[0]}'s Records & Update Plan`}
                 </button>
                 <button
                   type="button"

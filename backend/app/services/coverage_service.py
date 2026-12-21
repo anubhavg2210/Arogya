@@ -9,7 +9,6 @@ from app.repositories.base import FacilityRepository
 from app.repositories.cost_coverage_base import CostCoverageRepository
 from app.schemas.common import ApiResponse
 from app.schemas.coverage import (
-    ABHA_NOT_INSURANCE_EXPLANATION,
     COVERAGE_DISCLAIMER,
     CoverageCheckRequest,
     CoverageCheckResponseData,
@@ -202,13 +201,11 @@ def check_coverage(
             details={"plan_id": request.plan_id},
         )
 
-    # 1. Non-insurance identifiers (e.g., ABHA) MUST always return likely_not_covered.
+    # 1. Non-insurance entries MUST always return likely_not_covered.
     if not rule.is_insurance:
-        is_abha = "abha" in _normalize(rule.plan_id) or "abha" in _normalize(rule.plan_name)
         reason = (
-            ABHA_NOT_INSURANCE_EXPLANATION
-            if is_abha
-            else f"'{rule.plan_name}' is not an insurance policy (is_insurance=false) and does not cover medical expenses."
+            f"'{rule.plan_name}' is not an insurance policy (is_insurance=false) "
+            "and does not cover medical expenses."
         )
         return _make_response(
             rule=rule,

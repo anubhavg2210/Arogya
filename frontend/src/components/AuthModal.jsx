@@ -54,14 +54,11 @@ export default function AuthModal({
   onClose,
   onFirebaseAuthSuccess,
   onDirectGoogleSuccess,
-  onDemoSignIn,
   onSignOut,
   onToggleConsent,
   onAuthComplete,
 }) {
-  const defaultTab =
-    isFirebaseConfigured || isDirectGoogleOAuthConfigured ? "signin" : "demo";
-  const [tab, setTab] = useState(defaultTab);
+  const [tab, setTab] = useState("signin");
   const [forgotMode, setForgotMode] = useState(false);
 
   // Sign In / Create Account fields
@@ -69,14 +66,6 @@ export default function AuthModal({
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [confirmPassword, setConfirmPassword] = useState("");
-
-  // Demo fields
-  const [demoName, setDemoName] = useState(
-    auth?.mode === "demo" ? auth?.name || "Verma Family (Demo)" : "Verma Family (Demo)"
-  );
-  const [demoEmail, setDemoEmail] = useState(
-    auth?.mode === "demo" ? auth?.email || "demo.family@arogyanav.local" : "demo.family@arogyanav.local"
-  );
 
   const [busy, setBusy] = useState(false);
   const [errorMsg, setErrorMsg] = useState("");
@@ -93,7 +82,7 @@ export default function AuthModal({
   // Render direct Google OAuth (GSI) button when VITE_GOOGLE_CLIENT_ID is configured
   // and user isn't currently signed in with a real account.
   useEffect(() => {
-    if (!isDirectGoogleOAuthConfigured || isRealSession || tab === "demo") {
+    if (!isDirectGoogleOAuthConfigured || isRealSession) {
       setGsiReady(false);
       return undefined;
     }
@@ -155,7 +144,7 @@ export default function AuthModal({
     return () => {
       cancelled = true;
     };
-  }, [isRealSession, tab]);
+  }, [isRealSession]);
 
   const handleEmailSignIn = async (e) => {
     e.preventDefault();
@@ -296,15 +285,6 @@ export default function AuthModal({
           </div>
         )}
 
-        <div className="auth-status-row">
-          <span className={`badge ${isFirebaseConfigured ? "badge-ok" : "badge-warn"}`}>
-            Firebase JWT: {isFirebaseConfigured ? "Ready" : "Not configured"}
-          </span>
-          <span className={`badge ${isDirectGoogleOAuthConfigured ? "badge-ok" : "badge-info"}`}>
-            Google OAuth: {isDirectGoogleOAuthConfigured ? "Ready" : isFirebaseConfigured ? "Via Firebase" : "Not configured"}
-          </span>
-        </div>
-
         {errorMsg && <div className="alert alert-err" style={{ marginBottom: 12 }}>{errorMsg}</div>}
         {statusMsg && <div className="alert alert-ok" style={{ marginBottom: 12 }}>{statusMsg}</div>}
 
@@ -423,63 +403,46 @@ export default function AuthModal({
               >
                 Create Account
               </button>
-              <button
-                type="button"
-                role="tab"
-                aria-selected={tab === "demo"}
-                className={`auth-tab ${tab === "demo" ? "active" : ""}`}
-                onClick={() => {
-                  setTab("demo");
-                  setErrorMsg("");
-                  setStatusMsg("");
-                }}
-              >
-                Demo
-              </button>
             </div>
 
-            {tab !== "demo" && (
-              <>
-                {!isFirebaseConfigured && !isDirectGoogleOAuthConfigured && (
-                  <div className="alert alert-info" style={{ marginBottom: 12 }}>
-                    Add <code>VITE_FIREBASE_*</code> keys (and optional{" "}
-                    <code>VITE_GOOGLE_CLIENT_ID</code>) to <code>frontend/.env</code> and restart
-                    Vite to enable live Sign-In. Meanwhile, you can use the <strong>Demo</strong> tab.
+            {!isFirebaseConfigured && !isDirectGoogleOAuthConfigured && (
+              <div className="alert alert-info" style={{ marginBottom: 12 }}>
+                Add <code>VITE_FIREBASE_*</code> keys (and optional{" "}
+                <code>VITE_GOOGLE_CLIENT_ID</code>) to <code>frontend/.env</code> and restart
+                Vite to enable live Sign-In.
+              </div>
+            )}
+
+            {isFirebaseConfigured && (
+              <button
+                type="button"
+                className="btn btn-google"
+                disabled={busy}
+                onClick={handleFirebaseGoogle}
+              >
+                <GoogleIcon />
+                <span>Continue with Google (Firebase)</span>
+              </button>
+            )}
+
+            {isDirectGoogleOAuthConfigured && (
+              <div
+                className="gsi-button-wrap"
+                style={{ marginTop: isFirebaseConfigured ? 8 : 0 }}
+              >
+                <div ref={gsiContainerRef} />
+                {!gsiReady && !errorMsg && (
+                  <div className="muted" style={{ fontSize: "0.78rem", textAlign: "center" }}>
+                    Loading Google OAuth button...
                   </div>
                 )}
+              </div>
+            )}
 
-                {isFirebaseConfigured && (
-                  <button
-                    type="button"
-                    className="btn btn-google"
-                    disabled={busy}
-                    onClick={handleFirebaseGoogle}
-                  >
-                    <GoogleIcon />
-                    <span>Continue with Google (Firebase)</span>
-                  </button>
-                )}
-
-                {isDirectGoogleOAuthConfigured && (
-                  <div
-                    className="gsi-button-wrap"
-                    style={{ marginTop: isFirebaseConfigured ? 8 : 0 }}
-                  >
-                    <div ref={gsiContainerRef} />
-                    {!gsiReady && !errorMsg && (
-                      <div className="muted" style={{ fontSize: "0.78rem", textAlign: "center" }}>
-                        Loading Google OAuth button...
-                      </div>
-                    )}
-                  </div>
-                )}
-
-                {(isFirebaseConfigured || isDirectGoogleOAuthConfigured) && (
-                  <div className="auth-divider">
-                    <span>or continue with email &amp; password (JWT)</span>
-                  </div>
-                )}
-              </>
+            {(isFirebaseConfigured || isDirectGoogleOAuthConfigured) && (
+              <div className="auth-divider">
+                <span>or continue with email &amp; password (JWT)</span>
+              </div>
             )}
 
             {tab === "signin" && !forgotMode && (
@@ -655,74 +618,6 @@ export default function AuthModal({
                   >
                     {busy ? "Creating account..." : "Create Account & Sign In"}
                   </button>
-                </div>
-              </form>
-            )}
-
-            {tab === "demo" && (
-              <form
-                onSubmit={(e) => {
-                  e.preventDefault();
-                  onDemoSignIn({
-                    name: demoName.trim() || "Demo Family",
-                    email: demoEmail.trim() || "demo@arogyanav.local",
-                  });
-                  onClose();
-                }}
-              >
-                <div className="alert alert-info" style={{ marginBottom: 12 }}>
-                  <strong>Local Demo Mode:</strong> Stores profiles strictly in your browser{" "}
-                  <code>localStorage</code>. It does not send a verified JWT to protected backend APIs.
-                </div>
-                <div className="form-grid-2">
-                  <label className="field span-all" htmlFor="auth-name">
-                    Family Account Name
-                    <input
-                      id="auth-name"
-                      name="auth_name"
-                      type="text"
-                      value={demoName}
-                      onChange={(e) => setDemoName(e.target.value)}
-                    />
-                  </label>
-                  <label className="field span-all" htmlFor="auth-email">
-                    Email (Demo)
-                    <input
-                      id="auth-email"
-                      name="auth_email"
-                      type="email"
-                      value={demoEmail}
-                      onChange={(e) => setDemoEmail(e.target.value)}
-                    />
-                  </label>
-                  <label className="check-row span-all" htmlFor="auth-consent">
-                    <input
-                      id="auth-consent"
-                      name="privacy_consent"
-                      type="checkbox"
-                      checked={Boolean(auth?.privacyConsent)}
-                      onChange={(e) => onToggleConsent(e.target.checked)}
-                    />
-                    <span>Explicit consent for local demo health profile storage</span>
-                  </label>
-                </div>
-
-                <div className="actions">
-                  <button type="submit" className="btn btn-primary">
-                    Continue with Demo Profile
-                  </button>
-                  {auth?.signedIn && (
-                    <button
-                      type="button"
-                      className="btn btn-secondary"
-                      onClick={() => {
-                        onSignOut();
-                        onClose();
-                      }}
-                    >
-                      Sign Out
-                    </button>
-                  )}
                 </div>
               </form>
             )}

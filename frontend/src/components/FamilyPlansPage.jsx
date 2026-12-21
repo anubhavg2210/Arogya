@@ -1,59 +1,13 @@
-import React, { useMemo, useState } from "react";
+import React, { useState } from "react";
 import { buildMapsUrl, formatInr, humanizeLabel } from "../api/client";
 import {
   AVAILABLE_POLICIES,
   computeMemberTotals,
   computePlanTotals,
   getPolicyLabel,
-  isDemoMember,
   makeId,
   todayDateString,
 } from "../state/healthStore";
-
-function SimulatedQr({ seed }) {
-  const cells = useMemo(() => {
-    const str = String(seed || "ABHA");
-    let hash = 2166136261;
-    for (let i = 0; i < str.length; i += 1) {
-      hash ^= str.charCodeAt(i);
-      hash = Math.imul(hash, 16777619);
-    }
-    const grid = [];
-    for (let r = 0; r < 9; r += 1) {
-      for (let c = 0; c < 9; c += 1) {
-        const corner = (r < 3 && c < 3) || (r < 3 && c > 5) || (r > 5 && c < 3);
-        const bit = corner
-          ? !(r === 1 && c === 1) && !(r === 1 && c === 7) && !(r === 7 && c === 1)
-          : ((hash >> ((r * 9 + c) % 31)) ^ (r * 7 + c * 3)) & 1;
-        if (bit) grid.push({ r, c });
-      }
-    }
-    return grid;
-  }, [seed]);
-
-  return (
-    <svg
-      width="76"
-      height="76"
-      viewBox="0 0 9 9"
-      role="img"
-      aria-label="Simulated ABHA QR preview"
-      style={{ background: "#fff", padding: 5, borderRadius: 8, border: "1px solid var(--border)", flexShrink: 0 }}
-    >
-      {cells.map((cell) => (
-        <rect
-          key={`${cell.r}-${cell.c}`}
-          x={cell.c}
-          y={cell.r}
-          width="0.92"
-          height="0.92"
-          rx="0.12"
-          fill="#0f172a"
-        />
-      ))}
-    </svg>
-  );
-}
 
 export default function FamilyPlansPage({
   members,
@@ -82,8 +36,6 @@ export default function FamilyPlansPage({
   const [mAge, setMAge] = useState("34");
   const [mBlood, setMBlood] = useState("B+");
   const [mConditions, setMConditions] = useState("");
-  const [mAbha, setMAbha] = useState("91-XXXX-XXXX-0000");
-  const [mAbhaAddr, setMAbhaAddr] = useState("");
 
   const [polPlanId, setPolPlanId] = useState("pmjay_demo");
   const [polNumber, setPolNumber] = useState("");
@@ -99,9 +51,6 @@ export default function FamilyPlansPage({
   const handleCreateMember = (e) => {
     e.preventDefault();
     if (!mName.trim()) return;
-    const handle =
-      mAbhaAddr.trim() ||
-      `${mName.trim().toLowerCase().replace(/[^a-z0-9]+/g, ".")}@abdm`;
     onAddMember({
       id: makeId("mem"),
       name: mName.trim(),
@@ -109,9 +58,6 @@ export default function FamilyPlansPage({
       age: Number(mAge) || 0,
       bloodGroup: mBlood,
       knownConditions: mConditions.trim(),
-      abhaNumberMasked: mAbha.trim() || "91-XXXX-XXXX-0000",
-      abhaAddress: handle,
-      abhaConsent: true,
       policies: [],
       medications: [],
       reports: [],
@@ -120,7 +66,6 @@ export default function FamilyPlansPage({
     });
     setMName("");
     setMConditions("");
-    setMAbhaAddr("");
     setShowAddMember(false);
   };
 
@@ -152,7 +97,7 @@ export default function FamilyPlansPage({
     return (
       <section className="signin-gate-card">
         <div className="signin-gate-kicker">Sign In Required · Family &amp; Expense Planning</div>
-        <h2>Manage your family&apos;s ABHA cards, care plans &amp; live expenses</h2>
+        <h2>Manage your family&apos;s health cards, care plans &amp; live expenses</h2>
         <p className="muted" style={{ maxWidth: 620, margin: "0 auto 18px" }}>
           Browsing Bhopal hospitals, multi-layer maps, cost comparisons, Jan Aushadhi medicines, emergency contacts, and voice triage are <strong>100% open without signing in</strong>. Sign in with Google or Email (Firebase JWT) only when saving family profiles, tracking expenses, or uploading medical documents.
         </p>
@@ -192,11 +137,91 @@ export default function FamilyPlansPage({
     );
   }
 
+  const renderAddMemberForm = () => (
+    <form onSubmit={handleCreateMember} className="subpanel">
+      <h3 style={{ fontSize: "0.95rem", marginBottom: 10 }}>Add New Family Member</h3>
+      <div className="form-grid">
+        <label className="field" htmlFor="new-mem-name">
+          Full Name
+          <input
+            id="new-mem-name"
+            name="member_name"
+            type="text"
+            required
+            value={mName}
+            onChange={(e) => setMName(e.target.value)}
+            placeholder="e.g. Sunita Verma"
+          />
+        </label>
+        <label className="field" htmlFor="new-mem-rel">
+          Relation
+          <select
+            id="new-mem-rel"
+            name="member_relation"
+            value={mRelation}
+            onChange={(e) => setMRelation(e.target.value)}
+          >
+            <option value="Self">Self</option>
+            <option value="Father">Father</option>
+            <option value="Mother">Mother</option>
+            <option value="Spouse">Spouse</option>
+            <option value="Child">Child</option>
+            <option value="Other">Other</option>
+          </select>
+        </label>
+        <label className="field" htmlFor="new-mem-age">
+          Age
+          <input
+            id="new-mem-age"
+            name="member_age"
+            type="number"
+            min="0"
+            max="120"
+            value={mAge}
+            onChange={(e) => setMAge(e.target.value)}
+          />
+        </label>
+        <label className="field" htmlFor="new-mem-bg">
+          Blood Group
+          <select
+            id="new-mem-bg"
+            name="member_blood_group"
+            value={mBlood}
+            onChange={(e) => setMBlood(e.target.value)}
+          >
+            {["A+", "A-", "B+", "B-", "AB+", "AB-", "O+", "O-"].map((g) => (
+              <option key={g} value={g}>{g}</option>
+            ))}
+          </select>
+        </label>
+        <label className="field span-all" htmlFor="new-mem-cond">
+          Known Conditions (optional)
+          <input
+            id="new-mem-cond"
+            name="member_conditions"
+            type="text"
+            value={mConditions}
+            onChange={(e) => setMConditions(e.target.value)}
+            placeholder="e.g. Diabetes, Hypertension"
+          />
+        </label>
+      </div>
+      <div className="actions">
+        <button type="submit" className="btn btn-primary">Save Family Member</button>
+      </div>
+    </form>
+  );
+
   if (!selectedMember) {
     return (
       <section className="card">
-        <h2>Family &amp; Care Plans</h2>
-        <p className="muted">No family members found yet. Add one below to get started.</p>
+        <div className="card-header">
+          <div>
+            <h2>Family &amp; Care Plans</h2>
+            <p className="muted">No family members added yet. Add your first member below to start tracking insurance policies, care plans, and expenses.</p>
+          </div>
+        </div>
+        {renderAddMemberForm()}
       </section>
     );
   }
@@ -247,13 +272,10 @@ export default function FamilyPlansPage({
           <div>
             <h2>Family Members &amp; Health Cards</h2>
             <p className="muted">
-              Select a family member to view their ABHA ID, insurance cards, registered dates, active hospital plans, and live itemized cost split.
+              Select a family member to view their insurance cards, registered dates, active hospital plans, and live itemized cost split.
             </p>
           </div>
           <div className="header-controls">
-            {members.some(isDemoMember) && (
-              <span className="badge badge-warn">Demo Profile Mode (localStorage)</span>
-            )}
             <button
               type="button"
               className="btn btn-primary btn-sm"
@@ -302,102 +324,7 @@ export default function FamilyPlansPage({
           })}
         </div>
 
-        {showAddMember && (
-          <form onSubmit={handleCreateMember} className="subpanel">
-            <h3 style={{ fontSize: "0.95rem", marginBottom: 10 }}>Add New Family Member</h3>
-            <div className="form-grid">
-              <label className="field" htmlFor="new-mem-name">
-                Full Name
-                <input
-                  id="new-mem-name"
-                  name="member_name"
-                  type="text"
-                  required
-                  value={mName}
-                  onChange={(e) => setMName(e.target.value)}
-                  placeholder="e.g. Sunita Verma"
-                />
-              </label>
-              <label className="field" htmlFor="new-mem-rel">
-                Relation
-                <select
-                  id="new-mem-rel"
-                  name="member_relation"
-                  value={mRelation}
-                  onChange={(e) => setMRelation(e.target.value)}
-                >
-                  <option value="Self">Self</option>
-                  <option value="Father">Father</option>
-                  <option value="Mother">Mother</option>
-                  <option value="Spouse">Spouse</option>
-                  <option value="Child">Child</option>
-                  <option value="Other">Other</option>
-                </select>
-              </label>
-              <label className="field" htmlFor="new-mem-age">
-                Age
-                <input
-                  id="new-mem-age"
-                  name="member_age"
-                  type="number"
-                  min="0"
-                  max="120"
-                  value={mAge}
-                  onChange={(e) => setMAge(e.target.value)}
-                />
-              </label>
-              <label className="field" htmlFor="new-mem-bg">
-                Blood Group
-                <select
-                  id="new-mem-bg"
-                  name="member_blood_group"
-                  value={mBlood}
-                  onChange={(e) => setMBlood(e.target.value)}
-                >
-                  {["A+", "A-", "B+", "B-", "AB+", "AB-", "O+", "O-"].map((g) => (
-                    <option key={g} value={g}>{g}</option>
-                  ))}
-                </select>
-              </label>
-              <label className="field" htmlFor="new-mem-abha">
-                Masked ABHA Number
-                <input
-                  id="new-mem-abha"
-                  name="member_abha"
-                  type="text"
-                  value={mAbha}
-                  onChange={(e) => setMAbha(e.target.value)}
-                  placeholder="91-XXXX-XXXX-1234"
-                />
-              </label>
-              <label className="field" htmlFor="new-mem-abha-addr">
-                ABHA Address
-                <input
-                  id="new-mem-abha-addr"
-                  name="member_abha_addr"
-                  type="text"
-                  value={mAbhaAddr}
-                  onChange={(e) => setMAbhaAddr(e.target.value)}
-                  placeholder="name@abdm"
-                />
-              </label>
-              <label className="field span-all" htmlFor="new-mem-cond">
-                Known Conditions (optional)
-                <input
-                  id="new-mem-cond"
-                  name="member_conditions"
-                  type="text"
-                  value={mConditions}
-                  onChange={(e) => setMConditions(e.target.value)}
-                  placeholder="e.g. Diabetes, Hypertension"
-                />
-              </label>
-            </div>
-            <div className="actions">
-              <button type="submit" className="btn btn-primary">Save Family Member</button>
-            </div>
-          </form>
-        )}
+        {showAddMember && renderAddMemberForm()}
       </section>
 
       {/* LIVE COST TRACKER & ITEMIZED SPLIT */}
@@ -546,13 +473,13 @@ export default function FamilyPlansPage({
           </div>
         </section>
 
-        {/* ABHA CARD + POLICIES */}
+        {/* POLICIES */}
         <section className="card">
           <div className="card-header">
             <div>
-              <h2>ABHA Digital Health Card &amp; Policies</h2>
+              <h2>Insurance Policies &amp; Health Cards</h2>
               <p className="muted">
-                ABHA stores &amp; shares records digitally — it is <strong>NOT</strong> health insurance.
+                Manage linked insurance policies and schemes for this family member.
               </p>
             </div>
             {members.length > 1 && (
@@ -566,33 +493,7 @@ export default function FamilyPlansPage({
             )}
           </div>
 
-          <div className="abha-card">
-            <div style={{ minWidth: 0, flex: 1 }}>
-              <div className="abha-kicker">ABDM Sandbox Health ID (Simulated)</div>
-              <div className="abha-name">{selectedMember.name}</div>
-              <div className="abha-meta">
-                ABHA No: <strong>{selectedMember.abhaNumberMasked || "Not linked"}</strong>
-              </div>
-              <div className="abha-meta">
-                Address: <strong>{selectedMember.abhaAddress || "Not linked"}</strong>
-              </div>
-              <label className="loc-toggle" htmlFor="abha-consent-toggle" style={{ marginTop: 8, fontSize: "0.8rem" }}>
-                <input
-                  id="abha-consent-toggle"
-                  name="abha_consent"
-                  type="checkbox"
-                  checked={Boolean(selectedMember.abhaConsent)}
-                  onChange={(e) =>
-                    onUpdateMember(selectedMember.id, { abhaConsent: e.target.checked })
-                  }
-                />
-                <span>Consent granted for record sharing</span>
-              </label>
-            </div>
-            {selectedMember.abhaAddress && <SimulatedQr seed={selectedMember.abhaAddress} />}
-          </div>
-
-          <div style={{ marginTop: 14 }}>
+          <div>
             <h3 style={{ fontSize: "0.92rem", marginBottom: 8 }}>
               Linked Insurance Policies &amp; Schemes ({selectedMember.policies?.length || 0})
             </h3>
@@ -716,9 +617,6 @@ export default function FamilyPlansPage({
                     <strong>{rep.title}</strong>
                     <div className="inline-meta" style={{ marginTop: 0 }}>
                       <span className="badge">{humanizeLabel(rep.type)}</span>
-                      {rep.syncedToAbha && (
-                        <span className="badge badge-ok">ABHA Locker</span>
-                      )}
                     </div>
                   </div>
                   <div className="muted">{rep.date} · {rep.source}</div>

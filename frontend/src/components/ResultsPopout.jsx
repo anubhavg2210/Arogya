@@ -59,11 +59,11 @@ export default function ResultsPopout({
     if (!open || !result) return;
     const fromApi = result?.hospital_comparison?.selected_plan_ids;
     if (Array.isArray(fromApi) && fromApi.length > 0) {
-      setSelectedPolicies(fromApi.filter((id) => id && id !== "abha_id"));
+      setSelectedPolicies(fromApi.filter(Boolean));
     } else if (Array.isArray(selectedMember?.policies) && selectedMember.policies.length > 0) {
       setSelectedPolicies(
         Array.from(
-          new Set(selectedMember.policies.map((p) => p.planId).filter((id) => id && id !== "abha_id"))
+          new Set(selectedMember.policies.map((p) => p.planId).filter(Boolean))
         )
       );
     } else {
@@ -151,11 +151,8 @@ export default function ResultsPopout({
   const suggested = Array.isArray(result?.suggested_hospitals)
     ? result.suggested_hospitals
     : [];
-  const abhaNote = result?.coverage_summary?.abha_clarification;
   const coverageChecks = Array.isArray(result?.coverage_summary?.checks)
-    ? result.coverage_summary.checks.filter(
-        (c) => !(abhaNote && c.is_insurance === false && c.plan_id === "abha_id")
-      )
+    ? result.coverage_summary.checks
     : [];
   const journey = Array.isArray(result?.journey_steps) ? result.journey_steps : [];
 
@@ -284,20 +281,20 @@ export default function ResultsPopout({
                 </section>
               )}
 
-              {/* POLICY / ABHA COVERAGE */}
+              {/* POLICY COVERAGE */}
               <section className="card" style={{ marginBottom: 16 }}>
-                <div className="card-header" style={{ marginBottom: abhaNote || coverageChecks.length > 0 ? 8 : 0 }}>
+                <div className="card-header" style={{ marginBottom: coverageChecks.length > 0 ? 8 : 0 }}>
                   <div>
                     <h3 style={{ margin: 0, fontSize: "1rem" }}>
-                      Insurance &amp; ABHA Coverage Check
+                      Insurance Coverage Check
                     </h3>
-                    {!abhaNote && coverageChecks.length === 0 && (
+                    {coverageChecks.length === 0 && (
                       <p className="muted" style={{ marginTop: 4 }}>
-                        Sign in to automatically check your linked PM-JAY, CGHS, LIC, or private policy — or test any scheme publicly in Cost &amp; Coverage. (Note: ABHA is a health record ID, not insurance.)
+                        Sign in to automatically check your linked PM-JAY, CGHS, LIC, or private policy — or test any scheme publicly in Cost &amp; Coverage.
                       </p>
                     )}
                   </div>
-                  {!abhaNote && coverageChecks.length === 0 && (
+                  {coverageChecks.length === 0 && (
                     <div className="header-controls">
                       {!selectedMember && onRequireSignIn && (
                         <button
@@ -323,11 +320,6 @@ export default function ResultsPopout({
                     </div>
                   )}
                 </div>
-                {abhaNote && (
-                  <div className="alert alert-info" style={{ marginBottom: 8 }}>
-                    {humanizeReasonText(abhaNote)}
-                  </div>
-                )}
                 {coverageChecks.length > 0 && (
                   <div className="popout-coverage-grid">
                     {coverageChecks.map((c) => (

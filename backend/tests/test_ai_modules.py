@@ -171,22 +171,22 @@ def test_chat_llm_fallback_for_unmatched_symptom() -> None:
     assert er_matched["llm_engine"] == "groq_emergency_guard"
 
 
-def test_chat_abha_clarification_and_journey(client) -> None:
+def test_chat_policy_coverage_and_journey(client) -> None:
     resp = client.post(
         "/api/chat",
         json={
-            "message": "I have knee pain, does my ABHA card or Ayushman Bharat cover it? Add to plan",
+            "message": "I have knee pain, does my Ayushman Bharat cover it? Add to plan",
             "lat": 23.2338,
             "lng": 77.4195,
             "preference": "lowest_cost",
-            "member_policies": ["abha_id", "pmjay_demo"],
+            "member_policies": ["pmjay_demo"],
         },
     )
     assert resp.status_code == 200
     d = resp.json()["data"]
     assert d["is_emergency"] is False
-    assert d["coverage_summary"]["mentioned_abha"] is True
-    assert "not health insurance" in d["coverage_summary"]["abha_clarification"].lower()
+    assert d["coverage_summary"] is not None
+    assert len(d["coverage_summary"]["checks"]) >= 1
     assert len(d["suggested_hospitals"]) >= 1
     assert len(d["journey_steps"]) == 5
     assert d["plan_update_payload"]["ready_to_add"] is True
@@ -243,7 +243,7 @@ def test_ocr_pipeline_on_demo_docs(client) -> None:
     with rx_path.open("rb") as f:
         resp = client.post(
             "/api/ai/records/analyze",
-            data={"record_type": "prescription", "abha_address": "ramesh@abdm", "lat": "23.2338", "lng": "77.4195"},
+            data={"record_type": "prescription", "lat": "23.2338", "lng": "77.4195"},
             files={"file": ("rx_ortho_printed.png", f, "image/png")},
         )
     assert resp.status_code == 200
@@ -326,12 +326,12 @@ def test_golden_edge_cases_and_offline_fallback(client) -> None:
     # 3. Hindi chat multi-intent turn returns Devanagari reply, hospital, and 5-step journey
     hi_chat = client.post(
         "/api/chat",
-        json={"message": "मेरे घुटने में दर्द है, क्या मेरा ABHA कार्ड इसे कवर करता है?", "lat": 23.2338, "lng": 77.4195},
+        json={"message": "मेरे घुटने में दर्द है, क्या आयुष्मान भारत इसे कवर करता है?", "lat": 23.2338, "lng": 77.4195},
     )
     assert hi_chat.status_code == 200
     hd = hi_chat.json()["data"]
     assert hd["lang"] == "hi"
-    assert hd["coverage_summary"]["mentioned_abha"] is True
+    assert hd["coverage_summary"] is not None
     assert len(hd["journey_steps"]) == 5
 
     # 4. Offline invalid-key fallback never crashes LLMClient or chatbot
@@ -548,12 +548,12 @@ def test_multi_policy_compare_and_chatbot(client) -> None:
         sys.path.insert(0, str(REPO_ROOT))
     from ai.policy_calculator import calculate_multi_policy_oop
 
-    # 1. Waterfall math: ABHA deducts ₹0; LIC applies 10% co-pay; Private Floater covers remaining balance
+    # 1. Waterfall math: LIC applies 10% co-pay; Private Floater covers remaining balance
     wf = calculate_multi_policy_oop(
         gross_expected_inr=200000,
         gross_low_inr=160000,
         gross_high_inr=240000,
-        selected_plan_ids=["abha_id", "lic_health_demo", "private_floater_demo"],
+        selected_plan_ids=["lic_health_demo", "private_floater_demo"],
         specialty="Orthopedics",
         treatment_type="surgery",
         room_category="semi_private",
@@ -561,8 +561,6 @@ def test_multi_policy_compare_and_chatbot(client) -> None:
     )
     assert wf["total_covered_inr"] + wf["net_expected_inr"] == wf["gross_expected_inr"]
     by_id = {p["plan_id"]: p for p in wf["applied_policies"]}
-    assert by_id["abha_id"]["deducted_inr"] == 0
-    assert by_id["abha_id"]["status"] == "not_insurance"
     assert by_id["lic_health_demo"]["deducted_inr"] == 180000
     assert by_id["lic_health_demo"]["copay_amount_inr"] == 20000
     assert by_id["private_floater_demo"]["deducted_inr"] == 20000
@@ -608,7 +606,7 @@ def test_multi_policy_compare_and_chatbot(client) -> None:
     chat_resp = client.post(
         "/api/chat",
         json={
-            "message": "Compare hospitals for knee surgery in Bhopal with PM-JAY, LIC and ABHA",
+            "message": "Compare hospitals for knee surgery in Bhopal with PM-JAY and LIC",
             "lat": 23.2338,
             "lng": 77.4195,
         },
@@ -619,9 +617,6 @@ def test_multi_policy_compare_and_chatbot(client) -> None:
     assert cd["hospital_comparison"]["specialty"] == "Orthopedics"
     assert "pmjay_demo" in cd["hospital_comparison"]["selected_plan_ids"]
     assert "lic_health_demo" in cd["hospital_comparison"]["selected_plan_ids"]
-    # ABHA is a digital health ID, never treated as an insurance policy in hospital comparison
-    assert "abha_id" not in cd["hospital_comparison"]["selected_plan_ids"]
-    assert cd["coverage_summary"]["mentioned_abha"] is True
     assert all(h.get("net_expected_inr") is not None for h in cd["suggested_hospitals"])
     assert any(h.get("total_covered_inr", 0) > 0 for h in cd["suggested_hospitals"])
 

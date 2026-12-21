@@ -46,7 +46,6 @@ export function HealthInsuranceCard() {
             <div className="hic-detail">
               <span className="hic-foot-label">MEMBER DETAILS</span>
               <strong className="hic-foot-val">Aarav Sharma • Family (4)</strong>
-              <small className="hic-foot-sub">ABHA ID: 91-4820-3319</small>
             </div>
             <div className="hic-detail hic-coverage-box">
               <span className="hic-foot-label">COVERAGE AMOUNT</span>

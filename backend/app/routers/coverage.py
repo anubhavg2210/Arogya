@@ -28,8 +28,7 @@ router = APIRouter(prefix="/api/coverage", tags=["Coverage Rules"])
     summary="Check deterministic coverage rule",
     description=(
         "Performs a deterministic demo rule lookup against insurance_rules records. "
-        "Not an eligibility decision or claim guarantee. ABHA always returns "
-        "'likely_not_covered' because it is a health identity ID, not insurance. "
+        "Not an eligibility decision or claim guarantee. "
         "PM-JAY does not cover OPD. Missing empanelment returns 'cannot_determine'."
     ),
 )

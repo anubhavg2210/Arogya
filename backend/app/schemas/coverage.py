@@ -17,12 +17,6 @@ COVERAGE_DISCLAIMER = (
     "empanelment, and insurer/scheme verification. No live insurer API is called."
 )
 
-ABHA_NOT_INSURANCE_EXPLANATION = (
-    "ABHA (Ayushman Bharat Health Account) is a digital health identity and "
-    "record-sharing ID, NOT health insurance. It does not pay for or cover medical "
-    "treatments, OPD visits, or hospitalization expenses."
-)
-
 
 class InsuranceRule(ProvenanceMixin):
     """Equivalent of an insurance_rules.json record."""
@@ -38,7 +32,7 @@ class InsuranceRule(ProvenanceMixin):
     plan_name: str = Field(..., description="Display name of the plan or scheme.")
     is_insurance: bool = Field(
         ...,
-        description="False for non-insurance identifiers like ABHA.",
+        description="False for non-insurance plans or identifiers.",
     )
     annual_limit_inr: float | None = Field(
         default=None, ge=0, description="Annual coverage limit in INR, or null if N/A/unknown."
@@ -90,7 +84,7 @@ class CoverageCheckRequest(BaseModel):
         ...,
         min_length=1,
         max_length=100,
-        description="Plan or scheme ID (e.g., pmjay_demo, cghs_demo, abha_id, private_basic_demo).",
+        description="Plan or scheme ID (e.g., pmjay_demo, cghs_demo, private_basic_demo).",
         examples=["pmjay_demo"],
     )
     treatment_type: str = Field(

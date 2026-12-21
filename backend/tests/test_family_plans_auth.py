@@ -294,31 +294,6 @@ def test_consent_timestamp_set_only_when_accepted() -> None:
     assert r4.json()["data"]["consent_timestamp"] is None
 
 
-def test_full_abha_number_rejected() -> None:
-    local_client, _ = _make_auth_client()
-    for unmasked in ("12345678901234", "12-3456-7890-1234"):
-        resp = local_client.post(
-            "/api/family/members",
-            headers=_auth("token-user-a"),
-            json={"name": "Alice", "relation": "Self", "abha_number_masked": unmasked},
-        )
-        assert resp.status_code == 422
-
-    ok = local_client.post(
-        "/api/family/members",
-        headers=_auth("token-user-a"),
-        json={
-            "name": "Alice",
-            "relation": "Self",
-            "abha_number_masked": "XX-XXXX-XXXX-1234",
-            "abha_address": "alice@sbx",
-            "abha_consent_enabled": True,
-        },
-    )
-    assert ok.status_code == 201
-    assert ok.json()["data"]["abha_number_masked"] == "XX-XXXX-XXXX-1234"
-
-
 # ---------------------------------------------------------------------------
 # Strict IDOR / ownership isolation across members, plans, and reminders
 # ---------------------------------------------------------------------------

@@ -1,9 +1,8 @@
 /**
- * Client-side demo state store for ArogyaNav (Family Members, Health Cards/Policies,
+ * Client-side state store for ArogyaNav (Family Members, Health Cards/Policies,
  * Active Plans, Scanned Records, Medications, Reminders, and Auth session).
  *
- * Persists in localStorage under "arogyanav_state_v1". Clearly labeled synthetic demo
- * profiles when Google OAuth (GOOGLE_CLIENT_ID) is not configured.
+ * Persists user-created state in localStorage under "arogyanav_state_v1".
  */
 
 const STORAGE_KEY = "arogyanav_state_v1";
@@ -50,135 +49,17 @@ function todayIso() {
   return new Date().toISOString().slice(0, 10);
 }
 
-function plusDaysIso(days) {
-  const d = new Date();
-  d.setDate(d.getDate() + days);
-  return d.toISOString().slice(0, 10);
-}
-
 export function createDefaultState() {
   return {
     auth: {
-      signedIn: true,
-      mode: "demo", // "demo" | "google"
-      name: "Verma Family (Demo)",
-      email: "demo.family@arogyanav.local",
-      privacyConsent: true,
+      signedIn: false,
+      mode: null,
+      name: "",
+      email: "",
+      privacyConsent: false,
     },
-    selectedMemberId: "mem_ramesh",
-    members: [
-      {
-        id: "mem_ramesh",
-        isDemo: true,
-        name: "Ramesh Verma",
-        relation: "Father",
-        age: 58,
-        bloodGroup: "O+",
-        knownConditions: "Osteoarthritis (right knee), mild hypertension",
-        abhaNumberMasked: "91-XXXX-XXXX-4821",
-        abhaAddress: "ramesh.verma@abdm",
-        abhaConsent: true,
-        policies: [
-          { planId: "pmjay_demo", policyNumber: "PMJAY-MP-XXXX-9012", registeredDate: "2023-08-20" },
-          { planId: "lic_health_demo", policyNumber: "LIC-HP-XXXX-4410", registeredDate: "2022-01-15" },
-        ],
-        medications: [
-          { name: "Amlodipine 5mg", dosage: "1-0-0 (Morning)", source: "Previous history" },
-          { name: "Calcium + Vitamin D3", dosage: "0-1-0 (After lunch)", source: "Previous history" },
-        ],
-        reports: [
-          {
-            id: "rep_seed_1",
-            title: "Knee X-Ray & Blood Panel (Synthetic Demo)",
-            date: "2026-11-18",
-            type: "lab_report",
-            summary: "Mild joint space narrowing noted; routine CBC within normal range.",
-            source: "Demo Health Locker",
-            syncedToAbha: true,
-          },
-        ],
-        plans: [
-          {
-            id: "plan_seed_1",
-            hospitalId: "HOSP_001",
-            hospitalName: "All India Institute of Medical Sciences (AIIMS) Bhopal",
-            treatmentName: "Orthopedics Consultation & Knee Evaluation",
-            specialty: "Orthopedics",
-            roomCategory: "opd",
-            status: "active",
-            registeredDate: "2026-12-10",
-            baseCostInr: 100,
-            diagnosticsCostInr: 320,
-            medicinesCostInr: 185,
-            followupCostInr: 50,
-            savingsInr: 680,
-            source: "curated_public + synthetic_demo",
-          },
-        ],
-        reminders: [
-          {
-            id: "rem_seed_1",
-            title: "Orthopedics follow-up review (AIIMS Bhopal)",
-            dueDate: plusDaysIso(7),
-            type: "followup",
-            completed: false,
-          },
-          {
-            id: "rem_seed_2",
-            title: "Morning blood pressure medication check",
-            dueDate: todayIso(),
-            type: "medication",
-            completed: false,
-          },
-        ],
-      },
-      {
-        id: "mem_meera",
-        isDemo: true,
-        name: "Meera Verma",
-        relation: "Self",
-        age: 30,
-        bloodGroup: "A+",
-        knownConditions: "Seasonal allergic rhinitis",
-        abhaNumberMasked: "91-XXXX-XXXX-7745",
-        abhaAddress: "meera.verma@abdm",
-        abhaConsent: true,
-        policies: [
-          { planId: "private_floater_demo", policyNumber: "PB-FLT-XXXX-2289", registeredDate: "2025-04-01" },
-        ],
-        medications: [
-          { name: "Cetirizine 10mg", dosage: "0-0-1 (As needed)", source: "Previous history" },
-        ],
-        reports: [],
-        plans: [
-          {
-            id: "plan_seed_2",
-            hospitalId: "HOSP_008",
-            hospitalName: "Bansal Hospital Bhopal",
-            treatmentName: "Annual Preventive Health Checkup",
-            specialty: "General Medicine",
-            roomCategory: "opd",
-            status: "planned",
-            registeredDate: todayIso(),
-            baseCostInr: 600,
-            diagnosticsCostInr: 890,
-            medicinesCostInr: 0,
-            followupCostInr: 300,
-            savingsInr: 1150,
-            source: "curated_public + synthetic_demo",
-          },
-        ],
-        reminders: [
-          {
-            id: "rem_seed_3",
-            title: "Fasting blood test check (confirm with lab)",
-            dueDate: plusDaysIso(3),
-            type: "test",
-            completed: false,
-          },
-        ],
-      },
-    ],
+    selectedMemberId: "",
+    members: [],
   };
 }
 
@@ -187,16 +68,35 @@ export function loadHealthState() {
     const raw = localStorage.getItem(STORAGE_KEY);
     if (!raw) return createDefaultState();
     const parsed = JSON.parse(raw);
-    if (!parsed || !Array.isArray(parsed.members) || parsed.members.length === 0) {
+    if (!parsed || typeof parsed !== "object") {
       return createDefaultState();
     }
-    parsed.members = parsed.members.map((m) => ({
-      ...m,
-      policies: Array.isArray(m.policies)
-        ? m.policies.filter((p) => p && p.planId !== "abha_id")
-        : [],
-    }));
-    return parsed;
+    const members = Array.isArray(parsed.members)
+      ? parsed.members
+          .filter((m) => m && !isDemoMember(m))
+          .map(({ abhaNumberMasked, abhaAddress, abhaConsent, ...m }) => ({
+            ...m,
+            policies: Array.isArray(m.policies)
+              ? m.policies.filter((p) => p && p.planId !== "abha_id")
+              : [],
+            reports: Array.isArray(m.reports)
+              ? m.reports.map(({ syncedToAbha, ...rep }) => rep)
+              : [],
+          }))
+      : [];
+    const auth =
+      parsed.auth && parsed.auth.mode !== "demo"
+        ? parsed.auth
+        : createDefaultState().auth;
+    const selectedMemberId = members.some((m) => m.id === parsed.selectedMemberId)
+      ? parsed.selectedMemberId
+      : members[0]?.id || "";
+    return {
+      ...parsed,
+      auth,
+      selectedMemberId,
+      members,
+    };
   } catch {
     return createDefaultState();
   }
@@ -206,7 +106,7 @@ export function saveHealthState(state) {
   try {
     localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
   } catch {
-    // Ignore storage quota errors in demo mode
+    // Ignore storage quota errors
   }
 }
 

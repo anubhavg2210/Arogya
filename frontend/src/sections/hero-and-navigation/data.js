@@ -108,7 +108,7 @@ export const items = [
 export const menus = {
   "products": [
     { "title": "Cost Estimator", "desc": "Rule/CSV benchmarks + ML itemized costs", "href": "#app/costs", "image": null, "icon": "ph-bank" },
-    { "title": "Coverage Check", "desc": "PM-JAY, CGHS, BHEL, LIC & ABHA guard", "href": "#app/costs", "image": null, "icon": "ph-cardholder" },
+    { "title": "Coverage Check", "desc": "PM-JAY, CGHS, BHEL & LIC rules", "href": "#app/costs", "image": null, "icon": "ph-cardholder" },
     { "title": "Labs & Imaging", "desc": "X-Ray, Ultrasound, MRI, CT & blood panels", "href": "#app/labs", "image": null, "icon": "ph-table" },
     { "title": "Jan Aushadhi", "desc": "Generic salt matching & Kendra finder", "href": "#app/ocr", "image": null, "icon": "ph-piggy-bank" },
     { "title": "ML Cost Model", "desc": "ExtraTreesRegressor (R² 0.9566)", "href": "#app/costs", "image": null, "icon": "ph-magic-wand" },

@@ -1,28 +1,5 @@
 [
   {
-    "plan_id": "abha_id",
-    "provider_type": "health_identity",
-    "plan_name": "ABHA (Ayushman Bharat Health Account)",
-    "is_insurance": false,
-    "annual_limit_inr": null,
-    "covers_opd": false,
-    "covers_hospitalization": false,
-    "pre_existing_waiting_days": null,
-    "copay_percent": null,
-    "room_rent_limit": null,
-    "covered_categories": [],
-    "excluded_items": [
-      "All medical expenses (not an insurance product)"
-    ],
-    "notes": "ABHA (Ayushman Bharat Health Account) is a digital health identity and record-sharing ID, NOT health insurance. It does not pay for or cover medical treatments, OPD visits, or hospitalization expenses.",
-    "scheme_aliases": [
-      "ABHA"
-    ],
-    "source": "synthetic_demo",
-    "data_status": "synthetic",
-    "last_verified": null
-  },
-  {
     "plan_id": "pmjay_demo",
     "provider_type": "government_scheme",
     "plan_name": "Ayushman Bharat (PM-JAY) (Demo)",

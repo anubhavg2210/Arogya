@@ -16,31 +16,7 @@ BloodGroup = Literal["A+", "A-", "B+", "B-", "AB+", "AB-", "O+", "O-"]
 PlanStatus = Literal["planned", "active", "completed", "cancelled"]
 ReminderType = Literal["appointment", "test", "medication", "followup", "other"]
 
-_FULL_ABHA_DIGITS_RE = re.compile(r"^\d{14}$")
-_MASKED_ABHA_RE = re.compile(r"^[Xx*0-9\- ]{6,32}$")
 _SAFE_ID_RE = re.compile(r"^[A-Za-z0-9_\-:.]{1,100}$")
-
-
-def _validate_masked_abha(value: str | None) -> str | None:
-    if value is None:
-        return None
-    cleaned = value.strip()
-    if not cleaned:
-        return None
-    digits_only = re.sub(r"[\-\s]", "", cleaned)
-    if _FULL_ABHA_DIGITS_RE.fullmatch(digits_only):
-        raise ValueError(
-            "Full 14-digit ABHA numbers must not be stored; provide a masked value "
-            "(e.g., 'XX-XXXX-XXXX-1234')."
-        )
-    if not ("*" in cleaned or "x" in cleaned.lower()) or not _MASKED_ABHA_RE.fullmatch(
-        cleaned
-    ):
-        raise ValueError(
-            "abha_number_masked must be masked using 'X' or '*' characters "
-            "(e.g., 'XX-XXXX-XXXX-1234')."
-        )
-    return cleaned
 
 
 def _validate_timezone_aware(value: datetime) -> datetime:
@@ -139,9 +115,6 @@ class FamilyMember(BaseModel):
     age: int | None = None
     blood_group: BloodGroup | None = None
     known_conditions: str | None = None
-    abha_number_masked: str | None = None
-    abha_address: str | None = None
-    abha_consent_enabled: bool = False
 
 
 class CreateFamilyMemberRequest(BaseModel):
@@ -154,9 +127,6 @@ class CreateFamilyMemberRequest(BaseModel):
     age: int | None = Field(default=None, ge=0, le=130)
     blood_group: BloodGroup | None = None
     known_conditions: str | None = Field(default=None, max_length=500)
-    abha_number_masked: str | None = Field(default=None, max_length=32)
-    abha_address: str | None = Field(default=None, max_length=100)
-    abha_consent_enabled: bool = False
 
     @field_validator("name")
     @classmethod
@@ -166,18 +136,13 @@ class CreateFamilyMemberRequest(BaseModel):
             raise ValueError("name must not be empty.")
         return cleaned
 
-    @field_validator("known_conditions", "abha_address")
+    @field_validator("known_conditions")
     @classmethod
     def strip_optional_text(cls, value: str | None) -> str | None:
         if value is None:
             return None
         cleaned = value.strip()
         return cleaned or None
-
-    @field_validator("abha_number_masked")
-    @classmethod
-    def check_masked_abha(cls, value: str | None) -> str | None:
-        return _validate_masked_abha(value)
 
 
 class UpdateFamilyMemberRequest(BaseModel):
@@ -190,9 +155,6 @@ class UpdateFamilyMemberRequest(BaseModel):
     age: int | None = Field(default=None, ge=0, le=130)
     blood_group: BloodGroup | None = None
     known_conditions: str | None = Field(default=None, max_length=500)
-    abha_number_masked: str | None = Field(default=None, max_length=32)
-    abha_address: str | None = Field(default=None, max_length=100)
-    abha_consent_enabled: bool | None = None
 
     @field_validator("name")
     @classmethod
@@ -204,18 +166,13 @@ class UpdateFamilyMemberRequest(BaseModel):
             raise ValueError("name must not be empty.")
         return cleaned
 
-    @field_validator("known_conditions", "abha_address")
+    @field_validator("known_conditions")
     @classmethod
     def strip_optional_text(cls, value: str | None) -> str | None:
         if value is None:
             return None
         cleaned = value.strip()
         return cleaned or None
-
-    @field_validator("abha_number_masked")
-    @classmethod
-    def check_masked_abha(cls, value: str | None) -> str | None:
-        return _validate_masked_abha(value)
 
 
 class DeleteMemberData(BaseModel):

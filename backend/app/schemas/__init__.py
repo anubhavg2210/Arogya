@@ -33,7 +33,6 @@ from app.schemas.cost import (
     TreatmentCostRecord,
 )
 from app.schemas.coverage import (
-    ABHA_NOT_INSURANCE_EXPLANATION,
     COVERAGE_DISCLAIMER,
     CoverageCheckRequest,
     CoverageCheckResponseData,
@@ -108,7 +107,6 @@ from app.schemas.records import (
 
 __all__ = [
     "ABDM_STATUS_NOTE",
-    "ABHA_NOT_INSURANCE_EXPLANATION",
     "ApiResponse",
     "COST_DISCLAIMER",
     "COVERAGE_DISCLAIMER",

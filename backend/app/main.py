@@ -103,7 +103,6 @@ def create_app(settings: Settings | None = None) -> FastAPI:
             "derived from PM-JAY/CGHS package rates.\n"
             "- `abdm_enabled` is only a stored facility field unless externally "
             "verified; it does not prove live record-sharing integration.\n"
-            "- ABHA is a health identity/record-sharing ID, NOT health insurance.\n"
             "- OCR output, medicine matches, and chatbot guidance are unconfirmed candidates "
             "only — NOT medical diagnoses or substitution advice. Confirm changes with a "
             "qualified doctor or pharmacist.\n"

@@ -1,6 +1,6 @@
 """Local-first RapidOCR pipeline + opt-in Gemini/OpenRouter Vision fallback
 + Jan Aushadhi generic & independent lab savings matcher
-+ ABDM-inspired FHIR-like DocumentReference bundle
++ FHIR-like DocumentReference bundle
 + live plan recalculation delta.
 """
 
@@ -397,7 +397,6 @@ def analyze_document(
     filename: str = "document.png",
     record_type: str = "prescription",
     member_id: str | None = None,
-    abha_address: str | None = None,
     lang: str = "en",
     lat: float | None = None,
     lng: float | None = None,
@@ -504,14 +503,14 @@ def analyze_document(
     total_generic_and_lab = round(med_results["total_jan_aushadhi_inr"] + lab_results["total_lab_price_inr"], 2)
     total_savings = round(med_results["total_savings_inr"] + lab_results["total_savings_inr"], 2)
 
-    # ABDM-inspired simulated FHIR DocumentReference bundle
+    # Simulated FHIR DocumentReference bundle
     fhir_bundle = {
         "resourceType": "DocumentReference",
         "status": "current",
         "type": {"text": record_type},
-        "subject": {"reference": f"ABHA/{abha_address}" if abha_address else (f"Member/{member_id}" if member_id else "anonymous")},
+        "subject": {"reference": f"Member/{member_id}" if member_id else "anonymous"},
         "date": datetime.now(timezone.utc).isoformat(),
-        "description": f"Extracted via {engine_used} (Simulated ABDM sandbox bundle — not synced live)",
+        "description": f"Extracted via {engine_used} (Simulated local bundle — not synced live)",
         "extractedMedicinesCount": len(med_results["matches"]),
         "extractedTestsCount": len(lab_results["matches"]),
     }

@@ -866,7 +866,7 @@ th {
 }
 
 /* =====================================================================
-   NEW WORKSPACE COMPONENTS: Hospital Cards, Family Plans, ABHA Card,
+   NEW WORKSPACE COMPONENTS: Hospital Cards, Family Plans,
    Emergency Hero, Floating EN/HI Chatbot, Auth Modal
    ===================================================================== */
 
@@ -1117,7 +1117,7 @@ th {
   flex: 1 1 240px;
 }
 
-/* --- Family Members, ABHA Card & Live Cost Split --- */
+/* --- Family Members & Live Cost Split --- */
 .member-strip {
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(min(100%, 260px), 1fr));
@@ -1201,40 +1201,6 @@ th {
   height: 9px;
   border-radius: 50%;
   margin-right: 4px;
-}
-
-.abha-card {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  gap: 14px;
-  padding: 16px;
-  border-radius: 12px;
-  background: linear-gradient(135deg, #043b27 0%, #0b5a3c 60%, #1c6b49 100%);
-  color: #f9f8f1;
-}
-
-.abha-card .abha-kicker {
-  font-size: 0.7rem;
-  text-transform: uppercase;
-  letter-spacing: 0.05em;
-  opacity: 0.88;
-  font-weight: 700;
-}
-
-.abha-card .abha-name {
-  font-size: 1.15rem;
-  font-weight: 800;
-  margin: 2px 0 4px;
-}
-
-.abha-card .abha-meta {
-  font-size: 0.82rem;
-  opacity: 0.95;
-}
-
-.abha-card .loc-toggle {
-  color: #fff;
 }
 
 .plan-list,
@@ -1757,11 +1723,6 @@ button.btn-google:hover:not(:disabled) {
 
   .fab-label {
     font-size: 0.82rem;
-  }
-
-  .abha-card {
-    flex-direction: column;
-    align-items: flex-start;
   }
 
   .cost-legend {

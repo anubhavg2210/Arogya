@@ -9,7 +9,7 @@ const values = [
     title: 'Deterministic safety guards',
     image: '/trail-emergency.jpg',
     alt: 'Safety-first healthcare routing',
-    description: 'ABHA is always flagged as a health ID (not insurance), red-flag symptoms escalate to 108/112, and blank fasting flags show "Confirm with lab".',
+    description: 'Red-flag symptoms escalate to 108/112, and blank fasting flags show "Confirm with lab".',
   },
   {
     title: 'Local-first AI & OCR',

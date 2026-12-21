@@ -30,11 +30,6 @@ DEMO_STORE_NOTE = (
     "(not persistent, not multi-worker safe, blocked when APP_ENV=production)."
 )
 
-ABHA_CONSENT_NOTE = (
-    "abha_number_masked and abha_consent_enabled are stored preferences only; "
-    "no live ABDM/ABHA linking or health-record fetching is performed."
-)
-
 
 def _user_meta(
     *,
@@ -113,7 +108,7 @@ def create_member(
     member = repo.create_member(user.user_id, payload.model_dump())
     return ApiResponse(
         data=member,
-        meta=_user_meta(extra_notes=[ABHA_CONSENT_NOTE]),
+        meta=_user_meta(),
         error=None,
     )
 
@@ -125,7 +120,7 @@ def list_members(
     members = repo.list_members(user.user_id)
     return ApiResponse(
         data=members,
-        meta=_user_meta(count=len(members), total=len(members), extra_notes=[ABHA_CONSENT_NOTE]),
+        meta=_user_meta(count=len(members), total=len(members)),
         error=None,
     )
 
@@ -144,7 +139,7 @@ def get_member(
         )
     return ApiResponse(
         data=member,
-        meta=_user_meta(extra_notes=[ABHA_CONSENT_NOTE]),
+        meta=_user_meta(),
         error=None,
     )
 
@@ -174,12 +169,6 @@ def update_member(
             message="'relation' cannot be null.",
             details={"field": "relation"},
         )
-    if "abha_consent_enabled" in updates and updates["abha_consent_enabled"] is None:
-        raise InvalidParametersError(
-            code="validation_error",
-            message="'abha_consent_enabled' cannot be null.",
-            details={"field": "abha_consent_enabled"},
-        )
 
     member = repo.update_member(user.user_id, member_id, updates)
     if member is None:
@@ -190,7 +179,7 @@ def update_member(
         )
     return ApiResponse(
         data=member,
-        meta=_user_meta(extra_notes=[ABHA_CONSENT_NOTE]),
+        meta=_user_meta(),
         error=None,
     )
 

@@ -14,7 +14,7 @@ WARNING:
 from __future__ import annotations
 
 from app.schemas.cost import TreatmentCostRecord
-from app.schemas.coverage import ABHA_NOT_INSURANCE_EXPLANATION, InsuranceRule
+from app.schemas.coverage import InsuranceRule
 
 DEMO_TREATMENT_COSTS: tuple[TreatmentCostRecord, ...] = (
     # Exact hospital-level record (corporate, tier_2, private room)
@@ -196,25 +196,6 @@ DEMO_TREATMENT_COSTS: tuple[TreatmentCostRecord, ...] = (
 )
 
 DEMO_INSURANCE_RULES: tuple[InsuranceRule, ...] = (
-    InsuranceRule(
-        plan_id="abha_id",
-        provider_type="health_identity",
-        plan_name="ABHA (Ayushman Bharat Health Account)",
-        is_insurance=False,
-        annual_limit_inr=None,
-        covers_opd=False,
-        covers_hospitalization=False,
-        pre_existing_waiting_days=None,
-        copay_percent=None,
-        room_rent_limit=None,
-        covered_categories=[],
-        excluded_items=["All medical expenses (not an insurance product)"],
-        notes=ABHA_NOT_INSURANCE_EXPLANATION,
-        scheme_aliases=["ABHA"],
-        source="synthetic_demo",
-        data_status="synthetic",
-        last_verified=None,
-    ),
     InsuranceRule(
         plan_id="pmjay_demo",
         provider_type="government_scheme",
