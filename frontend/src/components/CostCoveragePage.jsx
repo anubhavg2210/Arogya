@@ -468,15 +468,54 @@ export default function CostCoveragePage({ selectedMember, onAddCostPlan, onNavi
                   : "alert-warn"
               }`}
             >
-              <strong>Status: {humanizeLabel(covResult.coverage_status)}</strong>
+              <strong>
+                {covResult.coverage_status === "likely_covered"
+                  ? "Eligible according to available rules"
+                  : covResult.coverage_status === "likely_not_covered"
+                  ? "Not eligible according to available rules"
+                  : covResult.coverage_status === "conditional" || covResult.coverage_status === "requires_verification"
+                  ? "Conditional — additional verification required"
+                  : "Unknown / insufficient information"}
+                {" "}({humanizeLabel(covResult.coverage_status)})
+              </strong>
               <div style={{ marginTop: 4 }}>{humanizeReasonText(covResult.reason)}</div>
+            </div>
+
+            <div className="stat-row-3" style={{ marginBottom: 12 }}>
+              <div className="stat-box">
+                <div className="label">Family Member</div>
+                <div className="value" style={{ fontSize: "0.95rem" }}>
+                  {selectedMember?.name || "Not selected"}
+                </div>
+              </div>
+              <div className="stat-box">
+                <div className="label">Linked Policy</div>
+                <div className="value" style={{ fontSize: "0.9rem" }}>
+                  {(() => {
+                    const linked = (selectedMember?.policies || []).find((p) => p.planId === planId);
+                    return linked ? (linked.policyNumber || "Linked (Masked)") : "Not linked";
+                  })()}
+                </div>
+              </div>
+              <div className="stat-box">
+                <div className="label">Evaluation Source</div>
+                <div className="value" style={{ fontSize: "0.9rem" }}>
+                  Rule-based (Synthetic Demo)
+                </div>
+              </div>
+            </div>
+
+            <div style={{ fontSize: "0.84rem", color: "var(--muted)", marginBottom: 8 }}>
+              Evaluated <strong>{covResult.plan_name || planId}</strong> for{" "}
+              <strong>{covTreatment || covType}</strong>
+              {covHospitalId ? ` at ${covHospitalId}` : ""}.
             </div>
 
             {Array.isArray(covResult.exclusions_or_conditions) &&
               covResult.exclusions_or_conditions.length > 0 && (
                 <div>
                   <h3 style={{ fontSize: "0.9rem", marginBottom: 6 }}>
-                    Conditions &amp; Exclusions
+                    Conditions, Missing Info &amp; Exclusions
                   </h3>
                   <ul style={{ margin: 0, paddingLeft: 18, fontSize: "0.86rem" }}>
                     {covResult.exclusions_or_conditions.map((item, i) => (
@@ -486,7 +525,9 @@ export default function CostCoveragePage({ selectedMember, onAddCostPlan, onNavi
                 </div>
               )}
 
-            <p className="disclaimer">{covResult.disclaimer}</p>
+            <p className="disclaimer">
+              {covResult.disclaimer} Final eligibility and claim approval depend on the applicable scheme/insurer and authorized provider.
+            </p>
           </div>
         )}
       </section>

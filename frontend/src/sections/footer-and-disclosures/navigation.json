@@ -3,11 +3,12 @@
     "title": "Core Modules",
     "links": [
       { "label": "AI Health Navigator", "href": "#app" },
-      { "label": "Cost Estimator", "href": "#app" },
-      { "label": "Coverage Checker", "href": "#app" },
-      { "label": "Hospitals & Labs", "href": "#app" },
-      { "label": "Jan Aushadhi Search", "href": "#app" },
-      { "label": "OCR Analyzer", "href": "#app" }
+      { "label": "Cost Estimator", "href": "#app/costs" },
+      { "label": "Coverage Checker", "href": "#app/costs" },
+      { "label": "Hospitals & Labs", "href": "#app/hospitals" },
+      { "label": "Jan Aushadhi Search", "href": "#app/ocr" },
+      { "label": "OCR Analyzer", "href": "#app/ocr" },
+      { "label": "Admin Portal", "href": "#admin" }
     ]
   },
   {

@@ -58,6 +58,9 @@ export default function FamilyPlansPage({
   members,
   selectedMember,
   hospitalsById,
+  privacyConsent = true,
+  onGrantConsent,
+  onRevokeAndClearConsent,
   onSelectMember,
   onAddMember,
   onUpdateMember,
@@ -159,6 +162,44 @@ export default function FamilyPlansPage({
 
   return (
     <div>
+      {/* PRIVACY CONSENT & DATA CONTROL */}
+      <section className="card" style={{ marginBottom: 14 }}>
+        <div className="card-header" style={{ marginBottom: 6 }}>
+          <div>
+            <h2 style={{ fontSize: "1rem" }}>Health Data Privacy &amp; Consent</h2>
+            <p className="muted" style={{ fontSize: "0.82rem" }}>
+              Family profiles, care plans, medications, and scanned reports are stored locally in your browser (or your authenticated session). Google Sign-In alone does not grant storage consent.
+            </p>
+          </div>
+          <div className="header-controls">
+            <span className={`badge ${privacyConsent ? "badge-ok" : "badge-warn"}`}>
+              {privacyConsent ? "Consent Granted" : "Consent Revoked"}
+            </span>
+            {privacyConsent ? (
+              <button
+                type="button"
+                className="btn btn-secondary btn-sm"
+                onClick={() => {
+                  if (window.confirm("Revoke consent and clear stored medications, reports, plans, and reminders?")) {
+                    onRevokeAndClearConsent?.();
+                  }
+                }}
+              >
+                Revoke &amp; Clear Records
+              </button>
+            ) : (
+              <button
+                type="button"
+                className="btn btn-primary btn-sm"
+                onClick={() => onGrantConsent?.()}
+              >
+                Grant Storage Consent
+              </button>
+            )}
+          </div>
+        </div>
+      </section>
+
       {/* FAMILY MEMBER STRIP */}
       <section className="card">
         <div className="card-header">

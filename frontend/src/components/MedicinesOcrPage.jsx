@@ -37,6 +37,9 @@ export default function MedicinesOcrPage({
   const [ocrLoading, setOcrLoading] = useState(false);
   const [ocrError, setOcrError] = useState("");
   const [ocrResult, setOcrResult] = useState(null);
+  const [selectedMedIds, setSelectedMedIds] = useState([]);
+  const [selectedLabKeys, setSelectedLabKeys] = useState([]);
+  const [reviewNotes, setReviewNotes] = useState("");
 
   const handleMedSearch = async (e) => {
     e.preventDefault();
@@ -95,7 +98,11 @@ export default function MedicinesOcrPage({
         method: "POST",
         body: fd,
       });
-      setOcrResult(res.data);
+      const data = res.data;
+      setOcrResult(data);
+      setSelectedMedIds((data?.jan_aushadhi?.matches || []).map((m, idx) => m.med_id || String(idx)));
+      setSelectedLabKeys((data?.lab_savings?.matches || []).map((t, idx) => `${t.recommended_lab_id || "lab"}-${t.test_name || idx}`));
+      setReviewNotes(data?.raw_text || "");
     } catch (err) {
       setOcrError(err.message);
     } finally {
@@ -382,30 +389,50 @@ export default function MedicinesOcrPage({
 
         {ocrResult && (
           <div style={{ marginTop: 16 }}>
+            {(ocrResult.low_quality_warning || ocrResult.ocr_engine_used === "ocr_unavailable" || (ocrResult.warnings && ocrResult.warnings.length > 0)) && (
+              <div className="alert alert-warn" style={{ marginBottom: 12 }}>
+                <strong>OCR Uncertainty / Review Notice:</strong>{" "}
+                {ocrResult.warnings?.[0] || "Please review and edit the extracted medicine and test details below before saving."}
+                {ocrResult.avg_confidence != null && ` (Avg OCR confidence: ${(ocrResult.avg_confidence * 100).toFixed(0)}%)`}
+              </div>
+            )}
+
             <div className="stat-row-3">
               <div className="stat-box">
                 <div className="label">OCR Engine</div>
                 <div className="value">{humanizeLabel(ocrResult.ocr_engine_used || "rapidocr")}</div>
               </div>
               <div className="stat-box">
-                <div className="label">Med Matches</div>
-                <div className="value">{ocrResult.jan_aushadhi?.matches?.length ?? 0}</div>
+                <div className="label">Selected Meds</div>
+                <div className="value">{selectedMedIds.length} / {ocrResult.jan_aushadhi?.matches?.length ?? 0}</div>
               </div>
               <div className="stat-box">
-                <div className="label">Est. Savings</div>
+                <div className="label">Selected Savings</div>
                 <div className="value">
-                  {formatInr(ocrResult.plan_cost_delta?.estimated_total_savings_inr ?? ocrResult.jan_aushadhi?.total_savings_inr)}
+                  {(() => {
+                    const medSav = (ocrResult.jan_aushadhi?.matches || [])
+                      .filter((m, idx) => selectedMedIds.includes(m.med_id || String(idx)))
+                      .reduce((s, m) => s + Number(m.savings_inr || 0), 0);
+                    const labSav = (ocrResult.lab_savings?.matches || [])
+                      .filter((t, idx) => selectedLabKeys.includes(`${t.recommended_lab_id || "lab"}-${t.test_name || idx}`))
+                      .reduce((s, t) => s + Number(t.savings_inr || 0), 0);
+                    return formatInr(medSav + labSav);
+                  })()}
                 </div>
               </div>
             </div>
 
             {ocrResult.jan_aushadhi?.matches?.length > 0 && (
               <div style={{ marginTop: 12 }}>
-                <h3 style={{ fontSize: "0.9rem", marginBottom: 6 }}>Jan Aushadhi Matches</h3>
+                <h3 style={{ fontSize: "0.9rem", marginBottom: 4 }}>Jan Aushadhi Matches (Select to include in plan)</h3>
+                <p className="muted" style={{ fontSize: "0.78rem", marginBottom: 6 }}>
+                  Source: <code>medicines_jan_aushadhi.csv</code> — Confirm salt &amp; strength with a pharmacist or doctor before switching.
+                </p>
                 <div className="table-wrap">
                   <table>
                     <thead>
                       <tr>
+                        <th>Use</th>
                         <th>Medicine / Salt</th>
                         <th>Jan Aushadhi</th>
                         <th>Retail</th>
@@ -413,11 +440,26 @@ export default function MedicinesOcrPage({
                       </tr>
                     </thead>
                     <tbody>
-                      {ocrResult.jan_aushadhi.matches.map((m, idx) => (
-                        <tr key={m.med_id || idx}>
+                      {ocrResult.jan_aushadhi.matches.map((m, idx) => {
+                        const key = m.med_id || String(idx);
+                        const checked = selectedMedIds.includes(key);
+                        return (
+                        <tr key={key}>
+                          <td>
+                            <input
+                              type="checkbox"
+                              checked={checked}
+                              aria-label={`Select ${m.matched_term || m.generic_salt}`}
+                              onChange={(e) => {
+                                setSelectedMedIds((prev) =>
+                                  e.target.checked ? [...prev, key] : prev.filter((id) => id !== key)
+                                );
+                              }}
+                            />
+                          </td>
                           <td>
                             <strong>{m.matched_term || m.generic_salt}</strong>
-                            <div className="muted">{m.generic_salt}</div>
+                            <div className="muted">{m.generic_salt} · {m.match_confidence || "candidate"}</div>
                           </td>
                           <td className="nowrap">{formatInr(m.jan_aushadhi_price_inr)}</td>
                           <td className="nowrap">{formatInr(m.avg_retail_brand_price_inr)}</td>
@@ -427,7 +469,8 @@ export default function MedicinesOcrPage({
                             ) : "—"}
                           </td>
                         </tr>
-                      ))}
+                        );
+                      })}
                     </tbody>
                   </table>
                 </div>
@@ -436,11 +479,15 @@ export default function MedicinesOcrPage({
 
             {ocrResult.lab_savings?.matches?.length > 0 && (
               <div style={{ marginTop: 12 }}>
-                <h3 style={{ fontSize: "0.9rem", marginBottom: 6 }}>Independent Lab Savings</h3>
+                <h3 style={{ fontSize: "0.9rem", marginBottom: 4 }}>Independent Lab Savings (Select to include in plan)</h3>
+                <p className="muted" style={{ fontSize: "0.78rem", marginBottom: 6 }}>
+                  Source: <code>lab_test_prices.csv</code>
+                </p>
                 <div className="table-wrap">
                   <table>
                     <thead>
                       <tr>
+                        <th>Use</th>
                         <th>Test</th>
                         <th>Lab Price</th>
                         <th>Hospital Avg</th>
@@ -448,8 +495,23 @@ export default function MedicinesOcrPage({
                       </tr>
                     </thead>
                     <tbody>
-                      {ocrResult.lab_savings.matches.map((t, idx) => (
-                        <tr key={`${t.recommended_lab_id || "lab"}-${t.test_name || idx}`}>
+                      {ocrResult.lab_savings.matches.map((t, idx) => {
+                        const key = `${t.recommended_lab_id || "lab"}-${t.test_name || idx}`;
+                        const checked = selectedLabKeys.includes(key);
+                        return (
+                        <tr key={key}>
+                          <td>
+                            <input
+                              type="checkbox"
+                              checked={checked}
+                              aria-label={`Select ${t.test_name}`}
+                              onChange={(e) => {
+                                setSelectedLabKeys((prev) =>
+                                  e.target.checked ? [...prev, key] : prev.filter((id) => id !== key)
+                                );
+                              }}
+                            />
+                          </td>
                           <td>
                             <strong>{t.test_name}</strong>
                             {t.recommended_lab_name && (
@@ -467,7 +529,8 @@ export default function MedicinesOcrPage({
                             ) : "—"}
                           </td>
                         </tr>
-                      ))}
+                        );
+                      })}
                     </tbody>
                   </table>
                 </div>
@@ -506,10 +569,18 @@ export default function MedicinesOcrPage({
               </div>
             )}
 
-            {ocrResult.raw_text && (
+            {ocrResult.raw_text !== undefined && (
               <div style={{ marginTop: 12 }}>
-                <h3 style={{ fontSize: "0.9rem", marginBottom: 4 }}>Extracted Text</h3>
-                <pre className="ocr-pre">{ocrResult.raw_text}</pre>
+                <label className="field" htmlFor="ocr-review-notes">
+                  Review / Correct Extracted Text
+                  <textarea
+                    id="ocr-review-notes"
+                    rows={4}
+                    value={reviewNotes}
+                    onChange={(e) => setReviewNotes(e.target.value)}
+                    style={{ width: "100%", fontFamily: "monospace", fontSize: "0.8rem" }}
+                  />
+                </label>
               </div>
             )}
 
@@ -519,7 +590,29 @@ export default function MedicinesOcrPage({
                   type="button"
                   className="btn btn-primary btn-sm"
                   onClick={() => {
-                    onSyncOcrToMember(selectedMember.id, ocrResult, file?.name || "Scanned Document");
+                    const filteredMeds = (ocrResult.jan_aushadhi?.matches || []).filter((m, idx) =>
+                      selectedMedIds.includes(m.med_id || String(idx))
+                    );
+                    const filteredLabs = (ocrResult.lab_savings?.matches || []).filter((t, idx) =>
+                      selectedLabKeys.includes(`${t.recommended_lab_id || "lab"}-${t.test_name || idx}`)
+                    );
+                    const filteredResult = {
+                      ...ocrResult,
+                      raw_text: reviewNotes,
+                      jan_aushadhi: {
+                        ...ocrResult.jan_aushadhi,
+                        matches: filteredMeds,
+                        total_jan_aushadhi_inr: filteredMeds.reduce((s, m) => s + Number(m.jan_aushadhi_price_inr || 0), 0),
+                        total_savings_inr: filteredMeds.reduce((s, m) => s + Number(m.savings_inr || 0), 0),
+                      },
+                      lab_savings: {
+                        ...ocrResult.lab_savings,
+                        matches: filteredLabs,
+                        total_lab_price_inr: filteredLabs.reduce((s, t) => s + Number(t.lab_price_inr || 0), 0),
+                        total_savings_inr: filteredLabs.reduce((s, t) => s + Number(t.savings_inr || 0), 0),
+                      },
+                    };
+                    onSyncOcrToMember(selectedMember.id, filteredResult, file?.name || "Scanned Document");
                     setSyncedNotice(true);
                     setTimeout(() => setSyncedNotice(false), 2600);
                   }}
