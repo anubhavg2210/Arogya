@@ -290,9 +290,11 @@ async def ai_records_analyze(
     verifier: TokenVerifier = Depends(get_token_verifier),
     firebase_verifier: FirebaseTokenVerifier = Depends(get_firebase_token_verifier),
 ) -> JSONResponse:
-    _validate_ai_upload_metadata(file.filename, file.content_type)
+    ext = _validate_ai_upload_metadata(file.filename, file.content_type)
     content = await _read_bounded_upload(file, settings.max_upload_bytes)
-    if _detect_ai_doc_format(content) is None:
+    detected_fmt = _detect_ai_doc_format(content)
+    expected_fmt = "jpeg" if ext in {".jpg", ".jpeg"} else ext.lstrip(".")
+    if detected_fmt is None or detected_fmt != expected_fmt:
         raise AppError(
             status_code=415,
             code="unsupported_media_type",

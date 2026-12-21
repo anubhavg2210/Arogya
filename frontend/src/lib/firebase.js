@@ -121,9 +121,39 @@ export async function firebaseSignOut() {
   }
 }
 
+export async function waitForFirebaseAuthReady() {
+  const auth = getFirebaseAuth();
+  if (!auth) return null;
+  if (typeof auth.authStateReady === "function") {
+    try {
+      await auth.authStateReady();
+      return auth.currentUser || null;
+    } catch {
+      return auth.currentUser || null;
+    }
+  }
+  return new Promise((resolve) => {
+    const unsub = onAuthStateChanged(
+      auth,
+      (u) => {
+        unsub();
+        resolve(u || null);
+      },
+      () => {
+        unsub();
+        resolve(null);
+      }
+    );
+  });
+}
+
 export async function getFirebaseIdToken(forceRefresh = false) {
   const auth = getFirebaseAuth();
-  if (!auth || !auth.currentUser) return null;
+  if (!auth) return null;
+  if (!auth.currentUser) {
+    await waitForFirebaseAuthReady();
+  }
+  if (!auth.currentUser) return null;
   try {
     return await auth.currentUser.getIdToken(forceRefresh);
   } catch {

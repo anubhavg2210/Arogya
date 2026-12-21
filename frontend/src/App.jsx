@@ -1,5 +1,5 @@
 import React, { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import { apiFetch, setAuthTokenProvider } from "./api/client";
+import { apiFetch, getAuthToken, setAuthTokenProvider } from "./api/client";
 import {
   firebaseSignOut,
   getFirebaseIdToken,
@@ -66,6 +66,17 @@ const parseHash = (hash) => {
   return { view: "landing", tab: null, shareToken: "" };
 };
 
+const provideActiveAuthToken = async (forceRefresh = false) => {
+  if (isFirebaseConfigured) {
+    const fbToken = await getFirebaseIdToken(Boolean(forceRefresh));
+    if (fbToken) return fbToken;
+  }
+  return getDirectGoogleToken();
+};
+
+// Register immediately at module load so child mount effects (e.g., #admin) always have a token provider.
+setAuthTokenProvider(provideActiveAuthToken);
+
 export default function App() {
   const initialRoute = parseHash(window.location.hash);
   const [view, setView] = useState(initialRoute.view);
@@ -88,11 +99,13 @@ export default function App() {
   const [store, setStore] = useState(() => loadHealthState());
   const storeRef = useRef(store);
   storeRef.current = store;
+  const [authHydrated, setAuthHydrated] = useState(false);
   const [remoteMembers, setRemoteMembers] = useState([]);
   const [selectedRemoteMemberId, setSelectedRemoteMemberId] = useState("");
   const [syncStatus, setSyncStatus] = useState("idle"); // "idle" | "loading" | "synced" | "error"
   const [syncError, setSyncError] = useState("");
   const pendingActionRef = useRef(null);
+  const pendingConsentSyncRef = useRef(null);
   const toastTimerRef = useRef(null);
 
   const remoteMembersRef = useRef(remoteMembers);
@@ -101,6 +114,8 @@ export default function App() {
   selectedRemoteMemberIdRef.current = selectedRemoteMemberId;
 
   const [hospitalsMap, setHospitalsMap] = useState({});
+  const hospitalsMapRef = useRef(hospitalsMap);
+  hospitalsMapRef.current = hospitalsMap;
   const [allMapData, setAllMapData] = useState({
     hospitals: [],
     labs: [],
@@ -138,22 +153,15 @@ export default function App() {
   }, [remoteMembers, store.auth?.signedIn, store.auth?.mode, store.auth?.uid]);
 
   // Provide the active Firebase JWT or direct Google OAuth ID token to apiFetch
-  // for protected backend endpoints (/api/family, /api/plans, /api/reminders, /api/admin).
+  // for protected backend endpoints (/api/family, /api/plans, /api/reminders, /api/admin, /api/shares).
   useEffect(() => {
-    setAuthTokenProvider(async () => {
-      if (isFirebaseConfigured) {
-        const fbToken = await getFirebaseIdToken();
-        if (fbToken) return fbToken;
-      }
-      return getDirectGoogleToken();
-    });
-    return () => setAuthTokenProvider(null);
+    setAuthTokenProvider(provideActiveAuthToken);
   }, []);
 
   // Keep auth state synchronized with Firebase Auth session (email/password JWT or Firebase Google).
   useEffect(() => {
     if (!isFirebaseConfigured) {
-      // Restore non-expired direct Google OAuth session on page reload if present.
+      // Restore non-expired direct Google OAuth session on page reload if present; clear stale session otherwise.
       const existingGoogleToken = getDirectGoogleToken();
       if (existingGoogleToken) {
         const payload = decodeJwtPayloadForDisplay(existingGoogleToken);
@@ -172,8 +180,29 @@ export default function App() {
               uid: payload.sub || null,
             },
           }));
+          setAuthHydrated(true);
+          return undefined;
         }
       }
+      setStore((prev) =>
+        prev.auth?.signedIn || prev.auth?.mode === "firebase" || prev.auth?.mode === "google"
+          ? {
+              ...prev,
+              auth: {
+                ...prev.auth,
+                signedIn: false,
+                mode: null,
+                name: "",
+                email: "",
+                provider: null,
+                avatarUrl: null,
+                emailVerified: false,
+                uid: null,
+              },
+            }
+          : prev
+      );
+      setAuthHydrated(true);
       return undefined;
     }
 
@@ -194,6 +223,7 @@ export default function App() {
             uid: fbUser.uid,
           },
         }));
+        setAuthHydrated(true);
       } else {
         const googleToken = getDirectGoogleToken();
         if (googleToken) {
@@ -213,16 +243,20 @@ export default function App() {
                 uid: payload.sub || null,
               },
             }));
+            setAuthHydrated(true);
             return;
           }
         }
         setStore((prev) =>
-          prev.auth?.mode === "firebase" || prev.auth?.mode === "google"
+          prev.auth?.signedIn || prev.auth?.mode === "firebase" || prev.auth?.mode === "google"
             ? {
                 ...prev,
                 auth: {
                   ...prev.auth,
                   signedIn: false,
+                  mode: null,
+                  name: "",
+                  email: "",
                   provider: null,
                   avatarUrl: null,
                   emailVerified: false,
@@ -231,12 +265,14 @@ export default function App() {
               }
             : prev
         );
+        setAuthHydrated(true);
       }
     });
   }, []);
 
   const handleFirebaseAuthSuccess = useCallback((fbUser, _idToken, consentOverride) => {
     clearDirectGoogleToken();
+    setAuthHydrated(true);
     setStore((prev) => {
       const consentVal =
         typeof consentOverride === "boolean"
@@ -261,16 +297,21 @@ export default function App() {
       };
     });
     if (typeof consentOverride === "boolean") {
-      apiFetch("/api/family/me/preferences", {
+      pendingConsentSyncRef.current = apiFetch("/api/family/me/preferences", {
         method: "PATCH",
         requireAuth: true,
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ privacy_consent_accepted: consentOverride }),
-      }).catch(() => {});
+      })
+        .catch(() => {})
+        .finally(() => {
+          pendingConsentSyncRef.current = null;
+        });
     }
   }, []);
 
   const handleDirectGoogleSuccess = useCallback((gUser, consentOverride) => {
+    setAuthHydrated(true);
     setStore((prev) => ({
       ...prev,
       members: prev.members.filter((m) => !isDemoMember(m)),
@@ -292,17 +333,26 @@ export default function App() {
       },
     }));
     if (typeof consentOverride === "boolean") {
-      apiFetch("/api/family/me/preferences", {
+      pendingConsentSyncRef.current = apiFetch("/api/family/me/preferences", {
         method: "PATCH",
         requireAuth: true,
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ privacy_consent_accepted: consentOverride }),
-      }).catch(() => {});
+      })
+        .catch(() => {})
+        .finally(() => {
+          pendingConsentSyncRef.current = null;
+        });
     }
   }, []);
 
   const handleSignOut = useCallback(async () => {
     clearDirectGoogleToken();
+    try {
+      sessionStorage.removeItem("arogyanav_admin_token");
+    } catch {
+      // Ignore storage errors
+    }
     try {
       await firebaseSignOut();
     } catch {
@@ -320,6 +370,7 @@ export default function App() {
         avatarUrl: null,
         emailVerified: false,
         uid: null,
+        privacyConsent: false,
       },
     }));
   }, []);
@@ -397,7 +448,9 @@ export default function App() {
   }, []);
 
   const isRealAuth = Boolean(
-    store.auth?.signedIn && (store.auth?.mode === "firebase" || store.auth?.mode === "google")
+    authHydrated &&
+      store.auth?.signedIn &&
+      (store.auth?.mode === "firebase" || store.auth?.mode === "google")
   );
   const isDemoSignedIn = Boolean(store.auth?.signedIn && store.auth?.mode === "demo");
   const canAccessPlanning = isRealAuth || isDemoSignedIn;
@@ -467,6 +520,30 @@ export default function App() {
       setSyncStatus("loading");
       setSyncError("");
       try {
+        if (pendingConsentSyncRef.current) {
+          await pendingConsentSyncRef.current;
+        }
+        const token = await getAuthToken();
+        if (!token) {
+          setSyncStatus("idle");
+          setRemoteMembers([]);
+          setSelectedRemoteMemberId("");
+          setStore((prev) => ({
+            ...prev,
+            auth: {
+              ...prev.auth,
+              signedIn: false,
+              mode: null,
+              name: "",
+              email: "",
+              provider: null,
+              avatarUrl: null,
+              emailVerified: false,
+              uid: null,
+            },
+          }));
+          return;
+        }
         const [meRes, memRes, planRes, remRes] = await Promise.all([
           apiFetch("/api/family/me", { requireAuth: true }),
           apiFetch("/api/family/members", { requireAuth: true }),
@@ -486,7 +563,7 @@ export default function App() {
           planRes?.data || [],
           remRes?.data || [],
           extrasMap,
-          hospitalsMap
+          hospitalsMapRef.current
         );
         setRemoteMembers(mapped);
         setSelectedRemoteMemberId((curr) =>
@@ -494,14 +571,52 @@ export default function App() {
         );
         setSyncStatus("synced");
       } catch (err) {
+        if (err.status === 401) {
+          clearDirectGoogleToken();
+          setRemoteMembers([]);
+          setSelectedRemoteMemberId("");
+          setStore((prev) => ({
+            ...prev,
+            auth: {
+              ...prev.auth,
+              signedIn: false,
+              mode: null,
+              name: "",
+              email: "",
+              provider: null,
+              avatarUrl: null,
+              emailVerified: false,
+              uid: null,
+            },
+          }));
+          setSyncStatus("idle");
+          setSyncError("");
+          showToast("Session expired — please sign in again.");
+          return;
+        }
         setSyncStatus("error");
         setSyncError(`Backend sync unavailable: ${err.message}`);
       }
     },
-    [hospitalsMap, mapBackendStateToMembers]
+    [mapBackendStateToMembers, showToast]
   );
 
   useEffect(() => {
+    if (!Object.keys(hospitalsMap).length) return;
+    setRemoteMembers((prev) =>
+      prev.map((m) => ({
+        ...m,
+        plans: (m.plans || []).map((p) =>
+          p.hospitalId && hospitalsMap[p.hospitalId]?.name && p.hospitalName === p.hospitalId
+            ? { ...p, hospitalName: hospitalsMap[p.hospitalId].name }
+            : p
+        ),
+      }))
+    );
+  }, [hospitalsMap]);
+
+  useEffect(() => {
+    if (!authHydrated) return;
     if (isRealAuth && store.auth?.uid) {
       loadRemoteFamilyData(store.auth.uid);
     } else {
@@ -510,7 +625,7 @@ export default function App() {
       setSyncStatus("idle");
       setSyncError("");
     }
-  }, [isRealAuth, store.auth?.uid, loadRemoteFamilyData]);
+  }, [authHydrated, isRealAuth, store.auth?.uid, loadRemoteFamilyData]);
 
   const requireRealAuth = useCallback(
     (reason, actionFn) => {
@@ -526,7 +641,7 @@ export default function App() {
         return true;
       }
       pendingActionRef.current = actionFn || null;
-      setAuthGateReason(reason || "Sign in or choose Demo Mode to continue");
+      setAuthGateReason(reason || "Sign in to continue");
       setAuthModalOpen(true);
       return false;
     },

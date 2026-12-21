@@ -133,7 +133,7 @@ def create_app(settings: Settings | None = None) -> FastAPI:
     @application.middleware("http")
     async def share_security_headers(request, call_next):
         response = await call_next(request)
-        if request.url.path.startswith("/api/shares"):
+        if request.url.path.startswith("/api/shares") or request.url.path.startswith("/api/records"):
             response.headers["Cache-Control"] = "no-store, no-cache, must-revalidate, private"
             response.headers["Pragma"] = "no-cache"
             response.headers["Referrer-Policy"] = "no-referrer"

@@ -2,9 +2,10 @@
 
 from __future__ import annotations
 
-from typing import Literal
+from datetime import date, datetime
+from typing import Any, Literal
 
-from pydantic import BaseModel, Field
+from pydantic import BaseModel, ConfigDict, Field, field_validator
 
 from app.schemas.common import ProvenanceMixin
 
@@ -192,3 +193,76 @@ class ScanResponseData(BaseModel):
         default=False,
         description="Uploaded document and OCR text are never persisted to disk/DB.",
     )
+
+
+# ---------------------------------------------------------------------------
+# Authenticated Medical Document Vault schemas
+# ---------------------------------------------------------------------------
+
+
+class StoredRecord(BaseModel):
+    """Stored medical document metadata owned by an authenticated user's family member."""
+
+    record_id: str
+    member_id: str
+    member_name: str | None = None
+    record_type: RecordType
+    title: str
+    record_date: date | None = None
+    original_filename: str | None = None
+    mime_type: str | None = None
+    file_size_bytes: int | None = None
+    file_sha256: str | None = None
+    has_file: bool = False
+    summary: str | None = None
+    ocr_raw_text: str | None = None
+    extracted_medicines: list[dict[str, Any]] = Field(default_factory=list)
+    extracted_tests: list[dict[str, Any]] = Field(default_factory=list)
+    source_tag: str = "User Upload"
+    notes: str | None = None
+    uploaded_at: datetime
+
+
+class UpdateRecordRequest(BaseModel):
+    """Allowed metadata updates for PATCH /api/records/{record_id}."""
+
+    model_config = ConfigDict(extra="forbid")
+
+    member_id: str | None = Field(default=None, min_length=1, max_length=100)
+    record_type: RecordType | None = None
+    title: str | None = Field(default=None, min_length=1, max_length=200)
+    record_date: date | None = None
+    summary: str | None = Field(default=None, max_length=2000)
+    notes: str | None = Field(default=None, max_length=2000)
+
+    @field_validator("member_id", "title")
+    @classmethod
+    def strip_non_empty(cls, value: str | None) -> str | None:
+        if value is None:
+            return None
+        cleaned = value.strip()
+        if not cleaned:
+            raise ValueError("Field must not be blank.")
+        return cleaned
+
+    @field_validator("summary", "notes")
+    @classmethod
+    def strip_optional_notes(cls, value: str | None) -> str | None:
+        if value is None:
+            return None
+        cleaned = value.strip()
+        return cleaned or None
+
+
+class DeleteRecordData(BaseModel):
+    """Response payload for DELETE /api/records/{record_id}."""
+
+    deleted: bool = True
+    record_id: str
+
+
+class WipeRecordsData(BaseModel):
+    """Response payload for DELETE /api/records (privacy consent wipe)."""
+
+    deleted_count: int
+

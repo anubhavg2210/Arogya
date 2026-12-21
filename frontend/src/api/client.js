@@ -9,10 +9,10 @@ export function setAuthTokenProvider(providerFn) {
   authTokenProvider = typeof providerFn === "function" ? providerFn : null;
 }
 
-export async function getAuthToken() {
+export async function getAuthToken(forceRefresh = false) {
   if (!authTokenProvider) return null;
   try {
-    const token = await authTokenProvider();
+    const token = await authTokenProvider(forceRefresh);
     return typeof token === "string" && token.trim() ? token.trim() : null;
   } catch {
     return null;
@@ -54,14 +54,27 @@ function extractErrorMessage(payload, rawText, res) {
 
 export async function apiFetch(path, options = {}) {
   const { requireAuth = false, ...fetchOptions } = options;
-  const headers = new Headers(fetchOptions.headers || {});
-  if (!headers.has("Authorization") && shouldAttachAuthToken(path, requireAuth)) {
-    const token = await getAuthToken();
-    if (token) {
-      headers.set("Authorization", `Bearer ${token}`);
+  const callerSuppliedAuth = new Headers(fetchOptions.headers || {}).has("Authorization");
+  const needsAuth = shouldAttachAuthToken(path, requireAuth);
+
+  const runFetch = async (forceRefresh) => {
+    const headers = new Headers(fetchOptions.headers || {});
+    if (!callerSuppliedAuth && needsAuth) {
+      const token = await getAuthToken(forceRefresh);
+      if (token) {
+        headers.set("Authorization", `Bearer ${token}`);
+      }
+    }
+    return fetch(path, { ...fetchOptions, headers });
+  };
+
+  let res = await runFetch(false);
+  if (res.status === 401 && needsAuth && !callerSuppliedAuth) {
+    const refreshedToken = await getAuthToken(true);
+    if (refreshedToken) {
+      res = await runFetch(true);
     }
   }
-  const res = await fetch(path, { ...fetchOptions, headers });
   if (res.status === 204) return null;
 
   const rawText = await res.text();
